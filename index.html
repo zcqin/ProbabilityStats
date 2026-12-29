@@ -74,6 +74,63 @@ footer{border-top:1px solid var(--line);margin-top:54px;padding:28px 0 46px;colo
 footer .row{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:baseline}
 footer b{color:var(--ink-soft);font-weight:600}
 </style>
+<style id="series-theme">
+/* =====================================================================
+   SERIES THEME — the front page, brought onto the same design as every
+   lecture page: cream paper, Charter, Helvetica headings, rust accent.
+   ===================================================================== */
+:root{
+  --ink:#22262e; --ink-soft:#4c5464; --ink-faint:#8b93a3;
+  --paper:#fbfaf7; --card:#ffffff; --line:#e4e7ed; --line-soft:#eef0f4;
+  --accent:#2f5d8c; --accent-soft:#eef3f8; --gold:#c08a2e; --gold-soft:#fdf6f2;
+  --teal:#2a7f7f;
+  --serif:Charter,"Bitstream Charter","Iowan Old Style",Georgia,"Times New Roman",serif;
+  --display:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+body{ font-size:19px; line-height:1.66; }
+
+.hero{
+  background:var(--paper);
+  padding:52px 0 34px;
+  border-bottom:2px solid var(--ink);
+}
+.hero-mark{ display:none; }
+.eyebrow{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:11px;
+  letter-spacing:.2em; color:var(--ink-faint); font-weight:700; }
+.eyebrow .dot{ background:var(--red,#b4502e); }
+h1{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-weight:700;
+  font-size:clamp(38px,5.6vw,58px); line-height:1.06; letter-spacing:-.02em; margin:16px 0 14px; }
+h1 .q{ font-style:normal; color:var(--red,#b4502e); }
+.lede{ font-size:21px; line-height:1.55; color:var(--ink-soft); max-width:64ch; }
+.jump a{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:12.6px;
+  border-radius:3px; background:#fff; border:1px solid var(--line); padding:6px 11px; }
+
+.section{ padding:44px 0 4px; }
+.sec-head{ border-bottom:1px solid var(--line); }
+.sec-no{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:10.5px;
+  letter-spacing:.18em; color:var(--ink-faint); font-weight:700; }
+.sec-head h2{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-weight:700;
+  font-size:27px; letter-spacing:-.012em; }
+.intro{ font-size:19px; line-height:1.6; }
+
+.ch{ border-radius:3px; box-shadow:0 1px 3px rgba(20,25,40,.05); padding:20px 22px 16px; }
+.ch:hover{ transform:none; border-color:#c3d0de; box-shadow:0 2px 6px rgba(20,25,40,.07); }
+.ch .no{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:10.6px;
+  letter-spacing:.18em; color:var(--red,#b4502e); font-weight:700; }
+.ch h3{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-weight:700;
+  font-size:21px; line-height:1.24; letter-spacing:-.01em; }
+.ch p{ font-size:17.4px; line-height:1.58; }
+.ch .meta{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:11.6px; }
+.ch .go{ color:var(--accent); }
+
+footer{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:13px; line-height:1.6;
+  border-top:1px solid var(--line); margin-top:54px; padding:20px 26px 46px; }
+footer .row{ max-width:1120px; margin:0 auto; }
+footer b{ color:var(--ink); font-weight:700; }
+
+
+</style>
 </head>
 <body>
 
