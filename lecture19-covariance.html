@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lecture 19 — Covariance | MATH2010</title>
+<meta name="description" content="MATH2010 Lecture 19: covariance as the centred product of two variables, the identity Cov(X,Y) = E[XY] - E[X]E[Y], why independence forces it to zero and the converse fails, its rules, and the variance of a sum." />
+<meta name="author" content="Chu Thi Mai Hong and Zengchang Qin" />
+<style>
+
+/* ---------- design tokens ---------- */
+:root{
+  --ink:#17202a;
+  --ink-soft:#4c5866;
+  --ink-faint:#7c8794;
+  --paper:#fbfaf6;
+  --card:#ffffff;
+  --line:#e4e0d6;
+  --line-soft:#eeeae1;
+  --accent:#2450c8;
+  --accent-soft:#eef2ff;
+  --gold:#a4761a;
+  --gold-soft:#fdf6e3;
+  --teal:#0d6f78;
+  --teal-soft:#e6f4f4;
+  --green:#2c6e4f;
+  --green-soft:#eaf5ee;
+  --red:#b23c2e;
+  --red-soft:#fdeeeb;
+  --violet:#5b3fa8;
+  --violet-soft:#f2eefc;
+  --ui:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --math:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,Georgia,serif;
+  --shadow:0 1px 2px rgba(23,32,42,.05),0 10px 30px -22px rgba(23,32,42,.5);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--serif);font-size:17.5px;line-height:1.72;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:#ffe9a8}
+
+/* ---------- progress ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),#6f8ff0);z-index:60;transition:width .1s linear}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
+  radial-gradient(1200px 380px at 12% -30%,#e9eefc 0%,rgba(233,238,252,0) 60%),
+  radial-gradient(900px 340px at 92% -10%,#fbf1d8 0%,rgba(251,241,216,0) 55%),
+  linear-gradient(180deg,#fffefb 0%,var(--paper) 100%);}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(23,32,42,.055) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.5;
+  mask-image:linear-gradient(180deg,#000 0%,transparent 85%);}
+.hero-inner{max-width:960px;margin:0 auto;padding:52px 24px 30px;position:relative;z-index:1}
+.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:var(--ui);font-size:11.5px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:22px}
+.chip{background:var(--ink);color:#fff;padding:5px 10px;border-radius:999px;letter-spacing:.1em;font-weight:600}
+.dot{width:3px;height:3px;border-radius:50%;background:#c7c0b2}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,6vw,62px);line-height:1.02;
+  letter-spacing:-.022em;margin:0 0 14px;max-width:16ch}
+.hero-sub{font-size:19px;color:var(--ink-soft);max-width:56ch;margin:0;line-height:1.55}
+.hero-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;
+  margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+.byline{font-family:var(--ui);font-size:13px;color:var(--ink-faint);letter-spacing:.01em}
+.byline strong{color:var(--ink);font-weight:650}
+.hero-stats{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft)}
+.hero-stats span{border:1px solid var(--line);background:#fff;padding:5px 10px;border-radius:999px}
+
+/* ---------- layout ---------- */
+.page{max-width:960px;margin:0 auto;padding:0 24px 140px;display:grid;
+  grid-template-columns:200px minmax(0,1fr);gap:52px;align-items:start}
+@media (max-width:940px){.page{grid-template-columns:1fr;gap:0;padding:0 22px 100px}.toc{display:none}}
+
+.toc{position:sticky;top:26px;padding-top:46px;font-family:var(--ui);font-size:12.5px;line-height:1.45}
+.toc-title{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:12px}
+.toc a{display:block;color:var(--ink-soft);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line-soft);
+  transition:all .15s}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:650}
+.toc a span{color:#b6ae9d;margin-right:6px;font-variant-numeric:tabular-nums}
+.toc-foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:11.5px}
+
+main{padding-top:46px;min-width:0}
+section{margin-bottom:64px;scroll-margin-top:24px}
+.kicker{font-family:var(--ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);font-weight:650;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+.kicker::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#cfd8f5,transparent)}
+h2{font-weight:600;font-size:clamp(27px,3.3vw,35px);line-height:1.14;letter-spacing:-.018em;margin:0 0 18px}
+h3{font-weight:600;font-size:20.5px;line-height:1.3;letter-spacing:-.008em;margin:34px 0 10px}
+h4{font-family:var(--ui);font-weight:650;font-size:14.5px;margin:24px 0 8px;letter-spacing:.01em}
+p{margin:0 0 15px}
+a{color:var(--accent)}
+.lead{font-size:19px;color:#37424f;line-height:1.62}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin:0 0 8px}
+li::marker{color:#b3aa97}
+strong{font-weight:650}
+em{font-style:italic;color:#2b3644}
+hr{border:0;border-top:1px solid var(--line);margin:38px 0}
+
+/* ---------- inline math ---------- */
+.m{font-family:var(--math);font-style:italic;white-space:nowrap}
+.m .up{font-style:normal}
+.eq{display:block;text-align:center;font-family:var(--math);font-size:1.08em;margin:20px 0;line-height:2.1;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.eq.small{font-size:.98em;line-height:1.9}
+.eq .lbl{font-family:var(--ui);font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-left:12px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .22em;font-size:.94em;line-height:1.18}
+.frac>span:first-child{border-bottom:1.2px solid currentColor;padding:0 .32em .1em}
+.frac>span:last-child{padding:.12em .32em 0}
+.sm{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .16em;line-height:1}
+.sm .top{font-size:.56em;font-style:normal;line-height:1.1}
+.sm .sig{font-size:1.5em;line-height:1;font-style:normal}
+.sm .bot{font-size:.56em;font-style:normal;line-height:1.1}
+.op{font-style:normal;padding:0 .12em}
+.opx{font-style:normal;padding:0 .12em;color:#8a7f68}
+.paren{font-style:normal}
+.note-inline{font-family:var(--ui);font-style:normal;font-size:13px;color:var(--ink-faint)}
+
+/* ---------- callouts ---------- */
+.box{border-radius:12px;padding:16px 18px;margin:22px 0;border:1px solid;position:relative;font-size:16.5px}
+.box p:last-child{margin-bottom:0}
+.box .bt{font-family:var(--ui);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  display:block;margin-bottom:7px}
+.insight{background:var(--accent-soft);border-color:#d5ddfb}
+.insight .bt{color:var(--accent)}
+.warn{background:var(--gold-soft);border-color:#f0e2bd}
+.warn .bt{color:var(--gold)}
+.check{background:var(--green-soft);border-color:#cfe6d7}
+.check .bt{color:var(--green)}
+.beyond{background:var(--violet-soft);border-color:#ddd4f6}
+.beyond .bt{color:var(--violet)}
+.def{background:#fff;border-color:var(--line);border-left:4px solid var(--accent);box-shadow:var(--shadow)}
+
+/* ---------- demo panels ---------- */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;margin:26px 0}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:13px 18px;border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg,#fdfdfb,#f8f7f2)}
+.badge{font-family:var(--ui);font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);background:#eaeffd;padding:6px 9px;border-radius:6px;white-space:nowrap}
+.demo-title{font-family:var(--ui);font-size:13.5px;font-weight:650;color:#26303c}
+.demo-body{padding:18px}
+.demo-cap{font-size:14.5px;color:var(--ink-soft);margin-top:12px;padding-left:12px;border-left:3px solid #e3c98b;line-height:1.55}
+.demo-cap strong{color:var(--ink)}
+.hint{font-family:var(--ui);font-size:11.5px;color:var(--ink-faint);letter-spacing:.01em}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{font-family:var(--ui);font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:8px;
+  border:1px solid #d9d4c8;background:#fff;color:#26303c;cursor:pointer;transition:all .16s;letter-spacing:.01em}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px -8px rgba(23,32,42,.6);border-color:#c9c2b2}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1c41a8;border-color:#1c41a8}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink-faint)}
+.btn.ghost:hover{color:var(--ink);box-shadow:none;background:#f4f2ec}
+.btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* cards visual */
+.cardrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;min-height:86px}
+.pcard{width:50px;height:72px;border-radius:8px;border:1px solid #cfc8b7;background:linear-gradient(180deg,#fff,#faf8f2);
+  display:grid;place-items:center;font-family:var(--ui);font-size:21px;font-weight:600;color:#2a3440;
+  box-shadow:0 2px 0 #e7e2d4,0 6px 14px -10px rgba(0,0,0,.4);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .3s,opacity .3s}
+.pcard.a{transform:translateY(-14px) rotate(-3deg);border-color:var(--accent);box-shadow:0 0 0 2px #cfd9f9,0 14px 22px -14px rgba(36,80,200,.7)}
+.pcard.b{border-color:var(--teal);background:linear-gradient(180deg,#f7fdfd,#eef9f9);box-shadow:0 0 0 2px #cfe9ea,0 8px 18px -12px rgba(13,111,120,.6)}
+.pcard.gone{opacity:.28;transform:scale(.94)}
+.pcard .lbl2{font-family:var(--ui);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);
+  display:block;text-align:center;margin-top:4px;font-weight:600}
+
+/* readouts */
+.readout{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stat{flex:1 1 108px;background:#fbfaf6;border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px}
+.stat .k{font-family:var(--ui);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:3px}
+.stat .v{font-family:var(--ui);font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;color:#1d2734}
+.stat .v small{font-size:12px;color:var(--ink-faint);font-weight:500}
+
+canvas{display:block;width:100%;height:auto;border-radius:8px}
+.chartbox{background:#fdfdfb;border:1px solid var(--line-soft);border-radius:10px;padding:8px;margin-top:14px}
+
+/* joint table */
+.jt-wrap{overflow-x:auto;padding:4px 0}
+table.jt{border-collapse:separate;border-spacing:0;font-family:var(--ui);font-size:13px;margin:0 auto;font-variant-numeric:tabular-nums}
+table.jt th,table.jt td{padding:9px 13px;text-align:center;border-bottom:1px solid var(--line-soft)}
+table.jt thead th{font-size:11px;letter-spacing:.02em;color:var(--ink-faint);font-weight:650;border-bottom:1.5px solid var(--line)}
+table.jt tbody th{font-weight:650;font-size:14px;color:#26303c;background:#fbfaf6}
+table.jt td{color:#2b3644;cursor:pointer;transition:background .18s,color .18s;position:relative;min-width:64px}
+table.jt td.empty{color:#cdc6b6;cursor:default}
+table.jt td:hover:not(.empty){background:#f2f5ff}
+table.jt td.sel{background:#dfe7ff;font-weight:650;box-shadow:inset 0 0 0 1.5px #9db1ee}
+table.jt tr.rowhl td{background:#f6f8ff}
+table.jt tr.rowhl td.sel{background:#dfe7ff}
+table.jt td.colhl{background:#f6f8ff}
+table.jt .marg{background:#f7f5ee;font-weight:650;color:#4a4438}
+table.jt .marg.hidden{color:transparent}
+table.jt.hide-row .rowsum{display:none}
+table.jt.hide-col .colsum{display:none}
+table.jt.hide-col tfoot{display:none}
+table.jt th{white-space:nowrap}
+table.jt .axis-lbl{font-family:var(--ui);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#a8a08c;font-weight:700}
+
+/* bars */
+.barwrap{display:grid;grid-template-columns:64px 1fr 66px;gap:10px;align-items:center;margin:7px 0;
+  font-family:var(--ui);font-size:12.5px}
+.barwrap .lab{color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.bartrack{height:24px;background:#f4f2ea;border-radius:6px;overflow:hidden;position:relative}
+.barfill{height:100%;width:0;background:linear-gradient(90deg,#9fb4ef,#2450c8);border-radius:6px;
+  transition:width .55s cubic-bezier(.2,.8,.2,1)}
+.barfill.alt{background:linear-gradient(90deg,#8fd3d8,#0d6f78)}
+.barwrap .val{text-align:right;font-variant-numeric:tabular-nums;color:#26303c;font-weight:650}
+
+/* stacked contribution chart */
+.stackbox{position:relative;height:250px;margin:10px 0 6px;border-bottom:1.5px solid var(--line);border-left:1.5px solid var(--line);
+  padding:0 8px;display:flex;justify-content:center;align-items:flex-end;max-width:420px;margin-left:auto;margin-right:auto}
+.stack{position:relative;width:120px;height:100%;display:flex;flex-direction:column-reverse;justify-content:flex-start}
+.seg{width:100%;height:0;transition:height .8s cubic-bezier(.2,.8,.2,1);
+  display:grid;place-items:center;font-family:var(--ui);font-size:11px;color:#fff;font-weight:650;overflow:hidden}
+.seg span{opacity:0;transition:opacity .3s .5s}
+.seg.show span{opacity:1}
+.targetline{position:absolute;left:0;right:0;border-top:2px dashed var(--gold);pointer-events:none}
+.targetline b{position:absolute;right:0;top:-20px;font-family:var(--ui);font-size:10.5px;color:var(--gold);font-weight:700;
+  letter-spacing:.06em;background:#fff;padding:0 4px}
+.ylab{position:absolute;left:-4px;transform:translateX(-100%);font-family:var(--ui);font-size:10.5px;color:var(--ink-faint);
+  font-variant-numeric:tabular-nums}
+
+/* conditional slice */
+.slice{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:680px){.slice{grid-template-columns:1fr}}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip2{font-family:var(--ui);font-size:14px;font-weight:600;width:38px;height:38px;display:grid;place-items:center;
+  border-radius:9px;border:1px solid #d5cfc0;background:#fff;color:#2a3440}
+.chip2.a{border-color:var(--accent);color:var(--accent);background:#eef2ff}
+.chip2.rem{opacity:.45;text-decoration:line-through}
+
+/* outcome list */
+.outcome{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line-soft);
+  font-family:var(--ui);font-size:13px}
+.outcome:last-child{border-bottom:0}
+.outcome .pair{font-weight:650;color:#26303c;font-variant-numeric:tabular-nums;white-space:nowrap}
+.outcome .arrow{color:#b8b0a0}
+.outcome .p{font-variant-numeric:tabular-nums;color:var(--ink-soft);text-align:right}
+
+/* quiz */
+.q{border-top:1px solid var(--line-soft);padding:16px 0}
+.q:first-of-type{border-top:0}
+.q .qt{font-weight:600;margin-bottom:9px;font-size:16px}
+.q .opt{display:block;font-family:var(--ui);font-size:13.5px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;
+  margin-bottom:6px;cursor:pointer;transition:all .15s;background:#fff}
+.q .opt:hover{border-color:#bcc9ee;background:#fafbff}
+.q .opt input{margin-right:8px}
+.q .opt.correct{border-color:#8ec6a5;background:#eef8f1}
+.q .opt.wrong{border-color:#e3a99f;background:#fdf0ed}
+.q .fb{font-size:13.5px;font-family:var(--ui);color:var(--ink-soft);margin-top:6px;display:none}
+.q .fb.show{display:block}
+.score{font-family:var(--ui);font-size:14px;font-weight:650;margin-top:12px}
+
+/* exercise */
+details.ex{border:1px solid var(--line);border-radius:11px;background:#fff;margin:12px 0;overflow:hidden;box-shadow:0 1px 2px rgba(23,32,42,.03)}
+details.ex>summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:16px;list-style:none;display:flex;gap:11px;align-items:baseline}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary::before{content:"▸";color:var(--accent);font-size:12px;transition:transform .2s;display:inline-block}
+details.ex[open]>summary::before{transform:rotate(90deg)}
+details.ex>summary .num{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-faint)}
+details.ex .sol{padding:2px 18px 16px;border-top:1px dashed var(--line-soft);margin-top:0;font-size:16px}
+details.ex .sol::before{content:"Solution";display:block;font-family:var(--ui);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--green);font-weight:700;margin:14px 0 6px}
+
+/* summary sheet */
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.sheet{grid-template-columns:1fr}}
+.sheet .cell{border:1px solid var(--line);border-radius:11px;padding:14px 16px;background:#fff}
+.sheet .cell .t{font-family:var(--ui);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:700;margin-bottom:8px}
+.sheet .cell .eq{margin:6px 0;font-size:.98em}
+.sheet .m{white-space:normal}
+
+/* derivation */
+.deriv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 20px;margin:22px 0}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:16px;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.drow:last-child{border-bottom:0}
+.deq{font-family:var(--math);font-size:1.03em;line-height:1.9;text-align:left;padding-left:6px;overflow-x:auto}
+.dnote{font-family:var(--ui);font-size:11px;line-height:1.45;letter-spacing:.01em;color:#9b9484;
+  text-align:right;font-weight:600}
+@media (max-width:700px){.drow{grid-template-columns:1fr;gap:2px}.dnote{text-align:left;padding-bottom:4px}}
+
+/* misc */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+.mini{font-size:14px;color:var(--ink-soft);font-family:var(--ui);line-height:1.55}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tag{font-family:var(--ui);font-size:11px;letter-spacing:.03em;color:var(--ink-soft);background:#f1eee6;border-radius:5px;padding:3px 8px}
+.numin{width:58px;text-align:center;font-variant-numeric:tabular-nums;padding:8px 2px;font-size:13.5px;-moz-appearance:textfield}
+.numin::-webkit-outer-spin-button,.numin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+@media (max-width:640px){
+  .hero-meta{font-size:10.5px;letter-spacing:.07em}
+  .hero-meta .dot{display:none}
+  .hero-stats{font-size:10.5px}
+  .demo-head{flex-direction:column;align-items:flex-start;gap:9px}
+  .demo-body{padding:14px}
+  .demo-title{font-size:12.5px;line-height:1.35}
+  table.jt{font-size:10.5px}
+  table.jt th,table.jt td{padding:6px 5px}
+  table.jt td{min-width:0}
+  .numin{width:44px}
+  .stat{flex:1 1 44%}
+  .stat .v{font-size:17px}
+  .stackbox{max-width:100%}
+  .eq{font-size:1em}
+  .drow{padding:8px 0}
+}
+footer{border-top:1px solid var(--line);padding:30px 0 0;margin-top:60px;font-family:var(--ui);font-size:12.5px;color:var(--ink-faint);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  .toc,#progress,.hero::after{display:none}
+  .page{display:block;max-width:none}
+  .demo{break-inside:avoid;box-shadow:none}
+  body{font-size:11pt;background:#fff}
+}
+
+
+/* --- page-specific additions --- */
+.sig.int{font-size:1.75em;line-height:1}
+.rng{width:190px;accent-color:#2450c8;vertical-align:middle}
+.rlab{font-family:var(--ui);font-size:11.5px;letter-spacing:.04em;color:var(--ink-soft);white-space:nowrap}
+.rlab b{font-variant-numeric:tabular-nums;color:#1d2734;font-weight:650}
+.pick{font-family:var(--ui);font-size:13px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+.pick:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.qcard{border:1px solid var(--line);border-radius:11px;background:#fff;padding:14px 16px;margin:14px 0}
+.qcard .hd{font-family:var(--ui);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px}
+.qcard .big{font-family:var(--ui);font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;color:#1d2734}
+.qcard .big small{font-size:12px;color:var(--ink-faint);font-weight:500}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-meta">
+      <span class="chip">MATH2010</span>
+      <span>Probability &amp; Statistics</span><span class="dot"></span>
+      <span>Fall 2026</span><span class="dot"></span>
+      <span>Lecture 19</span>
+    </div>
+    <h1>Covariance</h1>
+    <p class="hero-sub">Variance measures one variable's spread. Covariance measures how two variables spread <em>together</em>: it multiplies the two deviations, averages the product, and reads the sign off the plot. From one identity, every rule in this lecture follows.</p>
+    <div class="hero-foot">
+      <div class="byline"><strong>Chu Thi Mai Hong</strong> &amp; <strong>Zengchang Qin</strong> (PhD) &middot; VinUniversity</div>
+      <div class="hero-stats">
+        <span>10 source slides</span><span>6 interactive demos</span><span>7 exercises</span><span>~30 min</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+<nav class="toc" id="toc">
+  <div class="toc-title">Contents</div>
+  <a href="#s1"><span>01</span>Why one number is not enough</a>
+  <a href="#s2"><span>02</span>The definition</a>
+  <a href="#s3"><span>03</span>The computational form</a>
+  <a href="#s4"><span>04</span>A table worked in full</a>
+  <a href="#s5"><span>05</span>Independence, and the converse</a>
+  <a href="#s6"><span>06</span>The rules</a>
+  <a href="#s7"><span>07</span>Variance of a sum</a>
+  <a href="#s8"><span>08</span>Two Bernoullis</a>
+  <a href="#s9"><span>09</span>Traps and summary</a>
+  <a href="#s10"><span>10</span>Practice</a>
+  <div class="toc-foot">Every demo comes before the paragraph that explains it. Play with the slider first: the paragraph is only there to name what you have already seen.</div>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <p class="kicker">&sect;1 &middot; Where this lecture starts</p>
+  <h2>Two variables, and one number that says how they move together</h2>
+
+  <p class="lead">Up to now a random variable has been described by two numbers: where it sits, <span class="m">E[X]</span>, and how wide it is, <span class="m">Var(X)</span>. Both are statements about one variable alone. The moment two variables are measured on the same outcome &mdash; a height and a weight, a bid and a value, the two cards of a game &mdash; those two summaries describe the <em>margins</em> and say nothing about the link between them.</p>
+
+  <p>Here is the gap in one picture. Two pairs could have the same means and the same variances and still behave completely differently: in one, a large <span class="m">X</span> comes with a large <span class="m">Y</span>; in the other, a large <span class="m">X</span> comes with a small one. Means and variances cannot tell these apart, because both are computed one variable at a time.</p>
+
+  <div class="two">
+    <div class="box def" style="margin:0">
+      <span class="bt">What variance already answers</span>
+      <p>How far <span class="m">X</span> typically sits from its own mean. Written as an average of squares, <span class="m">Var(X) <span class="op">=</span> E[(X <span class="op">&minus;</span> E[X])<sup>2</sup>]</span>, it is the average of a product too &mdash; of a deviation with <em>itself</em>.</p>
+    </div>
+    <div class="box insight" style="margin:0">
+      <span class="bt">What this lecture adds</span>
+      <p>The same construction with two different deviations multiplied: <span class="m">E[(X <span class="op">&minus;</span> E[X])(Y <span class="op">&minus;</span> E[Y])]</span>. A deviation with itself is always positive, so variance cannot be negative. Two different deviations can disagree in sign, so the new number can.</p>
+    </div>
+  </div>
+
+  <p>That last sentence is the whole intuition, and it is worth stating as a three-line summary before any algebra:</p>
+
+  <div class="sheet" style="margin:18px 0">
+    <div class="cell">
+      <div class="t">Both above their means, or both below</div>
+      <div class="eq small"><span class="m">(X <span class="op">&minus;</span> &mu;<sub>X</sub>)(Y <span class="op">&minus;</span> &mu;<sub>Y</sub>) <span class="op">&gt;</span> 0</span></div>
+      <p class="mini" style="margin:0">The two deviations agree in sign, so the product is positive and pushes the average up.</p>
+    </div>
+    <div class="cell">
+      <div class="t">One above, the other below</div>
+      <div class="eq small"><span class="m">(X <span class="op">&minus;</span> &mu;<sub>X</sub>)(Y <span class="op">&minus;</span> &mu;<sub>Y</sub>) <span class="op">&lt;</span> 0</span></div>
+      <p class="mini" style="margin:0">The deviations disagree, the product is negative and pulls the average down.</p>
+    </div>
+    <div class="cell">
+      <div class="t">What the average will say</div>
+      <div class="eq small"><span class="m">E[(X <span class="op">&minus;</span> &mu;<sub>X</sub>)(Y <span class="op">&minus;</span> &mu;<sub>Y</sub>)]</span></div>
+      <p class="mini" style="margin:0">Positive: <span class="m">X</span> and <span class="m">Y</span> tend to be on the same side of their means. Negative: on opposite sides. Zero: the two effects cancel.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <p class="kicker">&sect;2 &middot; Definition</p>
+  <h2>The centred product, averaged</h2>
+
+  <div class="box def">
+    <span class="bt">Definition &middot; covariance (the slides' &sect;7.4)</span>
+    <p>The <strong>covariance</strong> between <span class="m">X</span> and <span class="m">Y</span>, denoted <span class="m">Cov(X, Y)</span>, is</p>
+    <div class="eq"><span class="m">Cov(X, Y) <span class="op">=</span> E<span class="paren">[(</span>X <span class="op">&minus;</span> E[X]<span class="paren">)(</span>Y <span class="op">&minus;</span> E[Y]<span class="paren">)]</span></span></div>
+    <p>It is the average of the product of the two centred deviations: how often the deviations agree in sign, and how large they are when they agree.</p>
+  </div>
+
+  <p>Three readings of the same definition, all useful:</p>
+
+  <ol>
+    <li><strong>As a sign.</strong> Positive means large <span class="m">X</span> goes with large <span class="m">Y</span>; negative means large goes with small; zero means neither tendency survives the averaging.</li>
+    <li><strong>As a scale.</strong> The units of the product are the units of <span class="m">X</span> times the units of <span class="m">Y</span>. Multiply every value of <span class="m">X</span> by <span class="m">10</span> and the covariance multiplies by <span class="m">10</span>. So its size is not comparable across problems &mdash; only its sign is, until one divides by the two standard deviations.</li>
+    <li><strong>As a special case of variance.</strong> Put <span class="m">Y <span class="op">=</span> X</span> and the definition becomes <span class="m">E[(X <span class="op">&minus;</span> E[X])<sup>2</sup>] <span class="op">=</span> Var(X)</span>. Variance is covariance with itself, and that is why <span class="m">Cov(X, X) <span class="op">=</span> Var(X)</span> will appear as a rule rather than a coincidence.</li>
+  </ol>
+
+  <p>The demo draws a sample of pairs whose scatter is controlled by one dial. Watch the four quadrants: the two on the diagonal through the origin count positive, the other two count negative, and the readout is the average over all of them.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <span class="badge">Demo 1</span>
+      <span class="demo-title">Where the sign comes from &mdash; four quadrants and a running average</span>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <span class="rlab">coupling &rho; = <b id="d1rv">0.60</b></span>
+        <input class="rng" id="d1r" type="range" min="-0.95" max="0.95" step="0.05" value="0.6" aria-label="coupling">
+        <button class="btn ghost" id="d1draw">New sample</button>
+        <span class="hint" id="d1msg">200 pairs, centres subtracted</span>
+      </div>
+
+      <div class="chartbox"><canvas id="d1chart" width="900" height="340"></canvas></div>
+
+      <div class="readout">
+        <div class="stat"><span class="k">Above/above or below/below</span><span class="v" id="d1pos">&mdash;</span></div>
+        <div class="stat"><span class="k">Opposite sides</span><span class="v" id="d1neg">&mdash;</span></div>
+        <div class="stat"><span class="k">Average of the products</span><span class="v" id="d1cov">&mdash;</span></div>
+        <div class="stat"><span class="k">Sign of the covariance</span><span class="v" id="d1sign">&mdash;</span></div>
+      </div>
+
+      <p class="demo-cap"><strong>What to notice.</strong> Set <span class="m">&rho; <span class="op">=</span> 0</span>: the cloud is round, the two diagonal quadrants hold as many points as the other two, and the products cancel to something near zero. Push <span class="m">&rho;</span> up and the cloud tilts; the positive quadrants fill, the average of products becomes positive and grows with the tilt. Push it down and the tilt reverses. Nothing in this display used a formula &mdash; only the definition, averaged over the sample.</p>
+    </div>
+  </div>
+
+  <p>One caution for the arithmetic that follows. The definition needs <span class="m">E[X]</span> and <span class="m">E[Y]</span> before it can be applied, and it asks for the joint behaviour of <span class="m">(X, Y)</span> through <span class="m">E[XY]</span>. A joint table therefore has to be read twice: once down the rows for <span class="m">X</span>, once across the columns for <span class="m">Y</span>. The next section removes most of that work.</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <p class="kicker">&sect;3 &middot; The computational form</p>
+  <h2>One line of algebra removes the centring</h2>
+
+  <p>The definition is awkward to use: it needs both means before anything is computed, and then an average of products of differences. There is an equivalent form in which the centring has been done once and for all.</p>
+
+  <div class="box def">
+    <span class="bt">The identity</span>
+    <div class="eq"><span class="m">Cov(X, Y) <span class="op">=</span> E[XY] <span class="op">&minus;</span> E[X] E[Y]</span></div>
+    <p>Two expectations, both taken under the joint distribution: the product first, then the two means multiplied. Nothing else.</p>
+  </div>
+
+  <p>The proof is four lines, and it is the linearity of expectation doing all the work. In the second line the bracket is expanded; in the third each of the four terms is averaged separately, using <span class="m">E[E[X]&#8201;Y] <span class="op">=</span> E[X] E[Y]</span>, because <span class="m">E[X]</span> is a constant and a constant pulls out of an expectation. The middle two terms are equal, so they combine with the last one.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <span class="badge">Demo 2</span>
+      <span class="demo-title">The identity, one line at a time</span>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <button class="btn primary" id="d2next">Next line</button>
+        <button class="btn ghost" id="d2reset">Start again</button>
+        <span class="hint" id="d2msg">line 1 of 4</span>
+      </div>
+
+      <div id="d2lines">
+        <div class="deq" data-i="0"><span class="m">Cov(X, Y) <span class="op">=</span> E<span class="paren">[(</span>X <span class="op">&minus;</span> E[X]<span class="paren">)(</span>Y <span class="op">&minus;</span> E[Y]<span class="paren">)]</span></span></div>
+
+        <div class="deq" data-i="1"><span class="m"><span class="op">&nbsp;</span><span class="op">=</span> E<span class="paren">[</span>XY <span class="op">&minus;</span> E[X]Y <span class="op">&minus;</span> X E[Y] <span class="op">+</span> E[Y] E[X]<span class="paren">]</span></span></div>
+
+        <div class="deq" data-i="2"><span class="m"><span class="op">&nbsp;</span><span class="op">=</span> E[XY] <span class="op">&minus;</span> E[X]E[Y] <span class="op">&minus;</span> E[X]E[Y] <span class="op">+</span> E[X]E[Y]</span></div>
+
+        <div class="deq" data-i="3"><span class="m"><span class="op">&nbsp;</span><span class="op">=</span> E[XY] <span class="op">&minus;</span> E[X]E[Y]</span></div>
+      </div>
+
+      <div class="dnote" id="d2note">Line 1 is the definition: the average of the product of the two centred deviations.</div>
+
+      <p class="demo-cap"><strong>What to notice.</strong> No independence was assumed and no distribution was named. The identity holds for every pair of random variables whose expectations exist, continuous or discrete, dependent or not. That is why it is the form used in every calculation from here on: a joint table gives <span class="m">E[XY]</span> by one pass, the two means by two more, and the covariance is subtraction.</p>
+    </div>
+  </div>
+
+  <div class="box insight">
+    <span class="bt">Why the sign is easier to read from the identity</span>
+    <p><span class="m">Cov(X, Y) <span class="op">=</span> E[XY] <span class="op">&minus;</span> E[X]E[Y]</span> says: compare what the product averages to with what it <em>would</em> average to if the two were unrelated, namely the product of the means. Positive covariance means the joint average of the product is larger than that benchmark; negative, smaller; zero, exactly equal. The next section does this on a table with numbers small enough to check by hand.</p>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <p class="kicker">&sect;4 &middot; A table, worked in full</p>
+  <h2>The same joint table read three ways</h2>
+
+  <p>Take the smallest honest example: two binary variables. <span class="m">X</span> and <span class="m">Y</span> each take the values <span class="m">0</span> and <span class="m">1</span>, and the four cells of the joint table are each <span class="m">1/4</span>.</p>
+
+  <div class="jt-wrap" style="margin:14px 0">
+    <table class="jt" aria-label="Independent binary pair">
+      <thead><tr><th class="axis-lbl">X \ Y</th><th>0</th><th>1</th><th class="marg">p<sub>X</sub></th></tr></thead>
+      <tbody>
+        <tr><th>0</th><td>1/4</td><td>1/4</td><td class="marg">1/2</td></tr>
+        <tr><th>1</th><td>1/4</td><td>1/4</td><td class="marg">1/2</td></tr>
+      </tbody>
+      <tfoot><tr><th class="marg">p<sub>Y</sub></th><td class="marg">1/2</td><td class="marg">1/2</td><td>1</td></tr></tfoot>
+    </table>
+  </div>
+
+  <p>Read it three times. Down the rows and across the columns the marginals are uniform, so <span class="m">E[X] <span class="op">=</span> E[Y] <span class="op">=</span> 1/2</span>. For <span class="m">E[XY]</span> only the cell <span class="m">(1, 1)</span> contributes, because <span class="m">XY <span class="op">=</span> 0</span> everywhere else:</p>
+
+  <div class="eq"><span class="m">E[XY] <span class="op">=</span> 1 <span class="op">&middot;</span> 1 <span class="op">&middot;</span> <span class="frac"><span>1</span><span>4</span></span> <span class="op">=</span> <span class="frac"><span>1</span><span>4</span></span>
+  <span class="op">&nbsp;&nbsp;</span><span class="op">&rArr;</span><span class="op">&nbsp;&nbsp;</span>
+  Cov(X, Y) <span class="op">=</span> <span class="frac"><span>1</span><span>4</span></span> <span class="op">&minus;</span> <span class="frac"><span>1</span><span>2</span></span><span class="op">&middot;</span><span class="frac"><span>1</span><span>2</span></span> <span class="op">=</span> 0</span></div>
+
+  <p>Zero, and correctly so: this table is independent in the strongest sense &mdash; every cell equals the product of its margins. The demo keeps the same shape and lets the four cells move. Watch <span class="m">E[XY]</span> against the benchmark <span class="m">E[X]E[Y]</span>.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <span class="badge">Demo 3</span>
+      <span class="demo-title">Joint tables: <span class="m">E[XY]</span> against the benchmark <span class="m">E[X]E[Y]</span></span>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <select class="pick" id="d3pick" aria-label="joint distribution">
+          <option value="0">Independent, 2 × 2</option>
+          <option value="1">Same side, 2 × 2</option>
+          <option value="2">Opposite sides, 2 × 2</option>
+          <option value="3">Skewed, 3 × 3</option>
+        </select>
+        <span class="hint" id="d3msg">Every cell equals the product of its margins.</span>
+      </div>
+
+      <div class="jt-wrap" id="d3wrap"></div>
+
+      <div class="readout">
+        <div class="stat"><span class="k">E[X]</span><span class="v" id="d3ex">&mdash;</span></div>
+        <div class="stat"><span class="k">E[Y]</span><span class="v" id="d3ey">&mdash;</span></div>
+        <div class="stat"><span class="k">E[XY]</span><span class="v" id="d3exy">&mdash;</span></div>
+        <div class="stat"><span class="k">E[X] E[Y]</span><span class="v" id="d3prod">&mdash;</span></div>
+        <div class="stat"><span class="k">Cov(X, Y)</span><span class="v" id="d3cov">&mdash;</span></div>
+      </div>
+
+      <p class="demo-cap"><strong>What to notice.</strong> In the first table <span class="m">E[XY]</span> equals <span class="m">E[X]E[Y]</span> exactly; the covariance is zero and the table factorises. In the second, mass has been pushed to the corners <span class="m">(0,0)</span> and <span class="m">(1,1)</span>; the marginals are unchanged, yet <span class="m">E[XY]</span> has risen above the benchmark and the covariance is positive. The third moves the mass to <span class="m">(0,1)</span> and <span class="m">(1,0)</span> and the covariance is the same size with the opposite sign. The fourth shows it is not a binary phenomenon: with three levels the sign still comes from which cells are heavy.</p>
+    </div>
+  </div>
+
+  <p>Note what changed between the first three tables and what did not. The marginals of <span class="m">X</span> and of <span class="m">Y</span> are identical in all three: same means, same variances, same marginal distributions. The joint table is what the covariance is reading, and no collection of marginal numbers could have produced the answer.</p>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <p class="kicker">&sect;5 &middot; Independence, and the converse</p>
+  <h2>Independent implies zero &mdash; zero does not imply independent</h2>
+
+  <p>The slide states two sentences that look symmetric and are not.</p>
+
+  <div class="box def">
+    <span class="bt">Property</span>
+    <p>If <span class="m">X</span> and <span class="m">Y</span> are independent, then <span class="m">Cov(X, Y) <span class="op">=</span> 0</span>. <strong>The reverse is not true.</strong></p>
+  </div>
+
+  <h3 style="font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:-.01em;margin:26px 0 8px">The forward direction</h3>
+
+  <p>Independence turns the joint density into a product, <span class="m">f(x, y) <span class="op">=</span> f<sub>X</sub>(x) f<sub>Y</sub>(y)</span>, and then the double integral splits into two single ones:</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">E[XY] <span class="op">=</span> <span class="sm"><span class="top">&infin;</span><span class="sig int">&int;</span><span class="bot">&minus;&infin;</span></span><span class="sm"><span class="top">&infin;</span><span class="sig int">&int;</span><span class="bot">&minus;&infin;</span></span> xy f(x, y) dx dy</span></div>
+      <div class="dnote">definition of the expectation of a function of two variables</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">&nbsp;</span><span class="op">=</span> <span class="sm"><span class="top">&infin;</span><span class="sig int">&int;</span><span class="bot">&minus;&infin;</span></span><span class="sm"><span class="top">&infin;</span><span class="sig int">&int;</span><span class="bot">&minus;&infin;</span></span> xy f<sub>X</sub>(x) f<sub>Y</sub>(y) dx dy</span></div>
+      <div class="dnote">independence: the joint density is the product</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">&nbsp;</span><span class="op">=</span> <span class="paren">(</span><span class="sm"><span class="top">&infin;</span><span class="sig int">&int;</span><span class="bot">&minus;&infin;</span></span> x f<sub>X</sub>(x) dx<span class="paren">)</span> <span class="op">&middot;</span> <span class="paren">(</span><span class="sm"><span class="top">&infin;</span><span class="sig int">&int;</span><span class="bot">&minus;&infin;</span></span> y f<sub>Y</sub>(y) dy<span class="paren">)</span></span></div>
+      <div class="dnote">the integrand separates, so the double integral is a product of integrals</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">&nbsp;</span><span class="op">=</span> E[X] E[Y]</span></div>
+      <div class="dnote">each factor is a marginal expectation</div>
+    </div>
+  </div>
+
+  <p>Then <span class="m">Cov(X, Y) <span class="op">=</span> E[XY] <span class="op">&minus;</span> E[X]E[Y] <span class="op">=</span> 0</span>. The discrete case is the same argument with two sums. Notice what the proof actually used: only that the joint distribution factors. That is why <em>independence</em> is strong enough, and why something weaker &mdash; the mean of the product being right &mdash; is all the covariance can detect.</p>
+
+  <h3 style="font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:-.01em;margin:26px 0 8px">The reverse, and why it fails</h3>
+
+  <p>Zero covariance says one number about the pair: the centred products average out. It says nothing about the shape of the joint distribution, and it cannot see a dependence that is symmetric &mdash; where the two directions cancel exactly. The standard counterexample is a parabola. Let <span class="m">X</span> be uniform on <span class="m">{&minus;2, &minus;1, 0, 1, 2}</span> and let <span class="m">Y <span class="op">=</span> X<sup>2</sup></span>.</p>
+
+  <p>Then <span class="m">Y</span> is a deterministic function of <span class="m">X</span> &mdash; the strongest dependence there is &mdash; yet <span class="m">E[XY] <span class="op">=</span> E[X<sup>3</sup>] <span class="op">=</span> 0</span> by symmetry and <span class="m">E[Y]</span> multiplies a symmetric <span class="m">X</span> to zero too, so <span class="m">Cov(X, Y) <span class="op">=</span> 0</span>. The demo runs three couplings of the same symmetric <span class="m">X</span>: one with positive covariance, two with zero.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <span class="badge">Demo 4</span>
+      <span class="demo-title">Zero covariance with obvious dependence</span>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <span class="hint" style="margin-right:4px">X uniform on {&minus;2, &minus;1, 0, 1, 2}</span>
+        <div class="seg" id="d4seg">
+          <button class="btn on" data-c="0">Y = X</button>
+          <button class="btn" data-c="1">Y = X<sup>2</sup></button>
+          <button class="btn" data-c="2">Y = |X|</button>
+        </div>
+        <span class="hint" id="d4msg"></span>
+      </div>
+
+      <div class="jt-wrap" id="d4wrap"></div>
+
+      <div class="chartbox"><canvas id="d4chart" width="900" height="300"></canvas></div>
+
+      <div class="readout">
+        <div class="stat"><span class="k">E[X]</span><span class="v" id="d4ex">&mdash;</span></div>
+        <div class="stat"><span class="k">E[Y]</span><span class="v" id="d4ey">&mdash;</span></div>
+        <div class="stat"><span class="k">E[XY]</span><span class="v" id="d4exy">&mdash;</span></div>
+        <div class="stat"><span class="k">Cov(X, Y)</span><span class="v" id="d4cov">&mdash;</span></div>
+        <div class="stat"><span class="k">Independent?</span><span class="v" id="d4ind">&mdash;</span></div>
+      </div>
+
+      <p class="demo-cap"><strong>What to notice.</strong> With <span class="m">Y <span class="op">=</span> X</span> the covariance equals <span class="m">Var(X) <span class="op">=</span> 2</span>, as it must. With <span class="m">Y <span class="op">=</span> X<sup>2</sup></span> the scatter is a perfect parabola, the numbers give <span class="m">Cov <span class="op">=</span> 0</span>, and yet the table shows <span class="m">P(Y <span class="op">=</span> 0 <span class="op">|</span> X <span class="op">=</span> 0) <span class="op">=</span> 1</span> against a marginal <span class="m">P(Y <span class="op">=</span> 0) <span class="op">=</span> 1/5</span> &mdash; not independent. The same cancellation happens for <span class="m">Y <span class="op">=</span> |X|</span>.</p>
+    </div>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">The sentence to remember</span>
+    <p>Covariance detects <em>linear</em> dependence. A relationship that is symmetric about the mean &mdash; a parabola, an absolute value, a circle &mdash; produces as much positive as negative product and the average wipes it out. So &ldquo;zero covariance&rdquo; never licenses the word &ldquo;independent&rdquo;. The implication runs one way only: independent <span class="m">&rArr;</span> zero covariance.</p>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <p class="kicker">&sect;6 &middot; The rules</p>
+  <h2>Four rules, and the expansion that follows from them</h2>
+
+  <p>The slide lists four properties. Three are immediate from the definition; the fourth is the one that turns covariance into a computing device, and it gets a derivation of its own.</p>
+
+  <div class="box def">
+    <span class="bt">Properties &middot; the list on the slide</span>
+    <p>
+      <strong>(i)</strong> <span class="m">Cov(X, Y) <span class="op">=</span> Cov(Y, X)</span> &mdash; the product of the two deviations commutes.<br>
+      <strong>(ii)</strong> <span class="m">Cov(X, X) <span class="op">=</span> Var(X)</span> &mdash; put <span class="m">Y <span class="op">=</span> X</span> in the definition.<br>
+      <strong>(iii)</strong> <span class="m">Cov(aX, Y) <span class="op">=</span> a Cov(X, Y)</span> for a constant <span class="m">a</span> &mdash; the constant pulls out.<br>
+      <strong>(iv)</strong> <span class="m">Cov(X<sub>1</sub> <span class="op">+</span> X<sub>2</sub>, Y<sub>1</sub> <span class="op">+</span> Y<sub>2</sub>) <span class="op">=</span> Cov(X<sub>1</sub>, Y<sub>1</sub>) <span class="op">+</span> Cov(X<sub>1</sub>, Y<sub>2</sub>) <span class="op">+</span> Cov(X<sub>2</sub>, Y<sub>1</sub>) <span class="op">+</span> Cov(X<sub>2</sub>, Y<sub>2</sub>)</span>.
+    </p>
+  </div>
+
+  <p>For (iv), write the covariance of the sums through the computational form and expand both products:</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">Cov(X<sub>1</sub><span class="op">+</span>X<sub>2</sub>, Y<sub>1</sub><span class="op">+</span>Y<sub>2</sub>) <span class="op">=</span> E<span class="paren">[</span>X<sub>1</sub>Y<sub>1</sub> <span class="op">+</span> X<sub>1</sub>Y<sub>2</sub> <span class="op">+</span> X<sub>2</sub>Y<sub>1</sub> <span class="op">+</span> X<sub>2</sub>Y<sub>2</sub><span class="paren">]</span> <span class="op">&minus;</span> E<span class="paren">[</span>X<sub>1</sub><span class="op">+</span>X<sub>2</sub><span class="paren">]</span> E<span class="paren">[</span>Y<sub>1</sub><span class="op">+</span>Y<sub>2</sub><span class="paren">]</span></span></div>
+      <div class="dnote">the identity of &sect;3, with the sum in each slot</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">&nbsp;</span><span class="op">=</span> E[X<sub>1</sub>Y<sub>1</sub>] <span class="op">&minus;</span> E[X<sub>1</sub>]E[Y<sub>1</sub>] <span class="op">+</span> E[X<sub>1</sub>Y<sub>2</sub>] <span class="op">&minus;</span> E[X<sub>1</sub>]E[Y<sub>2</sub>] <span class="op">+</span> <span class="op">&hellip;</span></span></div>
+      <div class="dnote">multiply out, then collect the four pairings</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">&nbsp;</span><span class="op">=</span> Cov(X<sub>1</sub>, Y<sub>1</sub>) <span class="op">+</span> Cov(X<sub>1</sub>, Y<sub>2</sub>) <span class="op">+</span> Cov(X<sub>2</sub>, Y<sub>1</sub>) <span class="op">+</span> Cov(X<sub>2</sub>, Y<sub>2</sub>)</span></div>
+      <div class="dnote">each bracket is a covariance, by &sect;3 again</div>
+    </div>
+  </div>
+
+  <p>This is <strong>bilinearity</strong>: covariance is linear in each argument separately, a sum in the first slot splits into two terms, and a sum in the second slot splits too. The consequence worth committing to memory is the collapse to a single pair: if the two sides are the same variable,</p>
+
+  <div class="eq"><span class="m">Cov(X <span class="op">+</span> Y, X <span class="op">+</span> Y) <span class="op">=</span> Cov(X, X) <span class="op">+</span> Cov(X, Y) <span class="op">+</span> Cov(Y, X) <span class="op">+</span> Cov(Y, Y) <span class="op">=</span> Var(X) <span class="op">+</span> 2 Cov(X, Y) <span class="op">+</span> Var(Y)</span></div>
+
+  <p>which is the formula of the second slide and the whole content of the next two sections. One more reading of (iii), which is often needed: constants are invisible to covariance. Since <span class="m">X <span class="op">&minus;</span> b</span> has the same deviations as <span class="m">X</span>, <span class="m">Cov(X <span class="op">+</span> b, Y) <span class="op">=</span> Cov(X, Y)</span>, and combining with (iii),</p>
+
+  <div class="eq small"><span class="m">Cov(aX <span class="op">+</span> b, cY <span class="op">+</span> d) <span class="op">=</span> ac <span class="op">&middot;</span> Cov(X, Y)</span></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <p class="kicker">&sect;7 &middot; Variance of sums</p>
+  <h2>The term that is not there when the variables are independent</h2>
+
+  <p>The second slide's heading says it plainly: the variance of a sum is not the sum of the variances. It is the sum plus a correction:</p>
+
+  <div class="box def">
+    <span class="bt">Variance of a sum &mdash; two variables</span>
+    <div class="eq"><span class="m">Var(X<sub>1</sub> <span class="op">+</span> X<sub>2</sub>) <span class="op">=</span> Var(X<sub>1</sub>) <span class="op">+</span> 2 Cov(X<sub>1</sub>, X<sub>2</sub>) <span class="op">+</span> Var(X<sub>2</sub>)</span></div>
+    <p>Proved one line above, by expanding <span class="m">Cov(X<sub>1</sub> <span class="op">+</span> X<sub>2</sub>, X<sub>1</sub> <span class="op">+</span> X<sub>2</sub>)</span>. When <span class="m">X<sub>1</sub></span> and <span class="m">X<sub>2</sub></span> are independent the middle term is zero and the variances add &mdash; which is a special case, not the rule.</p>
+  </div>
+
+  <p>The correction has a sign, and the sign is the point. Two variables that rise together inflate the variance of their sum: the sum moves further than either part would suggest, because the two deviations are usually the same sign. Two that move oppositely shrink it: the sum is more stable than its terms, and a negative covariance can make <span class="m">Var(X <span class="op">+</span> Y)</span> smaller than either variance alone. The demo makes the trade visible for two standard normal variables with a chosen correlation.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <span class="badge">Demo 5</span>
+      <span class="demo-title">Var(aX + bY) = a<sup>2</sup> + b<sup>2</sup> + 2ab&rho;</span>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <span class="rlab">a = <b id="d5av">1.00</b></span>
+        <input class="rng" id="d5a" type="range" min="-2" max="2" step="0.05" value="1" aria-label="a">
+        <span class="rlab">b = <b id="d5bv">1.00</b></span>
+        <input class="rng" id="d5b" type="range" min="-2" max="2" step="0.05" value="1" aria-label="b">
+        <span class="rlab">&rho; = <b id="d5rv">0.60</b></span>
+        <input class="rng" id="d5r" type="range" min="-0.95" max="0.95" step="0.05" value="0.6" aria-label="rho">
+      </div>
+
+      <div class="chartbox"><canvas id="d5chart" width="900" height="280"></canvas></div>
+
+      <div class="readout">
+        <div class="stat"><span class="k">a<sup>2</sup> Var(X)</span><span class="v" id="d5ta">&mdash;</span></div>
+        <div class="stat"><span class="k">b<sup>2</sup> Var(Y)</span><span class="v" id="d5tb">&mdash;</span></div>
+        <div class="stat"><span class="k">2ab Cov(X, Y)</span><span class="v" id="d5tc">&mdash;</span></div>
+        <div class="stat"><span class="k">Var(aX + bY)</span><span class="v" id="d5tot">&mdash;</span></div>
+      </div>
+
+      <p class="demo-cap"><strong>What to notice.</strong> With <span class="m">a <span class="op">=</span> b <span class="op">=</span> 1</span> the answer is <span class="m">2 <span class="op">+</span> 2&rho;</span>: at <span class="m">&rho; <span class="op">=</span> 0</span> the two variances add to <span class="m">2</span>; at <span class="m">&rho; <span class="op">=</span> 0.95</span> the sum is nearly <span class="m">4</span>, the variance of a variable twice as wide. Set <span class="m">&rho; <span class="op">=</span> <span class="op">&minus;</span>0.95</span> and the middle bar turns red and almost cancels the other two: <span class="m">X <span class="op">+</span> Y</span> becomes stable although each term is not. Set <span class="m">b <span class="op">=</span> 0</span> and the correction disappears, as it must: a sum with a constant is not a sum.</p>
+    </div>
+  </div>
+
+  <div class="box insight">
+    <span class="bt">The general statement, for later lectures</span>
+    <p>Applied repeatedly, the same expansion gives <span class="m">Var(X<sub>1</sub> <span class="op">+</span> <span class="op">&hellip;</span> <span class="op">+</span> X<sub>n</sub>) <span class="op">=</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">i</span></span> Var(X<sub>i</sub>) <span class="op">+</span> 2 <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">i&lt;j</span></span> Cov(X<sub>i</sub>, X<sub>j</sub>)</span>. For independent variables every covariance is zero and only the diagonal survives, which is why the variance of a sum of independent variables is the sum of their variances &mdash; the sentence that will be used again for the binomial and for averages.</p>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <p class="kicker">&sect;8 &middot; The slide's example</p>
+  <h2>Two independent Bernoullis, and the answer checked two ways</h2>
+
+  <p>The example on the second slide: <span class="m">X</span> and <span class="m">Y</span> are independent Bernoulli random variables with the same parameter <span class="m">&lambda;</span>. Find <span class="m">Var(X <span class="op">+</span> Y)</span>.</p>
+
+  <p>Each has variance <span class="m">&lambda;(1 <span class="op">&minus;</span> &lambda;)</span> &mdash; the spread of a single yes/no trial. Independence makes the covariance zero, so the correction term of &sect;7 vanishes and the variances add:</p>
+
+  <div class="eq"><span class="m">Var(X <span class="op">+</span> Y) <span class="op">=</span> Var(X) <span class="op">+</span> 2<span class="op">&middot;</span>0 <span class="op">+</span> Var(Y) <span class="op">=</span> &lambda;(1 <span class="op">&minus;</span> &lambda;) <span class="op">+</span> &lambda;(1 <span class="op">&minus;</span> &lambda;) <span class="op">=</span> 2&lambda;(1 <span class="op">&minus;</span> &lambda;)</span></div>
+
+  <p>There is a second route that does not use the correction at all, and the agreement is worth seeing. A sum of two independent Bernoullis is the number of successes in two independent trials, which is Binomial with <span class="m">n <span class="op">=</span> 2</span>; and the binomial variance at <span class="m">n <span class="op">=</span> 2</span> is <span class="m">2&lambda;(1 <span class="op">&minus;</span> &lambda;)</span>. Same number, obtained from the distribution rather than from the rules &mdash; a check on both.</p>
+
+  <p>Now compare what the same two variables would give if they were <em>not</em> independent. Take <span class="m">Y <span class="op">=</span> X</span>: then <span class="m">X <span class="op">+</span> Y <span class="op">=</span> 2X</span> and <span class="m">Var(2X) <span class="op">=</span> 4&lambda;(1 <span class="op">&minus;</span> &lambda;)</span> &mdash; twice as large. The difference is the correction term, since <span class="m">Cov(X, X) <span class="op">=</span> Var(X)</span>. The demo draws both curves.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <span class="badge">Demo 6</span>
+      <span class="demo-title">Two Bernoullis: independent against identical</span>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <span class="rlab">&lambda; = <b id="d6lv">0.30</b></span>
+        <input class="rng" id="d6l" type="range" min="0.02" max="0.98" step="0.01" value="0.3" aria-label="lambda">
+        <span class="hint" id="d6msg"></span>
+      </div>
+
+      <div class="chartbox"><canvas id="d6chart" width="900" height="320"></canvas></div>
+
+      <div class="readout">
+        <div class="stat"><span class="k">Var(X)</span><span class="v" id="d6vx">&mdash;</span></div>
+        <div class="stat"><span class="k">Var(X + Y), independent</span><span class="v" id="d6vi">&mdash;</span></div>
+        <div class="stat"><span class="k">Var(X + Y), if Y = X</span><span class="v" id="d6vd">&mdash;</span></div>
+        <div class="stat"><span class="k">The gap = 2 Cov</span><span class="v" id="d6gap">&mdash;</span></div>
+      </div>
+
+      <p class="demo-cap"><strong>What to notice.</strong> Both curves vanish at <span class="m">&lambda; <span class="op">=</span> 0</span> and <span class="m">&lambda; <span class="op">=</span> 1</span>, where the variable is not random at all, and both peak at <span class="m">&lambda; <span class="op">=</span> 1/2</span>, where a fair coin is most unpredictable: <span class="m">0.5</span> for the independent sum and <span class="m">1</span> for the identical pair. The gap between them is the term that independence removes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <p class="kicker">&sect;9 &middot; Traps and consolidation</p>
+  <h2>Four ways to lose marks, and everything on one page</h2>
+
+  <div class="two">
+    <div class="box warn" style="margin:0">
+      <span class="bt">Trap 1 &middot; the converse</span>
+      <p><span class="m">Cov(X, Y) <span class="op">=</span> 0</span> does not make <span class="m">X</span> and <span class="m">Y</span> independent. Independence is the statement that the whole joint distribution factors; covariance is one averaged number, blind to any dependence that is symmetric about the mean. <span class="m">Y <span class="op">=</span> X<sup>2</sup></span> with symmetric <span class="m">X</span> is the standard witness.</p>
+    </div>
+    <div class="box warn" style="margin:0">
+      <span class="bt">Trap 2 &middot; adding variances</span>
+      <p><span class="m">Var(X <span class="op">+</span> Y) <span class="op">=</span> Var(X) <span class="op">+</span> Var(Y)</span> only when the covariance is zero, and independence is a sufficient reason, not a definition. Write the middle term first, then argue it away; do not drop it by habit.</p>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:14px">
+    <div class="box warn" style="margin:0">
+      <span class="bt">Trap 3 &middot; reading a magnitude as a strength</span>
+      <p>The number carries the product of units, so <span class="m">Cov <span class="op">=</span> 40</span> in centimetres and <span class="m">Cov <span class="op">=</span> 0.004</span> in metres are the same relationship. Only the sign, or the covariance divided by the two standard deviations, may be compared across problems &mdash; and that divided quantity is the correlation of a later lecture.</p>
+    </div>
+    <div class="box warn" style="margin:0">
+      <span class="bt">Trap 4 &middot; forgetting that <span class="m">Cov(X, X)</span> is not zero</span>
+      <p>The rule <span class="m">Cov(X, Y) <span class="op">=</span> 0</span> for independent variables says nothing about a variable with itself: <span class="m">Cov(X, X) <span class="op">=</span> Var(X) <span class="op">&gt;</span> 0</span>. A term <span class="m">2Cov(X<sub>1</sub>, X<sub>2</sub>)</span> disappears only when the two <em>different</em> variables are uncorrelated; the two <span class="m">Var</span> terms never do.</p>
+    </div>
+  </div>
+
+  <h3 style="font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:-.01em;margin:28px 0 10px">The summary sheet</h3>
+
+  <div class="sheet">
+    <div class="cell">
+      <div class="t">Definition</div>
+      <div class="eq small"><span class="m">Cov(X, Y) <span class="op">=</span> E<span class="paren">[(</span>X <span class="op">&minus;</span> E[X]<span class="paren">)(</span>Y <span class="op">&minus;</span> E[Y]<span class="paren">)]</span></span></div>
+      <p class="mini" style="margin:0">Average of the product of the two centred deviations.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Computational form</div>
+      <div class="eq small"><span class="m">Cov(X, Y) <span class="op">=</span> E[XY] <span class="op">&minus;</span> E[X]E[Y]</span></div>
+      <p class="mini" style="margin:0">The form used in every calculation; proved by linearity in &sect;3.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Independence</div>
+      <div class="eq small"><span class="m">X <span class="op">&#8869;</span> Y <span class="op">&rArr;</span> Cov(X, Y) <span class="op">=</span> 0</span></div>
+      <p class="mini" style="margin:0">One way only. Zero covariance does not imply independence.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Rules</div>
+      <div class="eq small"><span class="m">Cov(X, X) <span class="op">=</span> Var(X), <span class="op">&nbsp;</span> Cov(aX, Y) <span class="op">=</span> a Cov(X, Y)</span></div>
+      <p class="mini" style="margin:0">Symmetric, constants pull out, sums split (bilinear).</p>
+    </div>
+    <div class="cell">
+      <div class="t">Two sums</div>
+      <div class="eq small"><span class="m">Cov(X<sub>1</sub><span class="op">+</span>X<sub>2</sub>, Y<sub>1</sub><span class="op">+</span>Y<sub>2</sub>) <span class="op">=</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">i,j</span></span> Cov(X<sub>i</sub>, Y<sub>j</sub>)</span></div>
+      <p class="mini" style="margin:0">Four pairings for two by two.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Variance of a sum</div>
+      <div class="eq small"><span class="m">Var(X<span class="op">+</span>Y) <span class="op">=</span> Var(X) <span class="op">+</span> 2 Cov(X, Y) <span class="op">+</span> Var(Y)</span></div>
+      <p class="mini" style="margin:0">Independent: the middle term drops and the variances add.</p>
+    </div>
+  </div>
+
+  <p style="margin-top:18px">The one sentence to carry forward: <strong>covariance is the average of the two centred deviations multiplied, so it is positive when they usually agree in sign, negative when they usually disagree, and zero when the agreement cancels &mdash; and it is the term that appears twice whenever variances of sums are computed.</strong></p>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <p class="kicker">&sect;10 &middot; Practice</p>
+  <h2>Seven exercises, then a five-question check</h2>
+
+  <p>The first three are the lecture's own identities turned around; the middle three are drills on the rules; the last two are exam shapes. Give each one three minutes before opening the solution.</p>
+
+  <details class="ex">
+    <summary><span class="num">EX 1</span><span>Show that <span class="m">Cov(X <span class="op">+</span> Y, X <span class="op">&minus;</span> Y) <span class="op">=</span> Var(X) <span class="op">&minus;</span> Var(Y)</span>, and say when it is zero.</span></summary>
+    <div class="sol">
+      <p>Expand by bilinearity, four terms:</p>
+      <div class="eq small" style="margin:8px 0"><span class="m">Cov(X<span class="op">+</span>Y, X<span class="op">&minus;</span>Y) <span class="op">=</span> Cov(X,X) <span class="op">&minus;</span> Cov(X,Y) <span class="op">+</span> Cov(Y,X) <span class="op">&minus;</span> Cov(Y,Y)</span></div>
+      <p>The two middle terms are equal by symmetry and have opposite signs, so they cancel: <span class="m">Var(X) <span class="op">&minus;</span> Var(Y)</span>. It is zero exactly when the two variables have equal variance &mdash; not when they are independent or unrelated.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 2</span><span><span class="m">X</span> is uniform on <span class="m">{&minus;1, 0, 1}</span>, <span class="m">Y <span class="op">=</span> X<sup>2</sup></span>. Compute the covariance and show the pair is not independent.</span></summary>
+    <div class="sol">
+      <p><span class="m">E[X] <span class="op">=</span> 0</span> and <span class="m">E[Y] <span class="op">=</span> (1 <span class="op">+</span> 0 <span class="op">+</span> 1)/3 <span class="op">=</span> 2/3</span>. For the product, <span class="m">XY <span class="op">=</span> X<sup>3</sup></span> takes the values <span class="m">&minus;1, 0, 1</span> once each, so <span class="m">E[XY] <span class="op">=</span> 0</span> and</p>
+      <div class="eq small" style="margin:8px 0"><span class="m">Cov(X, Y) <span class="op">=</span> 0 <span class="op">&minus;</span> 0 <span class="op">&middot;</span> <span class="frac"><span>2</span><span>3</span></span> <span class="op">=</span> 0</span></div>
+      <p>Yet <span class="m">P(Y <span class="op">=</span> 0 <span class="op">|</span> X <span class="op">=</span> 0) <span class="op">=</span> 1</span> while <span class="m">P(Y <span class="op">=</span> 0) <span class="op">=</span> 1/3</span>: knowing <span class="m">X</span> changes the distribution of <span class="m">Y</span>, so they are dependent. This is &sect;5 in three values.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 3</span><span>The table <span class="m">p(0,0) <span class="op">=</span> 0.4</span>, <span class="m">p(1,1) <span class="op">=</span> 0.4</span>, <span class="m">p(0,1) <span class="op">=</span> 0.1</span>, <span class="m">p(1,0) <span class="op">=</span> 0.1</span>. Find the covariance.</span></summary>
+    <div class="sol">
+      <p><span class="m">E[X] <span class="op">=</span> 0(0.5) <span class="op">+</span> 1(0.5) <span class="op">=</span> 0.5</span> and likewise <span class="m">E[Y] <span class="op">=</span> 0.5</span>. Only the cell <span class="m">(1,1)</span> contributes to the product: <span class="m">E[XY] <span class="op">=</span> 0.4</span>. So</p>
+      <div class="eq small" style="margin:8px 0"><span class="m">Cov(X, Y) <span class="op">=</span> 0.4 <span class="op">&minus;</span> 0.25 <span class="op">=</span> 0.15</span></div>
+      <p>Compare the uniform table of &sect;4, which gave <span class="m">0.25 <span class="op">&minus;</span> 0.25 <span class="op">=</span> 0</span>: same marginals, different joint mass, and the covariance is the only statistic that notices.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 4</span><span>Show <span class="m">Cov(aX <span class="op">+</span> b, cY <span class="op">+</span> d) <span class="op">=</span> ac Cov(X, Y)</span>.</span></summary>
+    <div class="sol">
+      <p>A constant does not move a deviation: <span class="m">(aX <span class="op">+</span> b) <span class="op">&minus;</span> E[aX <span class="op">+</span> b] <span class="op">=</span> a(X <span class="op">&minus;</span> E[X])</span>, and similarly for <span class="m">Y</span>. So the product of the deviations is <span class="m">ac</span> times the original product, and constants pull out of the average:</p>
+      <div class="eq small" style="margin:8px 0"><span class="m">Cov(aX<span class="op">+</span>b, cY<span class="op">+</span>d) <span class="op">=</span> ac E<span class="paren">[(</span>X<span class="op">&minus;</span>E[X]<span class="paren">)(</span>Y<span class="op">&minus;</span>E[Y]<span class="paren">)]</span> <span class="op">=</span> ac Cov(X, Y)</span></div>
+      <p>In particular a negative <span class="m">a</span> flips the sign: multiplying one variable by <span class="m">&minus;1</span> reverses the direction of the relationship, as it should.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 5</span><span><span class="m">X</span> and <span class="m">Y</span> are independent Bernoulli(<span class="m">&lambda;</span>). Find the covariance, the variance of the sum, and the distribution of the sum.</span></summary>
+    <div class="sol">
+      <p><span class="m">Cov(X, Y) <span class="op">=</span> 0</span> by independence, so <span class="m">Var(X <span class="op">+</span> Y) <span class="op">=</span> 2<span class="op">&lambda;</span>(1 <span class="op">&minus;</span> <span class="op">&lambda;</span>)</span> &mdash; the slide's example. The sum counts successes in two independent trials, so it is Binomial with <span class="m">n <span class="op">=</span> 2</span>, and its variance <span class="m">2<span class="op">&lambda;</span>(1 <span class="op">&minus;</span> <span class="op">&lambda;</span>)</span> agrees. The check is not redundant: it confirms the rule <span class="m">Var <span class="op">=</span> np(1 <span class="op">&minus;</span> p)</span> and the covariance term at once.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 6</span><span><span class="m">Var(X<sub>1</sub> <span class="op">+</span> <span class="op">&hellip;</span> <span class="op">+</span> X<sub>n</sub>)</span> for independent <span class="m">X<sub>i</sub></span>. What if they are only pairwise uncorrelated?</span></summary>
+    <div class="sol">
+      <p>The general expansion gives <span class="m"><span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">i</span></span> Var(X<sub>i</sub>) <span class="op">+</span> 2<span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">i&lt;j</span></span> Cov(X<sub>i</sub>, X<sub>j</sub>)</span>. Independence sets every covariance to zero, leaving the sum of variances. Pairwise uncorrelatedness is weaker than independence, but it is <em>all that the calculation needs</em>: same answer, and the statement that independence is sufficient but not necessary becomes concrete.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 7</span><span>Exam shape. <span class="m">X</span> and <span class="m">Y</span> each have mean <span class="m">0</span>, variance <span class="m">1</span>, and covariance <span class="m">&rho;</span>. Find <span class="m">Var(X <span class="op">+</span> Y)</span>, <span class="m">Var(X <span class="op">&minus;</span> Y)</span>, and the value of <span class="m">&rho;</span> for which <span class="m">X <span class="op">+</span> Y</span> is constant.</span></summary>
+    <div class="sol">
+      <div class="eq small" style="margin:8px 0"><span class="m">Var(X<span class="op">+</span>Y) <span class="op">=</span> 1 <span class="op">+</span> 2&rho; <span class="op">+</span> 1 <span class="op">=</span> 2(1 <span class="op">+</span> &rho;), <span class="op">&nbsp;</span> Var(X<span class="op">&minus;</span>Y) <span class="op">=</span> 2(1 <span class="op">&minus;</span> &rho;)</span></div>
+      <p>The sum is constant when its variance is zero, which forces <span class="m">&rho; <span class="op">=</span> <span class="op">&minus;</span>1</span>: the two variables move exactly oppositely, so <span class="m">Y <span class="op">=</span> <span class="op">&minus;</span>X</span> and the sum cancels. Symmetrically <span class="m">&rho; <span class="op">=</span> 1</span> makes the difference constant. Both are the extreme ends of the range, which is what <span class="m">|&rho;| <span class="op">&le;</span> 1</span> will mean when correlation is defined.</p>
+    </div>
+  </details>
+
+  <h3 style="font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:-.01em;margin:30px 0 8px">Five-question self-check</h3>
+
+  <div class="demo">
+    <div class="demo-head">
+      <span class="badge">Check</span>
+      <span class="demo-title">Five questions on this lecture</span>
+    </div>
+    <div class="demo-body">
+      <div id="quiz"></div>
+      <div class="controls" style="margin-top:16px">
+        <button class="btn primary" id="qcheck">Check answers</button>
+        <button class="btn ghost" id="qreset">Clear</button>
+        <span class="hint" style="margin-left:auto">Score: <strong id="qscore"></strong></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div>MATH2010 &middot; Probability &amp; Statistics &middot; Lecture 19 &middot; Covariance</div>
+  <div>Notes and interactive demos by Chu Thi Mai Hong and Zengchang Qin (PhD), VinUniversity</div>
+</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------------- progress + toc ---------------- */
+  var prog = $('progress');
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    prog.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var secs = tocLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          tocLinks.forEach(function(a){ a.classList.remove('active'); });
+          var i = secs.indexOf(e.target);
+          if (i >= 0) tocLinks[i].classList.add('active');
+        }
+      });
+    }, {rootMargin:'-15% 0px -70% 0px', threshold:0});
+    secs.forEach(function(s){ if (s) io.observe(s); });
+  }
+
+  /* ---------------- helpers ---------------- */
+  function fmt(n, d){
+    d = (d === undefined) ? 2 : d;
+    if (!isFinite(n)) return '—';
+    if (Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+    return String(parseFloat(n.toFixed(d)));
+  }
+  function fitCanvas(cv, hpx){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = cv.clientWidth || 900;
+    var h = hpx || 300;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    cv.style.height = h + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+  var seed = 90210;
+  function rnd(){
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  }
+  function gauss(){
+    var u = Math.max(rnd(), 1e-9), v = rnd();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  /* ================= DEMO 1 : the four quadrants ================= */
+  (function(){
+    var cv = $('d1chart');
+    var N = 180;
+    var xs = [], zs = [];
+    function resample(){
+      xs = []; zs = [];
+      for (var i = 0; i < N; i++) { xs.push(gauss()); zs.push(gauss()); }
+    }
+    resample();
+
+    function render(){
+      var rho = parseFloat($('d1r').value);
+      $('d1rv').textContent = rho.toFixed(2);
+      var f = fitCanvas(cv, 340);
+      var ctx = f.ctx, w = f.w, h = f.h;
+      ctx.clearRect(0, 0, w, h);
+
+      var cx = w / 2, cy = h / 2, s = Math.min(w, h) / 7.2;
+
+      // quadrant tints
+      ctx.fillStyle = 'rgba(36,80,200,0.035)';
+      ctx.fillRect(cx, 0, w - cx, cy);
+      ctx.fillRect(0, cy, cx, h - cy);
+      ctx.fillStyle = 'rgba(178,60,46,0.045)';
+      ctx.fillRect(0, 0, cx, cy);
+      ctx.fillRect(cx, cy, w - cx, h - cy);
+
+      // axes
+      ctx.strokeStyle = '#c7c0b2';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+      // quadrant captions, drawn in the sample's own frame
+      var qa = parseFloat($('d1rv').textContent);
+      var k = Math.sqrt(Math.max(0, 1 - qa * qa));
+      var pos = 0, neg = 0, sum = 0;
+
+      for (var i = 0; i < N; i++) {
+        var x = xs[i], y = qa * xs[i] + k * zs[i];
+        sum += x * y;
+        if (x * y >= 0) pos++; else neg++;
+        var px = cx + x * s, py = cy - y * s;
+        if (px < 2 || px > w - 2 || py < 2 || py > h - 2) continue;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.1, 0, Math.PI * 2);
+        ctx.fillStyle = (x * y >= 0) ? 'rgba(36,80,200,0.55)' : 'rgba(178,60,46,0.5)';
+        ctx.fill();
+      }
+
+      ctx.font = '11.5px sans-serif';
+      ctx.fillStyle = '#7c8794';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('deviation of Y', 8, 8);
+      ctx.textAlign = 'right';
+      ctx.fillText('deviation of X', w - 8, h - 18);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(36,80,200,0.75)';
+      ctx.fillText('product positive' + (pos ? ' (' + pos + ')' : ''), cx + 10, 10);
+      ctx.fillStyle = 'rgba(178,60,46,0.75)';
+      ctx.fillText('product negative' + (neg ? ' (' + neg + ')' : ''), 10, cy + 10);
+
+      $('d1pos').textContent = pos;
+      $('d1neg').textContent = neg;
+      $('d1cov').textContent = fmt(sum / N, 3);
+      var sign = sum / N;
+      $('d1sign').textContent = (Math.abs(sign) < 0.02) ? '≈ 0' : (sign > 0 ? 'positive' : 'negative');
+      $('d1sign').style.color = (Math.abs(sign) < 0.02) ? '#7c8794' : (sign > 0 ? '#2450c8' : '#b23c2e');
+      $('d1msg').textContent = N + ' pairs; both means subtracted';
+    }
+
+    $('d1r').addEventListener('input', render);
+    $('d1draw').addEventListener('click', function(){ resample(); render(); });
+    render();
+    window.addEventListener('resize', render);
+  })();
+
+  /* ================= DEMO 2 : the proof, line by line ================= */
+  (function(){
+    var lines = Array.prototype.slice.call(document.querySelectorAll('#d2lines .deq'));
+    var notes = [
+      'Line 1 is the definition: the average of the product of the two centred deviations.',
+      'Line 2 expands the two brackets. Four terms appear: XY, &minus;E[X]Y, &minus;XE[Y] and the constant E[Y]E[X]. No averaging has happened yet.',
+      'Line 3 averages the four terms separately. A constant pulls out of an expectation, so <span class="m">E[E[X]Y] <span class="op">=</span> E[X]E[Y]</span> and <span class="m">E[XE[Y]] <span class="op">=</span> E[X]E[Y]</span>; the last term is a constant, so its average is itself.',
+      'Line 4 collects the three copies of <span class="m">E[X]E[Y]</span>: two with a minus sign and one with a plus give one with a minus. What is left is the identity.'
+    ];
+    var at = 1;
+    function paint(){
+      lines.forEach(function(l, i){ l.style.display = (i < at) ? 'block' : 'none'; });
+      $('d2note').innerHTML = notes[at - 1];
+      $('d2msg').textContent = 'line ' + at + ' of 4';
+      if (at === 4) { $('d2next').classList.remove('primary'); $('d2next').classList.add('ghost'); }
+      else { $('d2next').classList.add('primary'); $('d2next').classList.remove('ghost'); }
+    }
+    $('d2next').addEventListener('click', function(){ if (at < 4) { at++; paint(); } });
+    $('d2reset').addEventListener('click', function(){ at = 1; paint(); });
+    paint();
+  })();
+
+  /* ================= DEMO 3 : joint tables ================= */
+  (function(){
+    var PRESETS = [
+      { xs:[0,1], ys:[0,1], p:[[0.25,0.25],[0.25,0.25]],
+        note:'Every cell equals the product of its margins: independent, and the covariance is zero.' },
+      { xs:[0,1], ys:[0,1], p:[[0.4,0.1],[0.1,0.4]],
+        note:'Mass moved to (0,0) and (1,1): same marginals, positive covariance.' },
+      { xs:[0,1], ys:[0,1], p:[[0.1,0.4],[0.4,0.1]],
+        note:'Mass moved to (0,1) and (1,0): same marginals, equal and opposite covariance.' },
+      { xs:[0,1,2], ys:[0,1,2], p:[[0.1,0.05,0],[0.05,0.2,0.1],[0,0.1,0.4]],
+        note:'Three levels: the sign still comes from which cells carry the mass.' }
+    ];
+
+    function stats(P){
+      var p = P.p, xs = P.xs, ys = P.ys;
+      var ex = 0, ey = 0, exy = 0;
+      for (var i = 0; i < xs.length; i++) {
+        for (var j = 0; j < ys.length; j++) {
+          var v = p[i][j];
+          ex += xs[i] * v; ey += ys[j] * v; exy += xs[i] * ys[j] * v;
+        }
+      }
+      return { ex:ex, ey:ey, exy:exy, cov:exy - ex * ey };
+    }
+
+    function render(){
+      var P = PRESETS[parseInt($('d3pick').value, 10)];
+      var p = P.p, xs = P.xs, ys = P.ys;
+      var s = stats(P);
+
+      var head = '<thead><tr><th class="axis-lbl">X \\ Y</th>' +
+        ys.map(function(y){ return '<th>' + y + '</th>'; }).join('') +
+        '<th class="marg">p<sub>X</sub>(x)</th></tr></thead>';
+      var body = '<tbody>';
+      for (var i = 0; i < xs.length; i++) {
+        var rowSum = 0;
+        body += '<tr><th>' + xs[i] + '</th>';
+        for (var j = 0; j < ys.length; j++) {
+          rowSum += p[i][j];
+          var v = p[i][j];
+          body += '<td' + (v === 0 ? ' class="empty"' : '') + '>' + (v === 0 ? '&mdash;' : fmt(v, 3)) + '</td>';
+        }
+        body += '<td class="marg">' + fmt(rowSum, 3) + '</td></tr>';
+      }
+      body += '</tbody>';
+      var foot = '<tfoot><tr><th class="marg">p<sub>Y</sub>(y)</th>';
+      for (var j2 = 0; j2 < ys.length; j2++) {
+        var cs = 0;
+        for (var i2 = 0; i2 < xs.length; i2++) cs += p[i2][j2];
+        foot += '<td class="marg">' + fmt(cs, 3) + '</td>';
+      }
+      foot += '<td>1</td></tr></tfoot>';
+
+      $('d3wrap').innerHTML = '<table class="jt" aria-label="Joint p.m.f.">' + head + body + foot + '</table>';
+
+      $('d3ex').textContent = fmt(s.ex, 3);
+      $('d3ey').textContent = fmt(s.ey, 3);
+      $('d3exy').textContent = fmt(s.exy, 3);
+      $('d3prod').textContent = fmt(s.ex * s.ey, 3);
+      $('d3cov').textContent = fmt(s.cov, 3);
+      $('d3cov').style.color = Math.abs(s.cov) < 1e-9 ? '#2c6e4f' : (s.cov > 0 ? '#2450c8' : '#b23c2e');
+      $('d3msg').textContent = P.note;
+    }
+
+    $('d3pick').addEventListener('change', render);
+    render();
+  })();
+
+  /* ================= DEMO 4 : zero covariance, real dependence ================= */
+  (function(){
+    var XS = [-2,-1,0,1,2];
+    var CASES = [
+      { name:'Y = X',   f:function(x){ return x; },        note:'Y is an increasing function of X: covariance = Var(X) = 2.' },
+      { name:'Y = X²',  f:function(x){ return x * x; },    note:'A parabola. Covariance 0, yet Y is determined by X.' },
+      { name:'Y = |X|', f:function(x){ return Math.abs(x); }, note:'A V. Symmetric again, so the products cancel - but Y still reveals |X|.' }
+    ];
+    var cur = 1;
+    var cv = $('d4chart');
+
+    function render(){
+      var C = CASES[cur];
+      var pairs = XS.map(function(x){ return { x:x, y:C.f(x), p:0.2 }; });
+
+      var ex = 0, ey = 0, exy = 0;
+      pairs.forEach(function(d){ ex += d.x * d.p; ey += d.y * d.p; exy += d.x * d.y * d.p; });
+      var cov = exy - ex * ey;
+
+      // distinct y values and marginals
+      var yvals = [];
+      pairs.forEach(function(d){ if (yvals.indexOf(d.y) < 0) yvals.push(d.y); });
+      yvals.sort(function(a,b){ return a - b; });
+      var pY = yvals.map(function(y){
+        return pairs.filter(function(d){ return d.y === y; }).reduce(function(a,d){ return a + d.p; }, 0);
+      });
+
+      // independence test: p(x,y) ?= pX(x) pY(y) for every pair
+      var indep = true;
+      pairs.forEach(function(d){
+        var py = pY[yvals.indexOf(d.y)];
+        if (Math.abs(d.p - 0.2 * py) > 1e-9) indep = false;
+      });
+
+      var head = '<thead><tr><th class="axis-lbl">X = x</th><th>x</th><th>Y = ' + C.name.replace('Y = ','') +
+                 '</th><th>P(X = x)</th><th>P(Y = y)</th><th>P(Y = y | X = x)</th></tr></thead>';
+      var rows = '';
+      pairs.forEach(function(d){
+        var py = pY[yvals.indexOf(d.y)];
+        rows += '<tr><th>' + d.x + '</th><td>' + d.x + '</td><td>' + d.y + '</td><td>0.2</td><td>' +
+                fmt(py, 2) + '</td><td><strong>1</strong></td></tr>';
+      });
+      $('d4wrap').innerHTML = '<table class="jt" aria-label="Conditional distribution of Y given X">' + head + '<tbody>' + rows + '</tbody></table>';
+
+      $('d4ex').textContent = fmt(ex, 3);
+      $('d4ey').textContent = fmt(ey, 3);
+      $('d4exy').textContent = fmt(exy, 3);
+      $('d4cov').textContent = fmt(cov, 3);
+      $('d4cov').style.color = Math.abs(cov) < 1e-9 ? '#2c6e4e' : '#2450c8';
+      $('d4ind').textContent = indep ? 'yes' : 'no';
+      $('d4ind').style.color = indep ? '#2c6e4f' : '#b23c2e';
+      $('d4msg').textContent = C.note;
+
+      draw(pairs, yvals);
+    }
+
+    function draw(pairs, yvals){
+      var f = fitCanvas(cv, 300);
+      var ctx = f.ctx, w = f.w, h = f.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 54, R = 20, T = 18, B = 38;
+      var ymax = Math.max.apply(null, yvals) * 1.15 + 0.2;
+      var ymin = -0.3;
+      var pw = w - L - R, ph = h - T - B;
+      function Y(v){ return T + (ymax - v) / (ymax - ymin) * ph; }
+      function X(v){ return L + (v + 2.4) / 4.8 * pw; }
+
+      // grid
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      [0, 1, 2, 3, 4].forEach(function(v){
+        if (v > ymax) return;
+        var yy = Y(v);
+        ctx.strokeStyle = '#efece3'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(w - R, yy); ctx.stroke();
+        ctx.fillStyle = '#9b9484'; ctx.fillText(String(v), L - 10, yy);
+      });
+
+      // zero axes
+      ctx.strokeStyle = '#c7c0b2'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(w - R, Y(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X(0), T); ctx.lineTo(X(0), h - B); ctx.stroke();
+
+      // join the points
+      ctx.strokeStyle = 'rgba(164,118,26,0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      pairs.forEach(function(d, i){
+        if (i === 0) ctx.moveTo(X(d.x), Y(d.y)); else ctx.lineTo(X(d.x), Y(d.y));
+      });
+      ctx.stroke();
+
+      // points
+      pairs.forEach(function(d){
+        ctx.beginPath();
+        ctx.arc(X(d.x), Y(d.y), 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#2450c8';
+        ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+      });
+
+      // axis labels
+      ctx.fillStyle = '#4c5866'; ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      pairs.forEach(function(d){ ctx.fillText(String(d.x), X(d.x), h - B + 10); });
+      ctx.textAlign = 'left';
+      ctx.fillText('x', L - 30, h - B + 10);
+      ctx.fillStyle = '#a4761a';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('E[Y] = ' + fmt(pairs.reduce(function(a,d){ return a + d.y * d.p; }, 0), 2), L + 8, T + 14);
+    }
+
+    Array.prototype.forEach.call($('d4seg').children, function(b){
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call($('d4seg').children, function(o){ o.classList.remove('on'); });
+        b.classList.add('on');
+        cur = parseInt(b.getAttribute('data-c'), 10);
+        render();
+      });
+    });
+    render();
+    window.addEventListener('resize', function(){ render(); });
+  })();
+
+  /* ================= DEMO 5 : Var(aX + bY) ================= */
+  (function(){
+    var cv = $('d5chart');
+
+    function render(){
+      var a = parseFloat($('d5a').value), b = parseFloat($('d5b').value), rho = parseFloat($('d5r').value);
+      $('d5av').textContent = a.toFixed(2);
+      $('d5bv').textContent = b.toFixed(2);
+      $('d5rv').textContent = rho.toFixed(2);
+
+      var ta = a * a, tb = b * b, tc = 2 * a * b * rho;
+      var tot = ta + tb + tc;
+
+      $('d5ta').textContent = fmt(ta, 3);
+      $('d5tb').textContent = fmt(tb, 3);
+      $('d5tc').textContent = fmt(tc, 3);
+      $('d5tc').style.color = tc < 0 ? '#b23c2e' : '#2450c8';
+      $('d5tot').textContent = fmt(tot, 3);
+      $('d5tot').style.color = '#1d2734';
+
+      var f = fitCanvas(cv, 280);
+      var ctx = f.ctx, w = f.w, h = f.h;
+      ctx.clearRect(0, 0, w, h);
+
+      var L = 60, R = 24, T = 22, B = 44;
+      var pw = w - L - R, ph = h - T - B;
+      var maxAbs = Math.max(1, Math.abs(ta), Math.abs(tb), Math.abs(tc), Math.abs(tot));
+      var top = maxAbs * 1.15;
+      var y0 = T + ph * (top / (2 * top));   // zero line, half way
+      function Y(v){ return y0 - (v / top) * (ph / 2); }
+
+      // zero line
+      ctx.strokeStyle = '#c7c0b2'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(L, y0); ctx.lineTo(w - R, y0); ctx.stroke();
+
+      var bars = [
+        { v: ta, lab: 'a² Var(X)', col: '#2450c8' },
+        { v: tb, lab: 'b² Var(Y)', col: '#2450c8' },
+        { v: tc, lab: '2ab Cov(X, Y)', col: tc < 0 ? '#b23c2e' : '#0d6f78' },
+        { v: tot, lab: 'Var(aX + bY)', col: '#2c6e4f' }
+      ];
+      var slot = pw / bars.length;
+      var bw = Math.min(96, slot * 0.52);
+
+      bars.forEach(function(bar, i){
+        var cxp = L + slot * (i + 0.5);
+        var yv = Y(bar.v);
+        var topY = Math.min(y0, yv), hgt = Math.abs(yv - y0);
+        ctx.fillStyle = bar.col;
+        ctx.globalAlpha = (i === 3) ? 0.92 : 0.72;
+        ctx.beginPath();
+        var r = 6;
+        if (bar.v >= 0) {
+          ctx.moveTo(cxp - bw/2, y0);
+          ctx.lineTo(cxp - bw/2, topY + r);
+          ctx.quadraticCurveTo(cxp - bw/2, topY, cxp - bw/2 + r, topY);
+          ctx.lineTo(cxp + bw/2 - r, topY);
+          ctx.quadraticCurveTo(cxp + bw/2, topY, cxp + bw/2, topY + r);
+          ctx.lineTo(cxp + bw/2, y0);
+        } else {
+          ctx.moveTo(cxp - bw/2, y0);
+          ctx.lineTo(cxp - bw/2, topY + hgt - r);
+          ctx.quadraticCurveTo(cxp - bw/2, topY + hgt, cxp - bw/2 + r, topY + hgt);
+          ctx.lineTo(cxp + bw/2 - r, topY + hgt);
+          ctx.quadraticCurveTo(cxp + bw/2, topY + hgt, cxp + bw/2, topY + hgt - r);
+          ctx.lineTo(cxp + bw/2, y0);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // value
+        ctx.fillStyle = '#2b3644';
+        ctx.font = '600 12.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = bar.v >= 0 ? 'bottom' : 'top';
+        ctx.fillText(fmt(bar.v, 2), cxp, bar.v >= 0 ? topY - 7 : topY + hgt + 7);
+
+        // label
+        ctx.fillStyle = '#7c8794';
+        ctx.font = '11.5px sans-serif';
+        ctx.textBaseline = 'top';
+        ctx.fillText(bar.lab, cxp, h - B + 12);
+      });
+    }
+
+    ['d5a','d5b','d5r'].forEach(function(id){
+      $(id).addEventListener('input', render);
+    });
+    render();
+    window.addEventListener('resize', render);
+  })();
+
+  /* ================= DEMO 6 : two Bernoullis ================= */
+  (function(){
+    var cv = $('d6chart');
+
+    function render(){
+      var lam = parseFloat($('d6l').value);
+      $('d6lv').textContent = lam.toFixed(2);
+
+      var vx = lam * (1 - lam);
+      $('d6vx').textContent = fmt(vx, 4);
+      $('d6vi').textContent = fmt(2 * vx, 4);
+      $('d6vd').textContent = fmt(4 * vx, 4);
+      $('d6gap').textContent = fmt(2 * vx, 4);
+      $('d6msg').textContent = 'X + Y is Binomial(2, λ) when independent: variance 2λ(1 − λ).';
+
+      var f = fitCanvas(cv, 320);
+      var ctx = f.ctx, w = f.w, h = f.h;
+      ctx.clearRect(0, 0, w, h);
+
+      var L = 58, R = 24, T = 22, B = 44;
+      var pw = w - L - R, ph = h - T - B;
+      var vmax = 1.15;
+      function X(t){ return L + t * pw; }
+      function Y(v){ return T + (vmax - v) / (vmax - 0) * ph; }
+
+      // grid
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      [0, 0.25, 0.5, 0.75, 1].forEach(function(v){
+        var yy = Y(v);
+        ctx.strokeStyle = '#efece3'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(w - R, yy); ctx.stroke();
+        ctx.fillStyle = '#9b9484'; ctx.fillText(v.toFixed(2), L - 10, yy);
+      });
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      [0, 0.25, 0.5, 0.75, 1].forEach(function(t){
+        ctx.fillStyle = '#9b9484'; ctx.fillText(t.toFixed(2), X(t), h - B + 10);
+      });
+      ctx.fillText('λ', L + pw / 2, h - B + 26);
+
+      // curves
+      function curve(fn, col, dash){
+        ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.setLineDash(dash || []);
+        ctx.beginPath();
+        for (var i = 0; i <= 100; i++) {
+          var t = i / 100;
+          var px = X(t), py = Y(fn(t));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      curve(function(t){ return 4 * t * (1 - t); }, '#c08a55', [6, 5]);
+      curve(function(t){ return 2 * t * (1 - t); }, '#2450c8');
+
+      // markers
+      [[2 * lam * (1 - lam), '#2450c8'], [4 * lam * (1 - lam), '#c08a55']].forEach(function(m){
+        var px = X(lam), py = Y(m[0]);
+        ctx.strokeStyle = m[1]; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(px, Y(0)); ctx.lineTo(px, py); ctx.stroke();
+        ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.strokeStyle = m[1]; ctx.lineWidth = 2.4; ctx.stroke();
+      });
+
+      // legend
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillStyle = '#2450c8'; ctx.font = '12px sans-serif';
+      ctx.fillText('independent: 2λ(1 − λ)', L + 12, T + 2);
+      ctx.fillStyle = '#a4761a';
+      ctx.fillText('identical: 4λ(1 − λ)', L + 12, T + 20);
+    }
+
+    $('d6l').addEventListener('input', render);
+    render();
+    window.addEventListener('resize', render);
+  })();
+
+  /* ================= self-check ================= */
+  (function(){
+    var QS = [
+      {
+        q: 'Cov(X, Y) = 0 implies that X and Y are independent.',
+        opts: ['True', 'False — zero covariance does not imply independence', 'True, if both variances are positive', 'True, for continuous variables'],
+        a: 1,
+        why: 'With X uniform on {−2,−1,0,1,2} and Y = X², the covariance is 0 and Y is a deterministic function of X. (§5)'
+      },
+      {
+        q: 'Which expression equals Cov(X, Y)?',
+        opts: ['E[XY] − E[X]E[Y]', 'E[XY] + E[X]E[Y]', 'E[X²] − E[X]²', 'E[XY] − E[X²]'],
+        a: 0,
+        why: 'The computational form, proved by expanding the product of the centred deviations and using linearity of expectation. (§3)'
+      },
+      {
+        q: 'X is uniform on {−1, 0, 1} and Y = X². What is Cov(X, Y)?',
+        opts: ['0', '2/3', '1', '−2/3'],
+        a: 0,
+        why: 'E[X] = 0 and E[XY] = E[X³] = 0 by symmetry, so Cov = 0 − 0·(2/3) = 0, although the pair is dependent. (EX 2)'
+      },
+      {
+        q: 'X and Y are independent Bernoulli(λ). What is Var(X + Y)?',
+        opts: ['λ(1 − λ)', '2λ(1 − λ)', '4λ(1 − λ)', 'λ²'],
+        a: 1,
+        why: 'Independence sets Cov to zero, so the variances add: λ(1−λ) + λ(1−λ) = 2λ(1−λ). (§8)'
+      },
+      {
+        q: 'Cov(2X + 3, 4Y − 1) equals…',
+        opts: ['8 Cov(X, Y)', '2 Cov(X, Y)', '4 Cov(X, Y)', 'Cov(X, Y) + 12'],
+        a: 0,
+        why: 'Constants shift deviations by nothing and pull out of the average: Cov(aX+b, cY+d) = ac Cov(X, Y), here 2·4 = 8. (EX 4)'
+      }
+    ];
+
+    var box = $('quiz');
+    box.innerHTML = QS.map(function(q, i){
+      var opts = q.opts.map(function(o, j){
+        return '<label class="opt" data-q="' + i + '" data-o="' + j + '">' +
+          '<input type="radio" name="q' + i + '" value="' + j + '">' + o + '</label>';
+      }).join('');
+      return '<div class="q" data-qi="' + i + '"><div class="qt">' + (i + 1) + '. ' + q.q + '</div>' +
+        opts + '<div class="fb"></div></div>';
+    }).join('');
+
+    $('qcheck').addEventListener('click', function(){
+      var score = 0;
+      QS.forEach(function(q, i){
+        var chosen = box.querySelector('input[name="q' + i + '"]:checked');
+        var wrap = box.querySelector('.q[data-qi="' + i + '"]');
+        var fb = wrap.querySelector('.fb');
+        Array.prototype.forEach.call(wrap.querySelectorAll('.opt'), function(l){
+          l.classList.remove('correct', 'wrong');
+        });
+        var correctLabel = wrap.querySelector('.opt[data-o="' + q.a + '"]');
+        if (correctLabel) correctLabel.classList.add('correct');
+        if (chosen) {
+          var j = parseInt(chosen.value, 10);
+          if (j === q.a) score++;
+          else {
+            var wrongLabel = wrap.querySelector('.opt[data-o="' + j + '"]');
+            if (wrongLabel) wrongLabel.classList.add('wrong');
+          }
+        }
+        fb.innerHTML = '<strong>' + (chosen && parseInt(chosen.value, 10) === q.a ? 'Correct. ' : 'Answer: ' + q.opts[q.a] + '. ') + '</strong>' + q.why;
+        fb.classList.add('show');
+      });
+      var sc = $('qscore');
+      sc.textContent = score + ' / ' + QS.length;
+      sc.style.color = score === QS.length ? '#2c6e4f' : (score >= 3 ? '#a4761a' : '#b23c2e');
+    });
+
+    $('qreset').addEventListener('click', function(){
+      Array.prototype.forEach.call(box.querySelectorAll('input'), function(i){ i.checked = false; });
+      Array.prototype.forEach.call(box.querySelectorAll('.opt'), function(l){ l.classList.remove('correct', 'wrong'); });
+      Array.prototype.forEach.call(box.querySelectorAll('.fb'), function(f){ f.classList.remove('show'); f.innerHTML = ''; });
+      $('qscore').textContent = '';
+    });
+  })();
+
+})();
+</script>
+</body>
+</html>
+

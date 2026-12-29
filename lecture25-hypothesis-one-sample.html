@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lecture 25 — Hypothesis Tests with One Sample | MATH2010</title>
+<style>
+/* ---------- design tokens ---------- */
+:root{
+  --ink:#17202a;
+  --ink-soft:#4c5866;
+  --ink-faint:#7c8794;
+  --paper:#fbfaf6;
+  --card:#ffffff;
+  --line:#e4e0d6;
+  --line-soft:#eeeae1;
+  --accent:#2450c8;
+  --accent-soft:#eef2ff;
+  --gold:#a4761a;
+  --gold-soft:#fdf6e3;
+  --teal:#0d6f78;
+  --teal-soft:#e6f4f4;
+  --green:#2c6e4f;
+  --green-soft:#eaf5ee;
+  --red:#b23c2e;
+  --red-soft:#fdeeeb;
+  --violet:#5b3fa8;
+  --violet-soft:#f2eefc;
+  --ui:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --math:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,Georgia,serif;
+  --shadow:0 1px 2px rgba(23,32,42,.05),0 10px 30px -22px rgba(23,32,42,.5);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--serif);font-size:17.5px;line-height:1.72;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:#ffe9a8}
+
+/* ---------- progress ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),#6f8ff0);z-index:60;transition:width .1s linear}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
+  radial-gradient(1200px 380px at 12% -30%,#e9eefc 0%,rgba(233,238,252,0) 60%),
+  radial-gradient(900px 340px at 92% -10%,#fbf1d8 0%,rgba(251,241,216,0) 55%),
+  linear-gradient(180deg,#fffefb 0%,var(--paper) 100%);}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(23,32,42,.055) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.5;
+  mask-image:linear-gradient(180deg,#000 0%,transparent 85%);}
+.hero-inner{max-width:960px;margin:0 auto;padding:52px 24px 30px;position:relative;z-index:1}
+.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:var(--ui);font-size:11.5px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:22px}
+.chip{background:var(--ink);color:#fff;padding:5px 10px;border-radius:999px;letter-spacing:.1em;font-weight:600}
+.dot{width:3px;height:3px;border-radius:50%;background:#c7c0b2}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,6vw,62px);line-height:1.02;
+  letter-spacing:-.022em;margin:0 0 14px;max-width:18ch}
+.hero-sub{font-size:19px;color:var(--ink-soft);max-width:56ch;margin:0;line-height:1.55}
+.hero-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;
+  margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+.byline{font-family:var(--ui);font-size:13px;color:var(--ink-faint);letter-spacing:.01em}
+.byline strong{color:var(--ink);font-weight:650}
+.hero-stats{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft)}
+.hero-stats span{border:1px solid var(--line);background:#fff;padding:5px 10px;border-radius:999px}
+
+/* ---------- layout ---------- */
+.page{max-width:960px;margin:0 auto;padding:0 24px 140px;display:grid;
+  grid-template-columns:200px minmax(0,1fr);gap:52px;align-items:start}
+@media (max-width:940px){.page{grid-template-columns:1fr;gap:0;padding:0 22px 100px}.toc{display:none}}
+
+.toc{position:sticky;top:26px;padding-top:46px;font-family:var(--ui);font-size:12.5px;line-height:1.45}
+.toc-title{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:12px}
+.toc a{display:block;color:var(--ink-soft);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line-soft);
+  transition:all .15s}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:650}
+.toc a span{color:#b6ae9d;margin-right:6px;font-variant-numeric:tabular-nums}
+.toc-foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:11.5px}
+
+main{padding-top:46px;min-width:0}
+section{margin-bottom:64px;scroll-margin-top:24px}
+.kicker{font-family:var(--ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);font-weight:650;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+.kicker::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#cfd8f5,transparent)}
+h2{font-weight:600;font-size:clamp(27px,3.3vw,35px);line-height:1.14;letter-spacing:-.018em;margin:0 0 18px}
+h3{font-weight:600;font-size:20.5px;line-height:1.3;letter-spacing:-.008em;margin:34px 0 10px}
+h4{font-family:var(--ui);font-weight:650;font-size:14.5px;margin:24px 0 8px;letter-spacing:.01em}
+p{margin:0 0 15px}
+a{color:var(--accent)}
+.lead{font-size:19px;color:#37424f;line-height:1.62}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin:0 0 8px}
+li::marker{color:#b3aa97}
+strong{font-weight:650}
+em{font-style:italic;color:#2b3644}
+hr{border:0;border-top:1px solid var(--line);margin:38px 0}
+
+/* ---------- inline math ---------- */
+.m{font-family:var(--math);font-style:italic;white-space:nowrap}
+.m .up{font-style:normal}
+.eq{display:block;text-align:center;font-family:var(--math);font-size:1.08em;margin:20px 0;line-height:2.1;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.eq.small{font-size:.98em;line-height:1.9}
+.eq .lbl{font-family:var(--ui);font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-left:12px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .22em;font-size:.94em;line-height:1.18}
+.frac>span:first-child{border-bottom:1.2px solid currentColor;padding:0 .32em .1em}
+.frac>span:last-child{padding:.12em .32em 0}
+.sm{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .16em;line-height:1}
+.sm .top{font-size:.56em;font-style:normal;line-height:1.1}
+.sm .sig{font-size:1.5em;line-height:1;font-style:normal}
+.sm .sig.int{font-size:1.85em;transform:translateY(1px)}
+.sm .bot{font-size:.56em;font-style:normal;line-height:1.1}
+.op{font-style:normal;padding:0 .12em}
+.opx{font-style:normal;padding:0 .12em;color:#8a7f68}
+.paren{font-style:normal}
+.note-inline{font-family:var(--ui);font-style:normal;font-size:13px;color:var(--ink-faint)}
+
+/* ---------- callouts ---------- */
+.box{border-radius:12px;padding:16px 18px;margin:22px 0;border:1px solid;position:relative;font-size:16.5px}
+.box p:last-child{margin-bottom:0}
+.box .bt{font-family:var(--ui);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  display:block;margin-bottom:7px}
+.insight{background:var(--accent-soft);border-color:#d5ddfb}
+.insight .bt{color:var(--accent)}
+.warn{background:var(--gold-soft);border-color:#f0e2bd}
+.warn .bt{color:var(--gold)}
+.check{background:var(--green-soft);border-color:#cfe6d7}
+.check .bt{color:var(--green)}
+.beyond{background:var(--violet-soft);border-color:#ddd4f6}
+.beyond .bt{color:var(--violet)}
+.def{background:#fff;border-color:var(--line);border-left:4px solid var(--accent);box-shadow:var(--shadow)}
+
+/* ---------- demo panels ---------- */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;margin:26px 0}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:13px 18px;border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg,#fdfdfb,#f8f7f2)}
+.badge{font-family:var(--ui);font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);background:#eaeffd;padding:6px 9px;border-radius:6px;white-space:nowrap}
+.demo-title{font-family:var(--ui);font-size:13.5px;font-weight:650;color:#26303c}
+.demo-body{padding:18px}
+.demo-cap{font-size:14.5px;color:var(--ink-soft);margin-top:12px;padding-left:12px;border-left:3px solid #e3c98b;line-height:1.55}
+.demo-cap strong{color:var(--ink)}
+.hint{font-family:var(--ui);font-size:11.5px;color:var(--ink-faint);letter-spacing:.01em}
+.sw-hint{display:none}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{font-family:var(--ui);font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:8px;
+  border:1px solid #d9d4c8;background:#fff;color:#26303c;cursor:pointer;transition:all .16s;letter-spacing:.01em}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px -8px rgba(23,32,42,.6);border-color:#c9c2b2}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1c41a8;border-color:#1c41a8}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink-faint)}
+.btn.ghost:hover{color:var(--ink);box-shadow:none;background:#f4f2ec}
+.btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:3px;background:#e0dbcf;flex:1 1 150px;min-width:120px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:var(--accent);border:2px solid #fff;box-shadow:0 1px 4px rgba(36,80,200,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--accent);
+  border:2px solid #fff;box-shadow:0 1px 4px rgba(36,80,200,.5);cursor:pointer}
+.slab{font-family:var(--ui);font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:9px;flex:1 1 220px}
+.slab b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;min-width:52px;display:inline-block}
+
+/* readouts */
+.readout{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stat{flex:1 1 108px;background:#fbfaf6;border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px}
+.stat .k{font-family:var(--ui);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:3px}
+.stat .v{font-family:var(--ui);font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;color:#1d2734}
+.stat .v small{font-size:12px;color:var(--ink-faint);font-weight:500}
+.stat.hi{background:#f4f7ff;border-color:#d8e0fb}
+.stat.ok{background:var(--green-soft);border-color:#cfe6d7}
+
+canvas{display:block;width:100%;height:auto;border-radius:8px}
+.chartbox{background:#fdfdfb;border:1px solid var(--line-soft);border-radius:10px;padding:8px;margin-top:14px}
+
+/* generic data table */
+.dt-wrap{overflow-x:auto;padding:2px 0}
+table.dt{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--ui);font-size:12.5px;
+  font-variant-numeric:tabular-nums;background:#fff;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden}
+table.dt th,table.dt td{padding:8px 11px;text-align:right;border-bottom:1px solid var(--line-soft)}
+table.dt th:first-child,table.dt td:first-child{text-align:left}
+table.dt thead th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:700;background:#faf9f4;border-bottom:1.5px solid var(--line)}
+table.dt tbody tr:last-child td{border-bottom:0}
+table.dt td.num{font-variant-numeric:tabular-nums}
+table.dt .good{color:var(--green);font-weight:650}
+table.dt .bad{color:var(--red);font-weight:650}
+
+/* legend */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft);margin-top:8px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:5px}
+.legend i.dash{height:0;border-top:2px dashed #26303c}
+
+/* lookup game */
+.game{margin-top:6px}
+.gitem{border-top:1px solid var(--line-soft);padding:13px 0}
+.gitem:first-child{border-top:0}
+.gitem .gq{font-family:var(--ui);font-size:13px;color:var(--ink-soft);margin-bottom:7px}
+.gitem .gq .gm{font-family:var(--math);font-size:15px;color:var(--ink);font-style:italic}
+.gopts{display:flex;gap:7px;flex-wrap:wrap}
+.gopt{font-family:var(--ui);font-size:12px;padding:6px 10px;border-radius:7px;border:1px solid var(--line);
+  background:#fff;cursor:pointer;transition:all .15s;color:#2b3644}
+.gopt:hover{border-color:#bcc9ee;background:#fafbff}
+.gopt.ok{border-color:#8ec6a5;background:#eef8f1;font-weight:650;color:#20573c}
+.gopt.no{border-color:#e3a99f;background:#fdf0ed;color:#8d2f22}
+.gwhy{font-family:var(--ui);font-size:11.5px;color:var(--ink-faint);margin-top:6px;display:none;line-height:1.5}
+.gwhy.show{display:block}
+
+/* quiz */
+.q{border-top:1px solid var(--line-soft);padding:16px 0}
+.q:first-of-type{border-top:0}
+.q .qt{font-weight:600;margin-bottom:9px;font-size:16px}
+.q .opt{display:block;font-family:var(--ui);font-size:13.5px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;
+  margin-bottom:6px;cursor:pointer;transition:all .15s;background:#fff}
+.q .opt:hover{border-color:#bcc9ee;background:#fafbff}
+.q .opt input{margin-right:8px}
+.q .opt.correct{border-color:#8ec6a5;background:#eef8f1}
+.q .opt.wrong{border-color:#e3a99f;background:#fdf0ed}
+.q .fb{font-size:13.5px;font-family:var(--ui);color:var(--ink-soft);margin-top:6px;display:none}
+.q .fb.show{display:block}
+.score{font-family:var(--ui);font-size:14px;font-weight:650;margin-top:12px}
+
+/* exercise */
+details.ex{border:1px solid var(--line);border-radius:11px;background:#fff;margin:12px 0;overflow:hidden;box-shadow:0 1px 2px rgba(23,32,42,.03)}
+details.ex>summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:16px;list-style:none;display:flex;gap:11px;align-items:baseline}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary::before{content:"▸";color:var(--accent);font-size:12px;transition:transform .2s;display:inline-block}
+details.ex[open]>summary::before{transform:rotate(90deg)}
+details.ex>summary .num{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-faint)}
+details.ex .sol{padding:2px 18px 16px;border-top:1px dashed var(--line-soft);margin-top:0;font-size:16px}
+details.ex .sol::before{content:"Solution";display:block;font-family:var(--ui);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--green);font-weight:700;margin:14px 0 6px}
+
+/* summary sheet */
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.sheet{grid-template-columns:1fr}}
+.sheet .cell{border:1px solid var(--line);border-radius:11px;padding:14px 16px;background:#fff}
+.sheet .cell .t{font-family:var(--ui);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:700;margin-bottom:8px}
+.sheet .cell .eq{margin:6px 0;font-size:.98em}
+.sheet .m{white-space:normal}
+
+/* derivation */
+.deriv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 20px;margin:22px 0}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:16px;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.drow:last-child{border-bottom:0}
+.deq{font-family:var(--math);font-size:1.03em;line-height:1.9;text-align:left;padding-left:6px;overflow-x:auto}
+.dnote{font-family:var(--ui);font-size:11px;line-height:1.45;letter-spacing:.01em;color:#9b9484;
+  text-align:right;font-weight:600}
+@media (max-width:700px){.drow{grid-template-columns:1fr;gap:2px}.dnote{text-align:left;padding-bottom:4px}}
+
+/* misc */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+.mini{font-size:14px;color:var(--ink-soft);font-family:var(--ui);line-height:1.55}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tag{font-family:var(--ui);font-size:11px;letter-spacing:.03em;color:var(--ink-soft);background:#f1eee6;border-radius:5px;padding:3px 8px}
+
+@media (max-width:640px){
+  .hero-meta{font-size:10.5px;letter-spacing:.07em}
+  .hero-meta .dot{display:none}
+  .hero-stats{font-size:10.5px}
+  .demo-head{flex-direction:column;align-items:flex-start;gap:9px}
+  .demo-body{padding:14px}
+  .demo-title{font-size:12.5px;line-height:1.35}
+  table.dt{font-size:11px;min-width:600px}
+  table.dt th,table.dt td{padding:6px 7px}
+  table.dt th:nth-child(3),table.dt td:nth-child(3){min-width:118px}
+  .dt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .sw-hint{display:block !important;margin:0 0 8px}
+  .stat{flex:1 1 44%}
+  .stat .v{font-size:17px}
+  .eq{font-size:1em}
+  .m{white-space:normal}
+  .eq .m,.eq .frac,.drow .m{white-space:nowrap}
+  .drow{padding:8px 0}
+  .slab{flex:1 1 100%}
+}
+footer{border-top:1px solid var(--line);padding:30px 0 0;margin-top:60px;font-family:var(--ui);font-size:12.5px;color:var(--ink-faint);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  .toc,#progress,.hero::after{display:none}
+  .page{display:block;max-width:none}
+  .demo{break-inside:avoid;box-shadow:none}
+  body{font-size:11pt;background:#fff}
+}
+.bar{text-decoration:overline;text-decoration-thickness:1px}
+.bar{text-decoration:overline;text-decoration-thickness:1px}
+.hat{position:relative;display:inline-block}
+.hat::after{content:"^";position:absolute;left:50%;top:-.62em;transform:translateX(-50%);font-size:.7em;font-style:normal}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft);margin-top:8px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:5px}
+.legend i.dash{height:0;border-top:2px dashed #0d6f78;background:none;border-radius:0}
+.legend i.dot2{width:9px;height:9px;border-radius:50%}
+.stat .k.noup{text-transform:none;letter-spacing:.04em;font-size:10.5px}
+.slid{font-family:var(--ui);font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:9px;flex:1 1 250px;min-width:0}
+.slid input[type=range]{flex:1 1 70px;min-width:0}
+.slid b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;min-width:52px;display:inline-block}
+.cards5{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+@media (max-width:700px){.cards5{grid-template-columns:1fr}}
+.mini-card{border:1px solid var(--line);border-radius:11px;background:#fff;padding:13px 15px}
+.mini-card .n{font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin-bottom:6px}
+.mini-card .ttl{font-family:var(--ui);font-size:13.5px;font-weight:650;color:#26303c;margin-bottom:6px}
+.mini-card .eq{margin:4px 0;font-size:.94em;line-height:1.7;text-align:left}
+.mini-card p{font-size:13px;font-family:var(--ui);line-height:1.5;color:var(--ink-soft);margin:6px 0 0}
+table.kv{width:100%;border-collapse:separate;border-spacing:0;font-family:var(--ui);font-size:13px;
+  border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#fff;margin:14px 0}
+table.kv td,table.kv th{padding:8px 12px;border-bottom:1px solid var(--line-soft);text-align:right;font-variant-numeric:tabular-nums}
+table.kv th:first-child,table.kv td:first-child{text-align:left}
+table.kv thead th{background:#faf9f4;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}
+table.kv tbody tr:last-child td{border-bottom:0}
+table.kv .good{color:var(--green);font-weight:650}
+.sw-hint{display:none}
+@media (max-width:640px){
+  .sw-hint{display:block;margin:0 0 8px}
+  table.dt{min-width:520px}
+  .dt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .m{white-space:normal}
+  .eq .m,.deq .m,.dt-wrap .m,.cards5 .m{white-space:nowrap}
+  .sheet .cell{min-width:0}
+  .sheet{min-width:0}
+  .sheet .m{white-space:normal}
+  main{min-width:0}
+  section,.demo,.demo-body,.two,.cards5{min-width:0}
+}
+.abs{opacity:.75;font-weight:300}
+.legend i.dash{border-color:#26303c;background:none;border-radius:0;height:0;border-top:2px dashed #26303c}
+select{font-family:var(--ui);font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;
+  background:#fff;color:var(--ink);max-width:100%}
+.slid select{flex:1 1 130px;min-width:0}
+table.dt td.num,table.kv td{white-space:nowrap}
+
+
+
+.btn em{color:inherit}
+.btn sub{font-size:.78em;vertical-align:-.18em}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-meta">
+      <span class="chip">MATH2010</span>
+      <span>Probability &amp; Statistics</span><span class="dot"></span>
+      <span>Fall 2026</span><span class="dot"></span>
+      <span>Lecture 25</span>
+    </div>
+    <h1>Hypothesis Tests with One Sample</h1>
+    <p class="hero-sub">Up to now the data spoke first and produced a range. From here on a claim is on the table before the data arrive, and the question is only whether the data contradict it &mdash; and how rare the evidence would have to be before we say so.</p>
+    <div class="hero-foot">
+      <div class="byline"><strong>Zengchang Qin</strong> (PhD) &middot; VinUniversity</div>
+      <div class="hero-stats">
+        <span>53 source slides</span><span>6 interactive demos</span><span>9 exercises</span><span>~45 min</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+<nav class="toc" id="toc">
+  <div class="toc-title">Contents</div>
+  <a href="#s1"><span>01</span>A claim, held before the data</a>
+  <a href="#s2"><span>02</span>Writing the two hypotheses</a>
+  <a href="#s3"><span>03</span>Two ways to be wrong</a>
+  <a href="#s4"><span>04</span>The test statistic</a>
+  <a href="#s5"><span>05</span>Reject or not: the decision rule</a>
+  <a href="#s6"><span>06</span>The baker&rsquo;s bread, five ways</a>
+  <a href="#s7"><span>07</span>Two more tests: heights and brides</a>
+  <a href="#s8"><span>08</span>p-values, and what they are not</a>
+  <a href="#s9"><span>09</span>Traps</a>
+  <a href="#s10"><span>10</span>One-page summary</a>
+  <a href="#s11"><span>11</span>Practice</a>
+  <div class="toc-foot">Set the sliders before reading the paragraph under each demo. The paragraph only names the thing you just moved.</div>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <p class="kicker">&sect;1 &middot; What changes</p>
+  <h2>Until now the data came first</h2>
+
+  <p>The last four lectures pointed one way round. You had a sample, you had no claim, and the job was to produce an interval that would probably contain whatever the truth was. Confidence intervals are <em>estimation</em>: no hypothesis is at stake, and the output is a range of plausible values.</p>
+
+  <p>This lecture turns the machine around. Somebody asserts something about the population &mdash; a manufacturer&rsquo;s spec, a historical average, a colleague&rsquo;s belief &mdash; and that claim is on the table before you look at any data. Now the sample is used to decide whether the claim survives.</p>
+
+  <div class="box insight">
+    <span class="bt">Testing is estimation seen from the other side</span>
+    <p>The two procedures use the same standard error, the same normal curve and the same z-scores; what differs is the question and the vocabulary. Estimation asks &ldquo;which values of <span class="m">&mu;</span> are compatible with this sample?&rdquo;. Testing asks &ldquo;is this particular value <span class="m">&mu;<sub>0</sub></span> compatible with this sample?&rdquo;. That is why Lecture 24 is not optional groundwork: everything below is built out of <span class="m">(&#772;x <span class="op">&minus;</span> &mu;<sub>0</sub>) <span class="op">/</span> (&sigma;<span class="op">/</span>&radic;n)</span>.</p>
+  </div>
+
+  <p>There is one habit to acquire immediately, because it is what makes the rest mechanical. Before any arithmetic, state two hypotheses:</p>
+
+  <div class="box def">
+    <span class="bt">Null and alternative</span>
+    <p>The <strong>null hypothesis</strong> <span class="m">H<sub>0</sub></span> is the claim under test &mdash; the default we will only abandon if the data make it untenable. The <strong>alternative hypothesis</strong> <span class="m">H<sub>a</sub></span> is what we would conclude instead. For a population mean the three possible pairs are</p>
+    <div class="eq"><span class="m">&mu; <span class="op">&ge;</span> &mu;<sub>0</sub></span> versus <span class="m">&mu; <span class="op">&lt;</span> &mu;<sub>0</sub></span>, &nbsp;&nbsp; <span class="m">&mu; <span class="op">&le;</span> &mu;<sub>0</sub></span> versus <span class="m">&mu; <span class="op">&gt;</span> &mu;<sub>0</sub></span>, &nbsp;&nbsp; <span class="m">&mu; <span class="op">=</span> &mu;<sub>0</sub></span> versus <span class="m">&mu; <span class="op">&ne;</span> &mu;<sub>0</sub></span></div>
+    <p style="margin-top:6px">In each pair the first statement is <span class="m">H<sub>0</sub></span> and the second is <span class="m">H<sub>a</sub></span>.</p>
+  </div>
+
+  <p>The slides add a rule worth underlining twice: <strong>always keep the &ldquo;=&rdquo; in <span class="m">H<sub>0</sub></span></strong>. When someone writes <span class="m">H<sub>0</sub> <span class="op">:</span> &mu; <span class="op">&le;</span> 15</span>, the arithmetic is then done at the boundary <span class="m">&mu; <span class="op">=</span> 15</span>, because the boundary is the least favourable case for the null and therefore the only one that matters. Writing the inequality reminds you which side you are defending; the number you substitute is always the boundary value.</p>
+
+  <p>Why one side is the default and the other is the claim we hope to support is a matter of scientific convention, not mathematics. In a test, the burden of proof sits on the alternative: we reject <span class="m">H<sub>0</sub></span> only when the sample would be unlikely under it. So the claim someone wants to <em>establish</em> is normally written as <span class="m">H<sub>a</sub></span> &mdash; the baker who claims his loaves average more than 15 cm puts &ldquo;more than&rdquo; in <span class="m">H<sub>a</sub></span> and defends the opposite until the data force him off it.</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <p class="kicker">&sect;2 &middot; Translation</p>
+  <h2>From an English sentence to a pair of symbols</h2>
+
+  <p>Every exercise in this lecture starts the same way: a sentence, and the need to turn it into the right pair of hypotheses before anything else happens. The slides&rsquo; examples cover the three shapes.</p>
+
+  <div class="dt-wrap">
+    <p class="hint sw-hint">Swipe the table sideways if the columns are cut off.</p>
+    <table class="kv">
+      <thead><tr><th>The sentence</th><th>H<sub>0</sub></th><th>H<sub>a</sub></th><th>Tail</th></tr></thead>
+      <tbody>
+        <tr><td>Mean GPA is different from 2.0</td><td>&mu; = 2.0</td><td>&mu; &ne; 2.0</td><td>two-tailed</td></tr>
+        <tr><td>Mean height of eighth graders is 66 inches</td><td>&mu; = 66</td><td>&mu; &ne; 66</td><td>two-tailed</td></tr>
+        <tr><td>Students take less than five years to graduate</td><td>&mu; &ge; 5</td><td>&mu; &lt; 5</td><td>left-tailed</td></tr>
+        <tr><td>More than 40% pass the driver&rsquo;s test</td><td>p &le; 0.4</td><td>p &gt; 0.4</td><td>right-tailed</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Read the third row carefully, because it is the one people get wrong. The sentence says &ldquo;less than five years&rdquo;. The natural but incorrect reaction is to write <span class="m">H<sub>0</sub> <span class="op">:</span> &mu; <span class="op">&lt;</span> 5</span> and then have nowhere to go for <span class="m">H<sub>a</sub></span>. The alternative is the statement being tested &mdash; &ldquo;less than&rdquo; &mdash; and the null is everything else, <span class="m">&mu; <span class="op">&ge;</span> 5</span>. The word &ldquo;different&rdquo; is the only one that produces two tails; the words &ldquo;less&rdquo;, &ldquo;more&rdquo;, &ldquo;at least&rdquo;, &ldquo;at most&rdquo; each produce one.</p>
+
+  <p>One more fault to watch for: a sentence can name a claim that is not the hypothesis. &ldquo;It is believed that the mean height is at least 73 inches&rdquo; makes the <em>belief</em> the null, <span class="m">H<sub>0</sub> <span class="op">:</span> &mu; <span class="op">&ge;</span> 73</span>, and the question &ldquo;do the data support the claim that it is less&rdquo; becomes <span class="m">H<sub>a</sub> <span class="op">:</span> &mu; <span class="op">&lt;</span> 73</span>. The belief is what you are trying to overturn; the researcher&rsquo;s question is the alternative. This asymmetry is not a formality &mdash; it decides which tail you shade, and therefore which verdict is even possible.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 1 &middot; Hypothesis builder</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">Pick the sentence you want to test. The pair of hypotheses and the shape of the rejection region follow.</p>
+      <div class="controls" id="b1kind">
+        <button class="btn on" data-k="neq">is it <em>different</em> from &mu;<sub>0</sub>?</button>
+        <button class="btn" data-k="gt">is it <em>greater</em> than &mu;<sub>0</sub>?</button>
+        <button class="btn" data-k="lt">is it <em>less</em> than &mu;<sub>0</sub>?</button>
+      </div>
+      <div class="controls">
+        <div class="slid">&mu;<sub>0</sub> <b id="b1mv">15</b><input type="range" id="b1m" min="-5" max="40" step="0.5" value="15" aria-label="mu0"></div>
+      </div>
+      <div class="chartbox"><canvas id="b1c" height="210"></canvas></div>
+      <div class="readout">
+        <div class="stat"><span class="k noup">H<sub>0</sub></span><span class="v" id="b1h0" style="font-size:15px">&mdash;</span></div>
+        <div class="stat hi"><span class="k noup">H<sub>a</sub></span><span class="v" id="b1ha" style="font-size:15px">&mdash;</span></div>
+        <div class="stat ok"><span class="k">tail</span><span class="v" id="b1t" style="font-size:15px">&mdash;</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the shaded region is always on the side <span class="m">H<sub>a</sub></span> points to, and it never straddles the centre. When the sentence says &ldquo;different&rdquo; both ends are shaded and the test has two separate rejection regions, which is why its critical value is 1.96 rather than 1.64 &mdash; the same 5% has to be split across two tails.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <p class="kicker">&sect;3 &middot; The two mistakes</p>
+  <h2>You can be wrong in two directions, and they are not symmetric</h2>
+
+  <p>A test ends in a decision, and a decision can be wrong. Since the decision and the truth are each binary, there are four cells and only two of them are errors. The slides draw this table four times, in four different examples, and the labels are worth having cold.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 2 &middot; The two-by-two, and where the probabilities come from</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">Click any cell. Above the table, the two sampling distributions show the same thing as areas: <span class="m">&alpha;</span> is the part of the <span class="m">H<sub>0</sub></span> curve past the threshold, <span class="m">&beta;</span> is the part of the <span class="m">H<sub>a</sub></span> curve left of it.</p>
+      <div class="chartbox"><canvas id="b2c" height="250"></canvas></div>
+      <div class="controls">
+        <div class="slid">threshold c <b id="b2cv">1.64</b><input type="range" id="b2c2" min="-1" max="4" step="0.02" value="1.64" aria-label="threshold"></div>
+        <div class="slid">true gap &mu; &minus; &mu;<sub>0</sub> <b id="b2dv">2.0</b><input type="range" id="b2d" min="0" max="6" step="0.1" value="2" aria-label="shift"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#2450c8"></i>H<sub>0</sub> true: Z ~ N(0,1)</span>
+        <span><i style="background:#a4761a"></i>H<sub>a</sub> true: the curve has shifted</span>
+      </div>
+      <div class="dt-wrap" style="margin-top:14px">
+        <table class="dt" id="b2tab"></table>
+      </div>
+      <div class="readout">
+        <div class="stat"><span class="k noup">&alpha; = P(type I)</span><span class="v" id="b2a">&mdash;</span></div>
+        <div class="stat hi"><span class="k noup">&beta; = P(type II)</span><span class="v" id="b2b">&mdash;</span></div>
+        <div class="stat ok"><span class="k">power = 1 &minus; &beta;</span><span class="v" id="b2p">&mdash;</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> dragging the threshold right shrinks <span class="m">&alpha;</span> and grows <span class="m">&beta;</span> &mdash; the two errors trade against each other along one curve, and no choice of threshold makes both small. Dragging the gap wider moves the gold curve away and cuts <span class="m">&beta;</span> without touching <span class="m">&alpha;</span>: a bigger true effect is free power. The only other way to buy power is more data, which is what the earlier lectures&rsquo; <span class="m">1<span class="op">/</span>&radic;n</span> was quietly preparing.</p>
+    </div>
+  </div>
+
+  <p>Two of the slides&rsquo; examples are worth keeping because they show the asymmetry is a value judgement, not a coin toss.</p>
+
+  <div class="cards5">
+    <div class="mini-card">
+      <div class="n">Example &middot; climbing gear</div>
+      <div class="ttl">H<sub>0</sub>: the equipment is safe</div>
+      <p><strong>Type I:</strong> Jane concludes the gear may be unsafe when it is in fact safe &mdash; she stops climbing for nothing. <strong>Type II:</strong> Jane concludes it is safe when it is not. Here the type II error can be fatal, so a sensible test is deliberately reluctant to conclude &ldquo;safe&rdquo;: <span class="m">&beta;</span> is pushed down, <span class="m">&alpha;</span> accepted as the price.</p>
+    </div>
+    <div class="mini-card">
+      <div class="n">Example &middot; the emergency room</div>
+      <div class="ttl">H<sub>0</sub>: the victim is alive on arrival</div>
+      <p><strong>Type I:</strong> the crew thinks the victim is dead when in fact alive. <strong>Type II:</strong> they think the victim is alive when dead. Same arithmetic, opposite priority: the error that ends lives is the false &ldquo;dead&rdquo;, so the threshold is set to make that verdict very rare.</p>
+    </div>
+  </div>
+
+  <p>Note the direction in both: the null is the <em>cautious</em> claim and rejection of it is the consequential act. This is why <span class="m">&alpha;</span> &mdash; the probability of rejecting a true null &mdash; is the number chosen by convention (0.05, 0.01) while <span class="m">&beta;</span> is usually left to fall where the sample size puts it. The convention is really a statement about which error the procedure should be shy about.</p>
+
+  <div class="box def">
+    <span class="bt">Definitions</span>
+    <p><span class="m">&alpha; <span class="op">=</span> P(reject H<sub>0</sub> | H<sub>0</sub> true)</span> &mdash; the <strong>type I error</strong> probability, also called the significance level.<br>
+    <span class="m">&beta; <span class="op">=</span> P(do not reject H<sub>0</sub> | H<sub>0</sub> false)</span> &mdash; the <strong>type II error</strong> probability.<br>
+    <span class="m">1 <span class="op">&minus;</span> &beta;</span> is the <strong>power</strong>: the probability of detecting the alternative when it is true.</p>
+  </div>
+</section>
+
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <p class="kicker">&sect;4 &middot; The statistic</p>
+  <h2>Measure the distance in standard errors</h2>
+
+  <p>Once the hypotheses are fixed, the whole procedure reduces to one number: how far the sample mean sits from the claimed value, measured in the only unit that has a known distribution. That unit is the standard error.</p>
+
+  <div class="box def">
+    <span class="bt">Test statistic for a mean, &sigma; known</span>
+    <div class="eq"><span class="m">Z <span class="op">=</span> <span class="frac"><span>X&#772; <span class="op">&minus;</span> &mu;<sub>0</sub></span><span>&sigma;<span class="op">/</span>&radic;n</span></span> <span class="op">~</span> N(0, 1) &nbsp; under H<sub>0</sub></span></div>
+    <p style="margin-top:6px">By the Central Limit Theorem. If the population is normal the distribution is exact at every <span class="m">n</span>; otherwise it is the large-<span class="m">n</span> approximation of Lecture 24.</p>
+  </div>
+
+  <p>Read the formula as a sentence: <em>the numerator is the gap between what I saw and what the null predicted, and the denominator is how large a gap sampling noise alone would produce.</em> A ratio of three therefore means the observation is three standard errors from the claim &mdash; a large number, because noise rarely moves an average that far.</p>
+
+  <p>The denominator is the reason the answer does not depend on the units. Measuring loaves in centimetres or in metres changes <span class="m">X&#772; <span class="op">&minus;</span> &mu;<sub>0</sub></span> and <span class="m">&sigma;</span> by the same factor, and <span class="m">Z</span> is unchanged. That is the point of standardizing: <span class="m">Z</span> is a pure count of standard errors, comparable across any problem.</p>
+
+  <div class="box check">
+    <span class="bt">Why the same formula works for a proportion</span>
+    <p>For a proportion, the observation is <span class="m">p&#770;</span>, the claimed value is <span class="m">p<sub>0</sub></span>, and the standard error under the null is <span class="m">&radic;(p<sub>0</sub>(1<span class="op">&minus;</span>p<sub>0</sub>)<span class="op">/</span>n)</span> &mdash; with <span class="m">p<sub>0</sub></span>, not <span class="m">p&#770;</span>, because the distribution is computed <em>as if the null were true</em>. The slides use exactly this in the brides example, and the substitution of <span class="m">p<sub>0</sub></span> for <span class="m">p&#770;</span> is the single difference between a confidence interval and a test statistic. In a test the null supplies the spread; in an interval the data must.</p>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 3 &middot; The z-test machine</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <div class="controls" id="b3tail">
+        <button class="btn" data-t="left">H<sub>a</sub>: &mu; &lt; &mu;<sub>0</sub></button>
+        <button class="btn on" data-t="right">H<sub>a</sub>: &mu; &gt; &mu;<sub>0</sub></button>
+        <button class="btn" data-t="two">H<sub>a</sub>: &mu; &ne; &mu;<sub>0</sub></button>
+      </div>
+      <div class="controls" id="b3alpha">
+        <button class="btn" data-a="0.10">&alpha; = 0.10</button>
+        <button class="btn on" data-a="0.05">&alpha; = 0.05</button>
+        <button class="btn" data-a="0.01">&alpha; = 0.01</button>
+      </div>
+      <div class="controls">
+        <div class="slid">n <b id="b3nv">10</b><input type="range" id="b3n" min="2" max="200" step="1" value="10" aria-label="n"></div>
+        <div class="slid">x&#772; <b id="b3xv">17.0</b><input type="range" id="b3x" min="14" max="20" step="0.05" value="17" aria-label="xbar"></div>
+        <div class="slid">&sigma; <b id="b3sv">0.5</b><input type="range" id="b3s" min="0.1" max="10" step="0.1" value="0.5" aria-label="sigma"></div>
+      </div>
+      <div class="chartbox"><canvas id="b3c" height="240"></canvas></div>
+      <div class="readout">
+        <div class="stat"><span class="k noup">Z</span><span class="v" id="b3z">&mdash;</span></div>
+        <div class="stat"><span class="k noup">critical value</span><span class="v" id="b3crit" style="font-size:15px">&mdash;</span></div>
+        <div class="stat hi"><span class="k noup">p-value</span><span class="v" id="b3p">&mdash;</span></div>
+        <div class="stat ok"><span class="k">decision</span><span class="v" id="b3dec" style="font-size:15px">&mdash;</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the defaults are the baker&rsquo;s first case &mdash; <span class="m">&mu;<sub>0</sub> <span class="op">=</span> 15</span>, <span class="m">&sigma; <span class="op">=</span> 0.5</span>, <span class="m">n <span class="op">=</span> 10</span>, <span class="m">x&#772; <span class="op">=</span> 17</span> &mdash; and give <span class="m">Z <span class="op">=</span> 12.65</span>, off the right-hand edge of any drawing. Push <span class="m">&sigma;</span> to 10 and the same means give 0.63, sitting harmlessly inside the curve: it is the denominator, not the gap, that decides. Moving the tail changes the critical value and the p-value, never <span class="m">Z</span> itself.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <p class="kicker">&sect;5 &middot; The decision</p>
+  <h2>Rejection regions: the numbers, and where they come from</h2>
+
+  <p>The rule is: compute <span class="m">Z</span>, and reject <span class="m">H<sub>0</sub></span> if <span class="m">Z</span> lands in the region where <span class="m">H<sub>0</sub></span>-world observations are rare. &ldquo;Rare&rdquo; is quantified by <span class="m">&alpha;</span>, and the boundary of the region is the critical value, which is just a z-score read from the same table as in Lecture 24.</p>
+
+  <div class="dt-wrap">
+    <p class="hint sw-hint">Swipe the table sideways if the columns are cut off.</p>
+    <table class="kv">
+      <thead><tr><th>Test</th><th>&alpha; = 0.10</th><th>&alpha; = 0.05</th><th>&alpha; = 0.01</th><th>reject if</th></tr></thead>
+      <tbody>
+        <tr><td>Right-tailed</td><td>1.28</td><td>1.64</td><td>2.33</td><td>Z &gt; c</td></tr>
+        <tr><td>Left-tailed</td><td>&minus;1.28</td><td>&minus;1.64</td><td>&minus;2.33</td><td>Z &lt; c</td></tr>
+        <tr><td>Two-tailed</td><td>&plusmn;1.64</td><td>&plusmn;1.96</td><td>&plusmn;2.58</td><td>|Z| &gt; c</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>The two-tailed row is the one to think about. At <span class="m">&alpha; <span class="op">=</span> 0.05</span> it uses 1.96, not 1.64, because the 5% must be split into 2.5% at each end. That is a higher bar than the one-tailed test at the same <span class="m">&alpha;</span>, and it is intentional: a two-tailed test refuses to look in only one direction, so it demands stronger evidence before it declares anything.</p>
+
+  <p>The rule in the slides is phrased geometrically and is worth reproducing, because it makes the logic transparent: <em>the shaded region is the rare event under <span class="m">H<sub>0</sub></span>; reject <span class="m">H<sub>0</sub></span> if the statistic falls in it, and otherwise do not reject</em>. Nothing is being proved about the truth of <span class="m">H<sub>0</sub></span>. The claim is only that, if <span class="m">H<sub>0</sub></span> were true, a statistic this extreme would appear in at most <span class="m">&alpha;</span> of samples.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 4 &middot; The baker&rsquo;s bread, as the slides run it</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">Each row is one of the five variants in the deck &mdash; the same bread, with one ingredient changed. Click a row.</p>
+      <div class="dt-wrap">
+        <table class="dt" id="b4tab"></table>
+      </div>
+      <div class="chartbox"><canvas id="b4c" height="200"></canvas></div>
+      <p class="demo-cap"><strong>What to notice:</strong> the five rows give Z = 12.65, a very large negative value, 0.63, 12.65 again and 12.65 again &mdash; and yet the verdicts differ, because the question differs each time. The same sample of 17 cm loaves is overwhelming evidence <em>for</em> &ldquo;more than 15&rdquo;, overwhelming evidence <em>against</em> &ldquo;exactly 15&rdquo;, and no evidence at all against &ldquo;at least 15&rdquo;, where the null is already satisfied by the data. The statistic never changes; the region does.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <p class="kicker">&sect;6 &middot; Worked, in full</p>
+  <h2>One claim, four ways through</h2>
+
+  <p>The deck uses a single dataset five times to show how the hypotheses steer the answer. The claim is the baker&rsquo;s: his loaves average more than 15 cm. He bakes ten, the sample mean is 17 cm, the population standard deviation is 0.5, and <span class="m">&alpha; <span class="op">=</span> 0.05</span>.</p>
+
+  <h3>Case 1 &mdash; the claim as stated, right-tailed</h3>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">H<sub>0</sub> <span class="op">:</span> &mu; <span class="op">&le;</span> 15</span> &nbsp;vs&nbsp; <span class="m">H<sub>a</sub> <span class="op">:</span> &mu; <span class="op">&gt;</span> 15</span></div>
+      <div class="dnote">his claim is the alternative</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">P(Z <span class="op">&gt;</span> 1.64) <span class="op">=</span> 0.05</span></div>
+      <div class="dnote">critical value 1.64, green region on the right</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">Z <span class="op">=</span> (17 <span class="op">&minus;</span> 15)<span class="op">/</span>(0.5<span class="op">/</span>&radic;10) <span class="op">=</span> 2<span class="op">/</span>0.1581 <span class="op">=</span> 12.65</span></div>
+      <div class="dnote">two cm is twelve standard errors</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">12.65 <span class="op">&gt;</span> 1.64 &nbsp;<span class="op">&rArr;</span>&nbsp; reject H<sub>0</sub></span></div>
+      <div class="dnote">there is enough evidence to support his claim</div>
+    </div>
+  </div>
+
+  <p>The number 12.65 deserves a second look, because it is not a plausible z-score in any real study &mdash; <span class="m">Z</span> beyond 5 almost never occurs by chance. It appears here because the slide&rsquo;s <span class="m">&sigma; <span class="op">=</span> 0.5</span> is a decimal point away from being unrealistic for loaf heights, and because two centimetres against a standard error of 0.16 cm is a huge gap. The arithmetic is correct and the lesson stands; the example is simply not a close call.</p>
+
+  <h3>Case 2 &mdash; lower the sample mean, and the evidence disappears</h3>
+
+  <p>The deck then changes the sample mean. As printed, the calculation substitutes <span class="m">x&#772; <span class="op">=</span> 1</span>:</p>
+
+  <div class="eq"><span class="m">Z <span class="op">=</span> (1 <span class="op">&minus;</span> 15)<span class="op">/</span>0.1581 <span class="op">=</span> &minus;88.54</span></div>
+
+  <p>which is far below 1.64 and lands nowhere near the green region: we do not reject <span class="m">H<sub>0</sub></span>, and there is not enough evidence to support the claim. The point is the sign. A right-tailed test only rewards evidence in the right-hand direction; a sample mean below the claimed value is not weak support for &ldquo;more than 15&rdquo;, it is evidence in the opposite direction, and the statistic is negative however extreme.</p>
+
+  <h3>Case 3 &mdash; widen &sigma; and the same gap becomes ordinary</h3>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">Z <span class="op">=</span> (17 <span class="op">&minus;</span> 15)<span class="op">/</span>(10<span class="op">/</span>&radic;10) <span class="op">=</span> 2<span class="op">/</span>3.162 <span class="op">=</span> 0.63</span></div>
+      <div class="dnote">&sigma; changed from 0.5 to 10</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">0.63 <span class="op">&lt;</span> 1.64 &nbsp;<span class="op">&rArr;</span>&nbsp; do not reject H<sub>0</sub></span></div>
+      <div class="dnote">not enough evidence for the claim</div>
+    </div>
+  </div>
+
+  <p>Same means, same gap of two centimetres; only the noise level changed, and with <span class="m">&sigma; <span class="op">=</span> 10</span> a gap of two centimetres is ordinary variation. This pair of cases is the clearest illustration in the whole lecture that a test measures a gap <em>relative to the noise</em>, not the gap itself.</p>
+
+  <h3>Case 4 &mdash; reverse the claim, left-tailed</h3>
+
+  <p>Now suppose instead he claims his loaves average <em>at least</em> 15 cm, so <span class="m">H<sub>0</sub> <span class="op">:</span> &mu; <span class="op">&ge;</span> 15</span> and <span class="m">H<sub>a</sub> <span class="op">:</span> &mu; <span class="op">&lt;</span> 15</span>, with critical value <span class="m">&minus;1.64</span> and the blue region on the left. The statistic is still 12.65, and now the rule is &ldquo;reject if <span class="m">Z <span class="op">&lt;</span> &minus;1.64</span>&rdquo;. Since 12.65 is not below &minus;1.64, we do not reject <span class="m">H<sub>0</sub></span> &mdash; and the conclusion is that there is not enough evidence to reject his claim.</p>
+
+  <p>The sentence to notice is the last one. In case 1 we rejected the null and supported the claim; here we fail to reject the null, and the claim is <em>the null</em>, so the data are consistent with it. Note how weak that conclusion is compared to case 1: failure to reject is not support. If the data had instead shown 13 cm loaves, this left-tailed test would reject and conclude the mean is below 15.</p>
+
+  <h3>Case 5 &mdash; the claim becomes equality, two-tailed</h3>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">H<sub>0</sub> <span class="op">:</span> &mu; <span class="op">=</span> 15</span> &nbsp;vs&nbsp; <span class="m">H<sub>a</sub> <span class="op">:</span> &mu; <span class="op">&ne;</span> 15</span></div>
+      <div class="dnote">purple region, both ends</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">P(|Z| <span class="op">&gt;</span> 1.96) <span class="op">=</span> 0.05</span></div>
+      <div class="dnote">critical values &plusmn;1.96</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">12.65 <span class="op">&gt;</span> 1.96 &nbsp;<span class="op">&rArr;</span>&nbsp; reject H<sub>0</sub></span></div>
+      <div class="dnote">there is enough evidence to reject his claim</div>
+    </div>
+  </div>
+
+  <p>Read that last line again, because the wording flips: the hypothesis being rejected is now &ldquo;exactly 15&rdquo;, and the claim being rejected is his. The statistic is identical to case 1 down to the second decimal but the sentence at the end is the opposite in tone. This is why the hypotheses must be written before the arithmetic &mdash; the arithmetic cannot tell you what question you asked.</p>
+</section>
+
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <p class="kicker">&sect;7 &middot; Two more tests</p>
+  <h2>A mean from a sample, and a proportion from a count</h2>
+
+  <h3>The basketball team &mdash; 40 players</h3>
+
+  <p>It is believed that the mean height of high-school basketball players is at least 73 inches, with standard deviation 1.8. A sample of 40 gives <span class="m">x&#772; <span class="op">=</span> 71</span> and sample standard deviation 1.5. Does the data support the claim that the mean is <em>less</em> than 73, at <span class="m">&alpha; <span class="op">=</span> 0.05</span>?</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">H<sub>0</sub> <span class="op">:</span> &mu; <span class="op">&ge;</span> 73</span> &nbsp;vs&nbsp; <span class="m">H<sub>a</sub> <span class="op">:</span> &mu; <span class="op">&lt;</span> 73</span></div>
+      <div class="dnote">the belief is the null; the question is the alternative</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">Z <span class="op">=</span> (71 <span class="op">&minus;</span> 73)<span class="op">/</span>(1.8<span class="op">/</span>&radic;40) <span class="op">=</span> &minus;2<span class="op">/</span>0.2846 <span class="op">=</span> &minus;7.03</span></div>
+      <div class="dnote">critical value &minus;1.64</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">&minus;7.03 <span class="op">&lt;</span> &minus;1.64 &nbsp;<span class="op">&rArr;</span>&nbsp; reject H<sub>0</sub></span></div>
+      <div class="dnote">the data support the claim that the mean is below 73</div>
+    </div>
+  </div>
+
+  <p>Two details worth flagging. First, the problem hands you both a population <span class="m">&sigma; <span class="op">=</span> 1.8</span> and a sample <span class="m">s <span class="op">=</span> 1.5</span>, and the slide uses 1.8: the test statistic is defined with the population standard deviation, and with <span class="m">n <span class="op">=</span> 40</span> the distinction is minor anyway. Second, the sign matters in the conclusion &mdash; the statistic is negative and the rejection region is the left tail, so the two agree. A student who shaded the right tail would find &minus;7.03 &ldquo;not in the region&rdquo; and reach the opposite verdict, a reminder that the tail is chosen before the data.</p>
+
+  <h3>Joon&rsquo;s brides &mdash; a proportion from a count</h3>
+
+  <p>Joon believes 50% of first-time brides in the US are younger than their grooms, and wants to know whether the proportion is the same or different. She samples 100 and 53 answer yes. At <span class="m">&alpha; <span class="op">=</span> 0.05</span>:</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">X <span class="op">~</span> Ber(p), &nbsp; &mu; <span class="op">=</span> p, &nbsp; &sigma; <span class="op">=</span> &radic;(p(1<span class="op">&minus;</span>p))</span></div>
+      <div class="dnote">each bride is a yes or a no</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">H<sub>0</sub> <span class="op">:</span> p <span class="op">=</span> 0.5</span> &nbsp;vs&nbsp; <span class="m">H<sub>a</sub> <span class="op">:</span> p <span class="op">&ne;</span> 0.5</span></div>
+      <div class="dnote">two-tailed; p&#770; = 0.53, n = 100</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">Z <span class="op">=</span> <span class="frac"><span>0.53 <span class="op">&minus;</span> 0.5</span><span>&radic;(0.5<span class="op">&times;</span>0.5<span class="op">/</span>100)</span></span> <span class="op">=</span> <span class="frac"><span>0.03</span><span>0.05</span></span> <span class="op">=</span> 0.6</span></div>
+      <div class="dnote">critical value 1.96</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">&minus;1.96 <span class="op">&lt;</span> 0.6 <span class="op">&lt;</span> 1.96 &nbsp;<span class="op">&rArr;</span>&nbsp; do not reject H<sub>0</sub></span></div>
+      <div class="dnote">not enough evidence that the proportion differs from 53%</div>
+    </div>
+  </div>
+
+  <p>The denominator is the part to study. It is <span class="m">&radic;(p<sub>0</sub>(1<span class="op">&minus;</span>p<sub>0</sub>)<span class="op">/</span>n)</span> with <span class="m">p<sub>0</sub> <span class="op">=</span> 0.5</span>, giving <span class="m">0.05</span> &mdash; not <span class="m">&radic;(0.53<span class="op">&times;</span>0.47<span class="op">/</span>100)</span> with the observed proportion. Under the null the standard deviation of <span class="m">p&#770;</span> is computed from the value the null asserts. Using 0.53 instead would give 0.0499 and <span class="m">Z <span class="op">=</span> 0.601</span>, a difference of no consequence here but a genuine conceptual error: the reference distribution belongs to the null, not to the data.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 5 &middot; The proportion test</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">Joon&rsquo;s data, generalized. Drag the count of yes answers and the sample size; watch how close 0.53 really is to 0.5 once the noise is accounted for.</p>
+      <div class="controls">
+        <div class="slid">n <b id="b5nv">100</b><input type="range" id="b5n" min="20" max="1000" step="10" value="100" aria-label="n"></div>
+        <div class="slid">count <b id="b5kv">53</b><input type="range" id="b5k" min="0" max="100" step="1" value="53" aria-label="count"></div>
+        <div class="slid">p<sub>0</sub> <b id="b5pv">0.50</b><input type="range" id="b5p" min="0.1" max="0.9" step="0.01" value="0.5" aria-label="p0"></div>
+      </div>
+      <div class="chartbox"><canvas id="b5c" height="230"></canvas></div>
+      <div class="readout">
+        <div class="stat"><span class="k noup">p&#770;</span><span class="v" id="b5ph">&mdash;</span></div>
+        <div class="stat"><span class="k noup">SE under H<sub>0</sub></span><span class="v" id="b5se">&mdash;</span></div>
+        <div class="stat hi"><span class="k noup">Z</span><span class="v" id="b5z">&mdash;</span></div>
+        <div class="stat ok"><span class="k">decision at 5%, two-tailed</span><span class="v" id="b5d" style="font-size:14px">&mdash;</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> at the defaults the sample proportion is 0.53, which feels like a real difference from half; the statistic 0.6 says it is six-tenths of one standard error away. Now raise <span class="m">n</span> to 500 with the count set so that <span class="m">p&#770;</span> stays at 0.53 &mdash; the same sample proportion becomes overwhelming evidence, because the standard error has shrunk. &ldquo;0.53 is close to 0.5&rdquo; is not a property of the two numbers; it is a property of the numbers together with <span class="m">n</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <p class="kicker">&sect;8 &middot; Beyond the slides, and needed for the exercises</p>
+  <h2>The p-value reports the same fact on a different scale</h2>
+
+  <p>The deck always decides by comparing <span class="m">Z</span> with a critical value. That is the classical procedure and it is enough for every example. But exam questions and software both speak of a <em>p-value</em>, and it is nothing more than the tail area beyond your statistic.</p>
+
+  <div class="box def">
+    <span class="bt">p-value</span>
+    <p>The p-value is the probability, computed assuming <span class="m">H<sub>0</sub></span> is true, of a statistic at least as extreme as the one observed &mdash; extreme in the direction(s) of <span class="m">H<sub>a</sub></span>.</p>
+    <div class="eq"><span class="m">right-tailed <span class="op">:</span> P(Z <span class="op">&gt;</span> z)</span></div>
+    <div class="eq"><span class="m">left-tailed <span class="op">:</span> P(Z <span class="op">&lt;</span> z)</span></div>
+    <div class="eq"><span class="m">two-tailed <span class="op">:</span> 2P(Z <span class="op">&gt;</span> |z|)</span></div>
+  </div>
+
+  <p>The two procedures are equivalent, and the equivalence is exact: <span class="m">Z</span> falls in the rejection region at level <span class="m">&alpha;</span> if and only if the p-value is below <span class="m">&alpha;</span>. A critical value is a fixed point on the curve; a p-value is the area beyond wherever your data happened to land. Reporting the area is more informative, since anyone can compare it to their own <span class="m">&alpha;</span> and reach their own verdict.</p>
+
+  <p>What the p-value is not is worth stating with some force, because it is misread constantly:</p>
+
+  <div class="box warn">
+    <span class="bt">Not the probability that H<sub>0</sub> is true</span>
+    <p>A p-value of 0.03 does not mean &ldquo;a 3% chance the null is true&rdquo;. It means &ldquo;if the null were true, a result this extreme would occur 3% of the time&rdquo;. The first is a statement about <span class="m">H<sub>0</sub></span>; the second is a statement about the data conditional on <span class="m">H<sub>0</sub></span>. Confusing them is the single most famous error in applied statistics.</p>
+  </div>
+
+  <p>Nor is a small p-value evidence of a large effect. In the baker&rsquo;s third case the gap is two centimetres with <span class="m">Z <span class="op">=</span> 0.63</span>; had the same two-centimetre gap come from a sample of ten thousand loaves, <span class="m">Z</span> would be enormous and the p-value vanishing, while the practical difference is still two centimetres. Significance is a claim about detectability at the available sample size, not about importance.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 6 &middot; Two thousand experiments</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">Run the test 2,000 times. Blue: draws from a world where <span class="m">H<sub>0</sub></span> is true. Gold: draws where the null is false by the gap you set. The vertical line is the critical value at <span class="m">&alpha; <span class="op">=</span> 0.05</span>, right-tailed.</p>
+      <div class="controls">
+        <div class="slid">n <b id="b6nv">10</b><input type="range" id="b6n" min="2" max="200" step="1" value="10" aria-label="n"></div>
+        <div class="slid">real gap &mu; &minus; &mu;<sub>0</sub> <b id="b6dv">0.5</b><input type="range" id="b6d" min="0" max="3" step="0.05" value="0.5" aria-label="gap"></div>
+        <div class="slid">&sigma; <b id="b6sv">0.5</b><input type="range" id="b6s" min="0.1" max="3" step="0.1" value="0.5" aria-label="sigma"></div>
+        <button class="btn primary" id="b6go">Run 2,000</button>
+      </div>
+      <div class="chartbox"><canvas id="b6c" height="260"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#2450c8"></i>H<sub>0</sub> true &mdash; Z ~ N(0,1)</span>
+        <span><i style="background:#a4761a"></i>H<sub>0</sub> false &mdash; shifted left/right by the gap in SEs</span>
+      </div>
+      <div class="readout">
+        <div class="stat"><span class="k">rejected when H<sub>0</sub> true</span><span class="v" id="b6a">&mdash;</span></div>
+        <div class="stat hi"><span class="k">not rejected when H<sub>0</sub> false</span><span class="v" id="b6b">&mdash;</span></div>
+        <div class="stat ok"><span class="k">power</span><span class="v" id="b6p">&mdash;</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the blue rejection rate lands near 5% &mdash; that is <span class="m">&alpha;</span> being delivered, run after run, and it is the only thing the 5% was ever a promise about. The gold curve sitting to the right of the threshold is power; raise <span class="m">n</span> and it slides right, and the gold tail past the line fattens. With the defaults the true gap is only one standard error, so the gold curve overlaps the blue almost completely and the test detects it less than half the time &mdash; a test can be perfectly calibrated and still nearly blind.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <p class="kicker">&sect;9 &middot; Where it breaks</p>
+  <h2>Eight ways to lose marks</h2>
+
+  <div class="box warn">
+    <span class="bt">Trap 1 &mdash; &ldquo;do not reject&rdquo; read as &ldquo;prove H<sub>0</sub>&rdquo;</span>
+    <p>The conclusion of a failed test is that the data do not provide enough evidence against <span class="m">H<sub>0</sub></span>. It is not that <span class="m">H<sub>0</sub></span> is true. Joon&rsquo;s 0.6 is equally consistent with a real difference too small for 100 brides to detect.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 2 &mdash; choosing the tail after seeing the sign of Z</span>
+    <p>The hypotheses must be written first. Looking at the data and then deciding that you meant a one-tailed test is a way of halving the p-value after the fact; the effective <span class="m">&alpha;</span> is no longer what you claim it is. In the slides the direction is always decided by the sentence, never by the sign of the statistic.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 3 &mdash; one-tailed critical value on a two-tailed test</span>
+    <p>5% one-tailed is 1.64; 5% two-tailed is 1.96. Using 1.64 where 1.96 belongs inflates the type I error to about 7.5%. The rule is that the <span class="m">&alpha;</span> is split across however many tails the alternative has.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 4 &mdash; putting the claim on the wrong side</span>
+    <p>In the basketball problem the <em>belief</em> (&ldquo;at least 73&rdquo;) is <span class="m">H<sub>0</sub></span> and the researcher&rsquo;s question (&ldquo;less than 73&rdquo;) is <span class="m">H<sub>a</sub></span>. In the baker&rsquo;s problem the claim being tested (&ldquo;more than 15&rdquo;) is <span class="m">H<sub>a</sub></span>. There is no mechanical rule; there is only the habit of asking which statement is being called into question.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 5 &mdash; forgetting to substitute the boundary in H<sub>0</sub></span>
+    <p>If <span class="m">H<sub>0</sub> <span class="op">:</span> &mu; <span class="op">&ge;</span> 15</span>, the number used in the statistic is 15. The inequality tells you which tail, the boundary value is what you subtract. Several students compute with the sample mean twice.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 6 &mdash; using p&#770; in the standard error of a test</span>
+    <p>In a confidence interval the data supply the spread; in a test the null does. So the proportion test divides by <span class="m">&radic;(p<sub>0</sub>(1<span class="op">&minus;</span>p<sub>0</sub>)<span class="op">/</span>n)</span>. It is the one place in the course where the two procedures deliberately differ.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 7 &mdash; reading a p-value as P(H<sub>0</sub> true)</span>
+    <p>It is <span class="m">P(data this extreme | H<sub>0</sub>)</span>. The conditional runs one way only, and there is no way to reverse it without a prior &mdash; which frequentist testing deliberately does not use.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 8 &mdash; significance confused with importance</span>
+    <p>A tiny effect with a huge sample is significant; a large effect with a tiny sample is not. The word &ldquo;significant&rdquo; in &ldquo;statistically significant&rdquo; means detectable, not consequential, and a sentence that draws a practical conclusion from <span class="m">p <span class="op">&lt;</span> 0.05</span> alone has stepped outside the arithmetic.</p>
+  </div>
+</section>
+
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <p class="kicker">&sect;10 &middot; Revision</p>
+  <h2>One page, everything that matters</h2>
+
+  <div class="sheet">
+    <div class="cell">
+      <div class="t">The two hypotheses</div>
+      <div class="eq small"><span class="m">H<sub>0</sub> <span class="op">:</span> &mu; <span class="op">=</span> &mu;<sub>0</sub>, &nbsp; H<sub>a</sub> <span class="op">:</span> &mu; <span class="op">&ne;</span> &mu;<sub>0</sub></span></div>
+      <p class="mini" style="margin:0">Or one-sided. Keep the &ldquo;=&rdquo; in <span class="m">H<sub>0</sub></span>; the boundary is the value you substitute.</p>
+    </div>
+    <div class="cell">
+      <div class="t">The statistic</div>
+      <div class="eq small"><span class="m">Z <span class="op">=</span> (X&#772; <span class="op">&minus;</span> &mu;<sub>0</sub>) <span class="op">/</span> (&sigma;<span class="op">/</span>&radic;n)</span></div>
+      <p class="mini" style="margin:0">Gap over standard error. <span class="m">~N(0,1)</span> under <span class="m">H<sub>0</sub></span> by the CLT.</p>
+    </div>
+    <div class="cell">
+      <div class="t">For a proportion</div>
+      <div class="eq small"><span class="m">Z <span class="op">=</span> (p&#770; <span class="op">&minus;</span> p<sub>0</sub>) <span class="op">/</span> &radic;(p<sub>0</sub>(1<span class="op">&minus;</span>p<sub>0</sub>)<span class="op">/</span>n)</span></div>
+      <p class="mini" style="margin:0">The null supplies the spread. Not <span class="m">p&#770;</span>.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Critical values at 5%</div>
+      <div class="eq small"><span class="m">right <span class="op">:</span> 1.64 &nbsp; left <span class="op">:</span> &minus;1.64 &nbsp; two <span class="op">:</span> &plusmn;1.96</span></div>
+      <p class="mini" style="margin:0">At 1%: 2.33 and 2.58. At 10%: 1.28 and 1.64.</p>
+    </div>
+    <div class="cell">
+      <div class="t">The decision</div>
+      <div class="eq small"><span class="m">reject H<sub>0</sub> &hArr; Z in the region &hArr; p-value <span class="op">&lt;</span> &alpha;</span></div>
+      <p class="mini" style="margin:0">Two equivalent ways to say the same thing.</p>
+    </div>
+    <div class="cell">
+      <div class="t">The two errors</div>
+      <div class="eq small"><span class="m">&alpha; <span class="op">=</span> P(reject | H<sub>0</sub> true), &nbsp; &beta; <span class="op">=</span> P(keep | H<sub>0</sub> false)</span></div>
+      <p class="mini" style="margin:0"><span class="m">1 <span class="op">&minus;</span> &beta;</span> is the power. More data is the only way to shrink both.</p>
+    </div>
+    <div class="cell">
+      <div class="t">p-value</div>
+      <div class="eq small"><span class="m">P(data this extreme | H<sub>0</sub> true)</span></div>
+      <p class="mini" style="margin:0">Never <span class="m">P(H<sub>0</sub> true | data)</span>.</p>
+    </div>
+    <div class="cell">
+      <div class="t">The sentence to write</div>
+      <p style="font-family:var(--serif);font-size:16px;line-height:1.5;margin:8px 0 0;color:#2b3644">&ldquo;There is not enough evidence to reject <span class="m">H<sub>0</sub></span>&rdquo; &mdash; not &ldquo;we accept <span class="m">H<sub>0</sub></span>&rdquo;.</p>
+      <p class="mini" style="margin:0">A failed test says the sample is unremarkable, not that the claim is proved.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="s11">
+  <p class="kicker">&sect;11 &middot; Practice</p>
+  <h2>Nine exercises, then five questions that mark themselves</h2>
+
+  <p>Write <span class="m">H<sub>0</sub></span> and <span class="m">H<sub>a</sub></span> before touching the calculator on every one of these. Most lost marks are lost there, and in the final sentence.</p>
+
+  <details class="ex">
+    <summary><span class="num">EX 1</span> State the hypotheses and the tail</summary>
+    <div class="sol">
+      <p>(a) A battery brand claims its cells last more than 40 hours &mdash; if the claim is what a researcher wants to establish: <span class="m">H<sub>0</sub> <span class="op">:</span> &mu; <span class="op">&le;</span> 40</span>, <span class="m">H<sub>a</sub> <span class="op">:</span> &mu; <span class="op">&gt;</span> 40</span>, right-tailed.</p>
+      <p>(b) A school claims its mean class size is 25, and a parent wants to know if it is different: <span class="m">H<sub>0</sub> <span class="op">:</span> &mu; <span class="op">=</span> 25</span>, <span class="m">H<sub>a</sub> <span class="op">:</span> &mu; <span class="op">&ne;</span> 25</span>, two-tailed.</p>
+      <p>(c) A producer claims at most 2% of fruit is damaged, and an inspector suspects it is more: <span class="m">H<sub>0</sub> <span class="op">:</span> p <span class="op">&le;</span> 0.02</span>, <span class="m">H<sub>a</sub> <span class="op">:</span> p <span class="op">&gt;</span> 0.02</span>, right-tailed. Note here the given claim is the <em>null</em> and the suspicion is the alternative.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 2</span> Compute <span class="m">Z</span> for the basketball data with the sample standard deviation</summary>
+    <div class="sol">
+      <p>Using <span class="m">s <span class="op">=</span> 1.5</span> instead of <span class="m">&sigma; <span class="op">=</span> 1.8</span>: <span class="m">Z <span class="op">=</span> (71 <span class="op">&minus;</span> 73)<span class="op">/</span>(1.5<span class="op">/</span>&radic;40) <span class="op">=</span> &minus;2<span class="op">/</span>0.2372 <span class="op">=</span> &minus;8.43</span>. The verdict is unchanged &mdash; still far into the left tail. With <span class="m">n <span class="op">=</span> 40</span> the difference between the two versions is small; the slide uses 1.8 because the statistic is defined with the population standard deviation.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 3</span> The baker at a different level</summary>
+    <div class="sol">
+      <p>Case 1 again, but at <span class="m">&alpha; <span class="op">=</span> 0.01</span>: the right-tailed critical value becomes 2.33. Since <span class="m">Z <span class="op">=</span> 12.65 <span class="op">&gt;</span> 2.33</span>, still reject. In fact the p-value is effectively zero &mdash; the smallest <span class="m">&alpha;</span> that could fail to reject here would be smaller than any sensible threshold, which is the practical meaning of an overwhelming statistic.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 4</span> What sample size would the waxes need?</summary>
+    <div class="sol">
+      <p>With <span class="m">&sigma;<sub>1</sub> <span class="op">=</span> 0.33</span>, <span class="m">&sigma;<sub>2</sub> <span class="op">=</span> 0.36</span>, the standard errors add in quadrature: <span class="m">&sigma; <span class="op">=</span> &radic;(0.1089<span class="op">/</span>n <span class="op">+</span> 0.1296<span class="op">/</span>n) <span class="op">=</span> 0.4884<span class="op">/</span>&radic;n</span> for equal group sizes. To reach <span class="m">Z <span class="op">&gt;</span> 1.64</span> at <span class="m">Z <span class="op">=</span> 0.1<span class="op">&times;</span>&radic;n<span class="op">/</span>0.4884</span> requires <span class="m">&radic;n <span class="op">&gt;</span> 8.01</span>, i.e. <span class="m">n <span class="op">&ge;</span> 65</span> per group. At <span class="m">n <span class="op">=</span> 20</span> the design is simply underpowered for a difference of one month in 100; at 100 it is comfortably powered.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 5</span> Joon with a different count</summary>
+    <div class="sol">
+      <p>Suppose 60 of 100 said yes. Then <span class="m">p&#770; <span class="op">=</span> 0.6</span> and <span class="m">Z <span class="op">=</span> (0.6 <span class="op">&minus;</span> 0.5)<span class="op">/</span>0.05 <span class="op">=</span> 2.0</span>, which exceeds 1.96: reject <span class="m">H<sub>0</sub></span> and conclude the proportion differs from 50%. At 55 instead: <span class="m">Z <span class="op">=</span> 1.0</span>, do not reject. The boundary between the two verdicts is exactly at <span class="m">Z <span class="op">=</span> 1.96</span>, i.e. <span class="m">p&#770; <span class="op">=</span> 0.5 <span class="op">+</span> 1.96<span class="op">&times;</span>0.05 <span class="op">=</span> 0.598</span> &mdash; so 59 or fewer keeps the null and 60 rejects.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 6</span> One-tailed or two-tailed, and who gains?</summary>
+    <div class="sol">
+      <p>A pharmaceutical firm tests whether a new drug lowers blood pressure. If it runs a one-tailed test at 5% (critical &minus;1.64) it rejects more easily than a two-tailed test at the same level (&minus;1.96), so the firm prefers one tail &mdash; but a one-tailed test cannot detect harm. Any regulator therefore expects the two-tailed version, or the one-tailed version with the direction fixed in a pre-registered protocol. The arithmetic does not decide this; the asymmetry of the consequences does, exactly as with Jane&rsquo;s climbing gear.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 7</span> Interpret a p-value correctly</summary>
+    <div class="sol">
+      <p>&ldquo;A test gave <span class="m">p <span class="op">=</span> 0.02</span>, so there is a 2% chance the null is true.&rdquo; &mdash; False on two counts. The correct reading: if <span class="m">H<sub>0</sub></span> were true, samples at least this extreme would arise 2% of the time. It says nothing about the probability of <span class="m">H<sub>0</sub></span> itself. The correct action: reject <span class="m">H<sub>0</sub></span> at <span class="m">&alpha; <span class="op">=</span> 0.05</span> (but not at 0.01), while remembering that 2% of true nulls would still produce a result like this.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 8</span> Why does the test use &sigma;&#772; from the null?</summary>
+    <div class="sol">
+      <p>Because the reference distribution must describe the world in which the null holds. In that world the standard deviation of <span class="m">p&#770;</span> is <span class="m">&radic;(p<sub>0</sub>(1<span class="op">&minus;</span>p<sub>0</sub>)<span class="op">/</span>n)</span>. Substituting <span class="m">p&#770;</span> would tilt the reference distribution in the direction of the alternative, making the test too eager to reject &mdash; the error would grow precisely when the data are already suggestive. A confidence interval makes the opposite choice for the opposite reason: there is no null to supply a spread, so the data must.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 9</span> A test that cannot reject</summary>
+    <div class="sol">
+      <p>A firm tests 5 touchscreens, gets a mean lifetime of 900 hours against a claim of 1000, with <span class="m">&sigma; <span class="op">=</span> 400</span>, left-tailed at 5%. Then <span class="m">SE <span class="op">=</span> 400<span class="op">/</span>&radic;5 <span class="op">=</span> 178.9</span> and <span class="m">Z <span class="op">=</span> &minus;100<span class="op">/</span>178.9 <span class="op">=</span> &minus;0.56</span>, so we do not reject. The standard error is 179 hours on a 100-hour shortfall: with only five screens the test cannot distinguish 1000 from 900. This is not a statement that the claim is true; it is a statement that the experiment was too small to answer the question &mdash; which is what the power calculation of the earlier section was for.</p>
+    </div>
+  </details>
+
+  <h3>Self-check</h3>
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Five questions, marked instantly</div>
+      <div class="badge">Self-check</div>
+    </div>
+    <div class="demo-body">
+      <div id="quiz"></div>
+      <div class="controls" style="margin-top:14px;margin-bottom:0">
+        <button class="btn primary" id="qcheck">Check answers</button>
+        <button class="btn ghost" id="qreset">Reset</button>
+        <span class="score" id="qscore"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div><strong style="color:#17202a">Zengchang Qin</strong> (PhD) &middot; VinUniversity &middot; MATH2010, Fall 2026</div>
+  <div>Lecture 25 &middot; Hypothesis tests with one sample &middot; built from the 53 source slides; &sect;8&ndash;9 go beyond them</div>
+</footer>
+
+</main>
+</div>
+
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var C = {ink:'#17202a', soft:'#4c5866', faint:'#7c8794', accent:'#2450c8',
+           teal:'#0d6f78', gold:'#a4761a', red:'#b23c2e', green:'#2c6e4f', violet:'#5b3fa8'};
+
+  function Phi(z){
+    var t = 1 / (1 + 0.2316419 * Math.abs(z));
+    var d = 0.3989422804014327 * Math.exp(-z * z / 2);
+    var p = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    return z >= 0 ? 1 - p : p;
+  }
+  function zFor(conf){
+    var target = 1 - (1 - conf) / 2, lo = 0, hi = 6;
+    for (var i = 0; i < 90; i++){ var m = (lo + hi) / 2; if (Phi(m) < target) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  function critFor(alpha, tail){
+    if (tail === 'two' || tail === 'neq') return Math.round(zFor(1 - alpha) * 100) / 100;
+    return Math.round(zFor(1 - 2 * alpha) * 100) / 100;
+  }
+  function fmt(x, d){
+    if (x === null || x === undefined || !isFinite(x)) return '\u2014';
+    return Math.abs(x) >= 1e6 ? x.toExponential(2) : (x > 0 ? '' : '') + x.toFixed(d === undefined ? 3 : d);
+  }
+
+  function fit(c){
+    if (!c.dataset.h) c.dataset.h = c.getAttribute('height') || '240';
+    var h = parseInt(c.dataset.h, 10);
+    var dpr = window.devicePixelRatio || 1;
+    var w = c.clientWidth || (c.parentElement ? c.parentElement.clientWidth : 600);
+    c.width = Math.max(240, Math.round(w * dpr));
+    c.height = Math.round(h * dpr);
+    c.style.height = h + 'px';
+    var ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function note(ctx, txt, x, y, col, align, base, size, weight){
+    ctx.fillStyle = col || C.faint;
+    ctx.font = (weight || '') + ' ' + (size || 10) + 'px ui-sans-serif,system-ui';
+    ctx.textAlign = align || 'center';
+    ctx.textBaseline = base || 'alphabetic';
+    ctx.fillText(txt, x, y);
+  }
+  function nd(x){ return Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI); }
+
+  /* --------- shared: draw standard normal with shaded regions --------- */
+  function normalPanel(ctx, w, h, opt){
+    var L = opt.L || 30, R = opt.R || 20, T = opt.T || 24, B = opt.B || 40;
+    var xmin = opt.xmin === undefined ? -4 : opt.xmin;
+    var xmax = opt.xmax === undefined ? 4 : opt.xmax;
+    var ymax = opt.ymax || 0.46;
+    function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+    function py(y){ return h - B - Math.min(y, ymax) / ymax * (h - T - B); }
+
+    /* base axis */
+    ctx.strokeStyle = '#d8d2c4'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(px(xmin), h - B); ctx.lineTo(px(xmax), h - B); ctx.stroke();
+
+    /* shaded tails */
+    (opt.shade || []).forEach(function(sh){
+      var a = sh.a, b = sh.b, col = sh.col;
+      var step = (b - a) / 120;
+      ctx.beginPath();
+      ctx.moveTo(px(a), h - B);
+      for (var i = 0; i <= 120; i++){
+        var t = a + step * i;
+        ctx.lineTo(px(t), py(nd(t) * (sh.scale || 1)));
+      }
+      ctx.lineTo(px(b), h - B); ctx.closePath();
+      ctx.fillStyle = col; ctx.fill();
+    });
+
+    /* curve */
+    ctx.strokeStyle = opt.col || C.accent; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var j = 0; j <= 260; j++){
+      var x = xmin + (xmax - xmin) * j / 260;
+      if (j === 0) ctx.moveTo(px(x), py(nd(x))); else ctx.lineTo(px(x), py(nd(x)));
+    }
+    ctx.stroke();
+
+    return { px: px, py: py, L: L, R: R, T: T, B: B };
+  }
+
+  /* ============ DEMO 1 : hypothesis builder ============ */
+  (function(){
+    var cv = $('b1c'); if (!cv) return;
+    var kind = 'neq', mu0 = 15;
+    var ALPHA = 0.05;
+    function draw(){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var c = critFor(ALPHA, kind);
+      var shade = [];
+      if (kind === 'gt') shade.push({ a: c, b: 4.2, col: 'rgba(44,110,79,.22)' });
+      if (kind === 'lt') shade.push({ a: -4.2, b: -c, col: 'rgba(36,80,200,.20)' });
+      if (kind === 'neq') shade.push({ a: c, b: 4.2, col: 'rgba(91,63,168,.20)' }, { a: -4.2, b: -c, col: 'rgba(91,63,168,.20)' });
+
+      var n = normalPanel(ctx, w, h, { shade: shade });
+      note(ctx, '0', n.px(0), h - n.B + 12, C.faint, 'center', 'top', 10);
+      if (kind !== 'neq'){
+        note(ctx, (kind === 'lt' ? '\u2212' : '') + c.toFixed(2), n.px(kind === 'lt' ? -c : c), h - n.B + 12, C.faint, 'center', 'top', 10);
+      } else {
+        note(ctx, '\u00b1' + c.toFixed(2), n.px(c), h - n.B + 12, C.faint, 'center', 'top', 10);
+        note(ctx, '\u2212' + c.toFixed(2), n.px(-c), h - n.B + 12, C.faint, 'center', 'top', 10);
+      }
+      note(ctx, 'Z under H\u2080', n.L + (w - n.L - n.R) / 2, h - 6, C.faint, 'center', 'alphabetic', 10);
+      note(ctx, 'shaded: reject H\u2080', n.L + 6, n.T - 6, C.soft, 'left', 'bottom', 10, '600');
+
+      var v = mu0.toFixed(mu0 % 1 === 0 ? 0 : 1);
+      if (kind === 'neq'){
+        $('b1h0').innerHTML = '\u03bc\u00a0=\u00a0' + v;
+        $('b1ha').innerHTML = '\u03bc\u00a0\u2260\u00a0' + v;
+        $('b1t').textContent = 'two-tailed';
+      } else if (kind === 'gt'){
+        $('b1h0').innerHTML = '\u03bc\u00a0\u2264\u00a0' + v;
+        $('b1ha').innerHTML = '\u03bc\u00a0>\u00a0' + v;
+        $('b1t').textContent = 'right-tailed';
+      } else {
+        $('b1h0').innerHTML = '\u03bc\u00a0\u2265\u00a0' + v;
+        $('b1ha').innerHTML = '\u03bc\u00a0<\u00a0' + v;
+        $('b1t').textContent = 'left-tailed';
+      }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#b1kind .btn'), function(b){
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(document.querySelectorAll('#b1kind .btn'), function(x){ x.classList.remove('on'); });
+        b.classList.add('on'); kind = b.dataset.k; draw();
+      });
+    });
+    $('b1m').addEventListener('input', function(){ mu0 = parseFloat(this.value); $('b1mv').textContent = this.value; draw(); });
+    draw(); cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 2 : two-by-two and the alpha/beta geometry ============ */
+  (function(){
+    var cv = $('b2c'); if (!cv) return;
+    var c0 = 1.64, gap = 2.0, cell = '';
+    function draw(){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 34, R = 20, T = 30, B = 40;
+      var xmin = -4, xmax = 7, ymax = 0.46;
+      function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+      function py(y){ return h - B - Math.min(y, ymax) / ymax * (h - T - B); }
+      function dens(x, shift){ return nd(x - shift); }
+
+      ctx.strokeStyle = '#d8d2c4'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px(xmin), h - B); ctx.lineTo(px(xmax), h - B); ctx.stroke();
+
+      /* alpha: part of H0 curve right of c */
+      ctx.beginPath(); ctx.moveTo(px(c0), h - B);
+      for (var i = 0; i <= 120; i++){
+        var t = c0 + (Math.min(xmax, c0 + 5) - c0) * i / 120;
+        ctx.lineTo(px(t), py(dens(t, 0)));
+      }
+      ctx.lineTo(px(Math.min(xmax, c0 + 5)), h - B); ctx.closePath();
+      ctx.fillStyle = 'rgba(178,60,46,.22)'; ctx.fill();
+
+      /* beta: part of Ha curve left of c */
+      ctx.beginPath(); ctx.moveTo(px(xmin), h - B);
+      for (var j = 0; j <= 120; j++){
+        var t2 = xmin + (c0 - xmin) * j / 120;
+        ctx.lineTo(px(t2), py(dens(t2, gap)));
+      }
+      ctx.lineTo(px(c0), h - B); ctx.closePath();
+      ctx.fillStyle = 'rgba(164,118,26,.22)'; ctx.fill();
+
+      /* H0 curve */
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath();
+      for (var k = 0; k <= 260; k++){
+        var x = xmin + (xmax - xmin) * k / 260;
+        if (k === 0) ctx.moveTo(px(x), py(dens(x, 0))); else ctx.lineTo(px(x), py(dens(x, 0)));
+      }
+      ctx.stroke();
+
+      /* Ha curve */
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 2; ctx.beginPath();
+      for (var q = 0; q <= 260; q++){
+        var x2 = xmin + (xmax - xmin) * q / 260;
+        if (q === 0) ctx.moveTo(px(x2), py(dens(x2, gap))); else ctx.lineTo(px(x2), py(dens(x2, gap)));
+      }
+      ctx.stroke();
+
+      /* threshold */
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#26303c'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(px(c0), T - 6); ctx.lineTo(px(c0), h - B); ctx.stroke(); ctx.restore();
+      note(ctx, 'c = ' + c0.toFixed(2), px(c0) + 5, T - 2, '#26303c', 'left', 'bottom', 10, '700');
+      note(ctx, 'accept H\u2080', (px(xmin) + px(c0)) / 2, h - B + 13, C.soft, 'center', 'top', 10);
+      note(ctx, 'reject H\u2080', (px(c0) + px(xmax)) / 2, h - B + 13, C.soft, 'center', 'top', 10);
+      note(ctx, 'test statistic Z', L + (w - L - R) / 2, h - 5, C.faint, 'center', 'alphabetic', 10);
+
+      var a = 1 - Phi(c0), b = Phi(c0 - gap);
+      $('b2cv').textContent = c0.toFixed(2);
+      $('b2a').textContent = a.toFixed(3);
+      $('b2b').textContent = b.toFixed(3);
+      $('b2p').textContent = (1 - b).toFixed(3);
+
+      /* 2x2 table */
+      var rows = [
+        ['', 'H\u2080 is true', 'H\u2080 is false'],
+        ['do not reject H\u2080', 'correct outcome', 'type II error, P = \u03b2 = ' + b.toFixed(3)],
+        ['reject H\u2080', 'type I error, P = \u03b1 = ' + a.toFixed(3), 'correct outcome, power = ' + (1 - b).toFixed(3)]
+      ];
+      var html = '<thead><tr>' + rows[0].map(function(x, idx){
+        return '<th' + (idx ? ' style="text-align:right"' : '') + '>' + x + '</th>';
+      }).join('') + '</tr></thead><tbody>';
+      for (var r = 1; r < 3; r++){
+        html += '<tr><td>' + rows[r][0] + '</td>' +
+          '<td style="text-align:right;color:' + (r === 2 ? '#b23c2e' : '#2c6e4f') + '">' + rows[r][1] + '</td>' +
+          '<td style="text-align:right;color:' + (r === 1 ? '#a4761a' : '#2c6e4f') + '">' + rows[r][2] + '</td></tr>';
+      }
+      html += '</tbody>';
+      $('b2tab').innerHTML = html;
+    }
+    $('b2c2').addEventListener('input', function(){ c0 = parseFloat(this.value); draw(); });
+    $('b2d').addEventListener('input', function(){ gap = parseFloat(this.value); $('b2dv').textContent = gap.toFixed(1); draw(); });
+    draw(); cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 3 : the z-test machine ============ */
+  (function(){
+    var cv = $('b3c'); if (!cv) return;
+    var tail = 'right', alpha = 0.05, n = 10, xb = 17, sg = 0.5, mu0 = 15;
+    function draw(){
+      var se = sg / Math.sqrt(n);
+      var Z = (xb - mu0) / se;
+      var c = critFor(alpha, tail);
+      var pv;
+      if (tail === 'right') pv = 1 - Phi(Z);
+      else if (tail === 'left') pv = Phi(Z);
+      else pv = 2 * (1 - Phi(Math.abs(Z)));
+
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+
+      /* visible window: keep the curve and, if possible, the statistic */
+      var xmin = -4, xmax = 4;
+      if (Z > 4) xmax = Math.min(Z + 1.2, 40);
+      if (Z < -4) xmin = Math.max(Z - 1.2, -40);
+      var ymax = 0.46;
+      var L = 30, R = 20, T = 26, B = 42;
+      function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+      function py(y){ return h - B - Math.min(y, ymax) / ymax * (h - T - B); }
+
+      ctx.strokeStyle = '#d8d2c4'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px(xmin), h - B); ctx.lineTo(px(xmax), h - B); ctx.stroke();
+
+      /* shaded rejection region */
+      var cols = { right: 'rgba(44,110,79,.24)', left: 'rgba(36,80,200,.22)', two: 'rgba(91,63,168,.22)' };
+      function shade(a, b){
+        a = Math.max(a, xmin); b = Math.min(b, xmax);
+        if (b <= a) return;
+        ctx.beginPath(); ctx.moveTo(px(a), h - B);
+        for (var i = 0; i <= 100; i++){
+          var t = a + (b - a) * i / 100;
+          ctx.lineTo(px(t), py(nd(t)));
+        }
+        ctx.lineTo(px(b), h - B); ctx.closePath();
+        ctx.fillStyle = cols[tail]; ctx.fill();
+      }
+      if (tail === 'right') shade(c, xmax);
+      else if (tail === 'left') shade(xmin, -c);
+      else { shade(c, xmax); shade(xmin, -c); }
+
+      /* curve over the visible part only, so a huge Z does not flatten the drawing */
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath();
+      var lo = Math.max(xmin, -4), hi = Math.min(xmax, 4);
+      for (var j = 0; j <= 260; j++){
+        var x = lo + (hi - lo) * j / 260;
+        if (j === 0) ctx.moveTo(px(x), py(nd(x))); else ctx.lineTo(px(x), py(nd(x)));
+      }
+      ctx.stroke();
+
+      /* critical value line */
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#26303c'; ctx.lineWidth = 1.4;
+      if (tail !== 'left'){ ctx.beginPath(); ctx.moveTo(px(c), T - 4); ctx.lineTo(px(c), h - B); ctx.stroke(); }
+      if (tail !== 'right'){ ctx.beginPath(); ctx.moveTo(px(-c), T - 4); ctx.lineTo(px(-c), h - B); ctx.stroke(); }
+      ctx.restore();
+
+      /* observed statistic */
+      var zx = Math.max(xmin, Math.min(xmax, Z));
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(px(zx), T - 8); ctx.lineTo(px(zx), h - B); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px(zx), h - B, 4, 0, 6.3); ctx.fillStyle = C.gold; ctx.fill();
+
+      /* labels */
+      var lab = 'Z = ' + (Math.abs(Z) >= 100 ? Z.toFixed(1) : Z.toFixed(2));
+      note(ctx, lab, px(zx) + (px(zx) > w - R - 70 ? -8 : 8), T - 10, C.gold, px(zx) > w - R - 70 ? 'right' : 'left', 'bottom', 11, '700');
+      if (tail !== 'left') note(ctx, c.toFixed(2), px(c), h - B + 12, '#26303c', 'center', 'top', 10, '600');
+      if (tail !== 'right') note(ctx, '\u2212' + c.toFixed(2), px(-c), h - B + 12, '#26303c', 'center', 'top', 10, '600');
+      if (tail !== 'left' && tail !== 'right') note(ctx, '0', px(0), h - B + 12, C.faint, 'center', 'top', 10);
+      note(ctx, 'Z', L + (w - L - R) / 2, h - 5, C.faint, 'center', 'alphabetic', 10);
+
+      $('b3z').textContent = (Math.abs(Z) >= 100 ? Z.toFixed(1) : Z.toFixed(3));
+      $('b3crit').textContent = tail === 'two' ? '\u00b1' + c.toFixed(2) : (tail === 'left' ? '\u2212' : '') + c.toFixed(2);
+      $('b3p').textContent = pv < 1e-12 ? '< 1e\u221212' : pv.toFixed(4);
+      var rej = pv < alpha;
+      $('b3dec').textContent = rej ? 'reject H\u2080' : 'do not reject H\u2080';
+      $('b3dec').style.color = rej ? '#b23c2e' : '#2c6e4f';
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#b3tail .btn'), function(b){
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(document.querySelectorAll('#b3tail .btn'), function(x){ x.classList.remove('on'); });
+        b.classList.add('on'); tail = b.dataset.t; draw();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#b3alpha .btn'), function(b){
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(document.querySelectorAll('#b3alpha .btn'), function(x){ x.classList.remove('on'); });
+        b.classList.add('on'); alpha = parseFloat(b.dataset.a); draw();
+      });
+    });
+    $('b3n').addEventListener('input', function(){ n = parseInt(this.value, 10); $('b3nv').textContent = n; draw(); });
+    $('b3x').addEventListener('input', function(){ xb = parseFloat(this.value); $('b3xv').textContent = xb.toFixed(1); draw(); });
+    $('b3s').addEventListener('input', function(){ sg = parseFloat(this.value); $('b3sv').textContent = sg.toFixed(1); draw(); });
+    draw(); cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 4 : the five baker variants ============ */
+  (function(){
+    var cv = $('b4c'); if (!cv) return;
+    var CASES = [
+      { id:'c1', label:'Case 1', claim:'H\u2080: \u03bc \u2264 15, right-tailed', n:10, xb:17, sg:0.5, tail:'right', alpha:0.05,
+        note:'his claim as the alternative' },
+      { id:'c2', label:'Case 2', claim:'H\u2080: \u03bc \u2264 15, right-tailed, x\u0304 = 1', n:10, xb:1, sg:0.5, tail:'right', alpha:0.05,
+        note:'the mean is lowered' },
+      { id:'c3', label:'Case 3', claim:'H\u2080: \u03bc \u2264 15, \u03c3 = 10', n:10, xb:17, sg:10, tail:'right', alpha:0.05,
+        note:'the spread is widened' },
+      { id:'c4', label:'Case 4', claim:'H\u2080: \u03bc \u2265 15, left-tailed', n:10, xb:17, sg:0.5, tail:'left', alpha:0.05,
+        note:'the claim is reversed' },
+      { id:'c5', label:'Case 5', claim:'H\u2080: \u03bc = 15, two-tailed', n:10, xb:17, sg:0.5, tail:'two', alpha:0.05,
+        note:'the claim becomes an equality' }
+    ];
+    var cur = 0;
+    function draw(){
+      var d = CASES[cur], mu0 = 15;
+      var Z = (d.xb - mu0) / (d.sg / Math.sqrt(d.n));
+      var c = critFor(d.alpha, d.tail);
+      var rej = d.tail === 'right' ? Z > c : (d.tail === 'left' ? Z < -c : Math.abs(Z) > c);
+
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 30, R = 20, T = 26, B = 42;
+      var xmin = -4.2, xmax = 4.2;
+      function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+      function py(y){ return h - B - Math.min(y, 0.46) / 0.46 * (h - T - B); }
+
+      ctx.strokeStyle = '#d8d2c4'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px(xmin), h - B); ctx.lineTo(px(xmax), h - B); ctx.stroke();
+
+      var col = d.tail === 'right' ? 'rgba(44,110,79,.24)' : (d.tail === 'left' ? 'rgba(36,80,200,.22)' : 'rgba(91,63,168,.22)');
+      function shade(a, b){
+        a = Math.max(a, xmin); b = Math.min(b, xmax);
+        if (b <= a) return;
+        ctx.beginPath(); ctx.moveTo(px(a), h - B);
+        for (var i = 0; i <= 100; i++){
+          var t = a + (b - a) * i / 100;
+          ctx.lineTo(px(t), py(nd(t)));
+        }
+        ctx.lineTo(px(b), h - B); ctx.closePath();
+        ctx.fillStyle = col; ctx.fill();
+      }
+      if (d.tail === 'right') shade(c, xmax);
+      else if (d.tail === 'left') shade(xmin, -c);
+      else { shade(c, xmax); shade(xmin, -c); }
+
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath();
+      for (var j = 0; j <= 260; j++){
+        var x = xmin + (xmax - xmin) * j / 260;
+        if (j === 0) ctx.moveTo(px(x), py(nd(x))); else ctx.lineTo(px(x), py(nd(x)));
+      }
+      ctx.stroke();
+
+      /* statistic: arrow at the edge when off-scale */
+      var zx = Math.max(xmin, Math.min(xmax, Z));
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(px(zx), T - 8); ctx.lineTo(px(zx), h - B); ctx.stroke();
+      var off = (Z > xmax) ? ' \u2192' : (Z < xmin ? '\u2190 ' : '');
+      note(ctx, 'Z = ' + (Math.abs(Z) >= 100 ? Z.toFixed(1) : Z.toFixed(2)) + off,
+           px(zx) + (Z > xmax ? -16 : 8), T - 10,
+           C.gold, Z > xmax ? 'right' : 'left', 'bottom', 11, '700');
+
+      if (d.tail !== 'left') note(ctx, c.toFixed(2), px(c), h - B + 12, '#26303c', 'center', 'top', 10, '600');
+      if (d.tail !== 'right') note(ctx, '\u2212' + c.toFixed(2), px(-c), h - B + 12, '#26303c', 'center', 'top', 10, '600');
+      note(ctx, 'Z', L + (w - L - R) / 2, h - 5, C.faint, 'center', 'alphabetic', 10);
+      note(ctx, d.label + ' \u2014 ' + d.note, L + 4, T - 8, C.soft, 'left', 'bottom', 10, '600');
+
+      var rows = '<thead><tr><th>Case</th><th style="text-align:right">Z</th><th style="text-align:right">critical</th><th style="text-align:right">decision</th></tr></thead><tbody>';
+      CASES.forEach(function(k, i){
+        var z = (k.xb - mu0) / (k.sg / Math.sqrt(k.n));
+        var cc = critFor(k.alpha, k.tail);
+        var rr = k.tail === 'right' ? z > cc : (k.tail === 'left' ? z < -cc : Math.abs(z) > cc);
+        rows += '<tr data-i="' + i + '" style="cursor:pointer;' + (i === cur ? 'background:#fbf7ea;' : '') + '">' +
+          '<td>' + k.label + ' &middot; ' + k.claim + '</td>' +
+          '<td style="text-align:right">' + (Math.abs(z) >= 100 ? z.toFixed(1) : z.toFixed(2)) + '</td>' +
+          '<td style="text-align:right">' + (k.tail === 'two' ? '\u00b1' : (k.tail === 'left' ? '\u2212' : '')) + cc.toFixed(2) + '</td>' +
+          '<td style="text-align:right;color:' + (rr ? '#b23c2e' : '#2c6e4f') + ';font-weight:650">' + (rr ? 'reject' : 'keep H\u2080') + '</td></tr>';
+      });
+      rows += '</tbody>';
+      $('b4tab').innerHTML = rows;
+      Array.prototype.forEach.call($('b4tab').querySelectorAll('tbody tr'), function(tr){
+        tr.addEventListener('click', function(){ cur = parseInt(tr.dataset.i, 10); draw(); });
+      });
+    }
+    draw(); cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 5 : proportion test ============ */
+  (function(){
+    var cv = $('b5c'); if (!cv) return;
+    var n = 100, k = 53, p0 = 0.5;
+    function draw(){
+      var ph = k / n;
+      var se = Math.sqrt(p0 * (1 - p0) / n);
+      var Z = (ph - p0) / se;
+      var c = critFor(0.05, 'two');
+      var rej = Math.abs(Z) > c;
+
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 30, R = 20, T = 24, B = 42;
+      var xmin = -4, xmax = 4;
+      function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+      function py(y){ return h - B - Math.min(y, 0.46) / 0.46 * (h - T - B); }
+
+      ctx.strokeStyle = '#d8d2c4'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px(xmin), h - B); ctx.lineTo(px(xmax), h - B); ctx.stroke();
+
+      function shade(a, b){
+        a = Math.max(a, xmin); b = Math.min(b, xmax);
+        if (b <= a) return;
+        ctx.beginPath(); ctx.moveTo(px(a), h - B);
+        for (var i = 0; i <= 100; i++){
+          var t = a + (b - a) * i / 100;
+          ctx.lineTo(px(t), py(nd(t)));
+        }
+        ctx.lineTo(px(b), h - B); ctx.closePath();
+        ctx.fillStyle = 'rgba(91,63,168,.22)'; ctx.fill();
+      }
+      shade(c, xmax); shade(xmin, -c);
+
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath();
+      for (var j = 0; j <= 260; j++){
+        var x = xmin + (xmax - xmin) * j / 260;
+        if (j === 0) ctx.moveTo(px(x), py(nd(x))); else ctx.lineTo(px(x), py(nd(x)));
+      }
+      ctx.stroke();
+
+      var zx = Math.max(xmin, Math.min(xmax, Z));
+      var inset = (Z > xmax) ? -2 : (Z < xmin ? 2 : 0);
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(px(zx) + inset, T - 6); ctx.lineTo(px(zx) + inset, h - B); ctx.stroke();
+      var zlab = 'Z = ' + Z.toFixed(3) + (Z > xmax ? ' \u2192' : (Z < xmin ? '\u2190 ' : ''));
+      note(ctx, zlab, px(zx) + (Z > 2.6 ? -8 : 8), T - 8, C.gold, Z > 2.6 ? 'right' : 'left', 'bottom', 11, '700');
+      note(ctx, '\u00b1' + c.toFixed(2), px(c), h - B + 12, '#26303c', 'center', 'top', 10, '600');
+      note(ctx, '\u2212' + c.toFixed(2), px(-c), h - B + 12, '#26303c', 'center', 'top', 10, '600');
+      note(ctx, 'Z under H\u2080', L + (w - L - R) / 2, h - 5, C.faint, 'center', 'alphabetic', 10);
+
+      $('b5ph').textContent = ph.toFixed(3);
+      $('b5se').textContent = se.toFixed(4);
+      $('b5z').textContent = Z.toFixed(3);
+      $('b5d').textContent = rej ? 'reject H\u2080' : 'do not reject H\u2080';
+      $('b5d').style.color = rej ? '#b23c2e' : '#2c6e4f';
+    }
+    $('b5n').addEventListener('input', function(){ n = parseInt(this.value, 10); $('b5nv').textContent = n; draw(); });
+    $('b5k').addEventListener('input', function(){ k = parseInt(this.value, 10); $('b5kv').textContent = k; draw(); });
+    $('b5p').addEventListener('input', function(){ p0 = parseFloat(this.value); $('b5pv').textContent = p0.toFixed(2); draw(); });
+    draw(); cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 6 : simulation of alpha and power ============ */
+  (function(){
+    var cv = $('b6c'); if (!cv) return;
+    var n = 10, gap = 0.5, sg = 0.5, h0 = [], h1 = [];
+    function build(){
+      h0 = []; h1 = [];
+      var se = sg / Math.sqrt(n);
+      for (var i = 0; i < 2000; i++){
+        /* Z under H0 is standard normal; under Ha it is shifted by gap/se */
+        h0.push(randN());
+        h1.push(randN() + gap / se);
+      }
+    }
+    function randN(){
+      var u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+    function draw(){
+      var c = 1.64;
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 32, R = 18, T = 20, B = 42;
+      var xmin = -4, xmax = 8, NB = 60;
+      function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+      var bw = (xmax - xmin) / NB;
+
+      function hist(arr){
+        var cnt = new Array(NB).fill(0);
+        arr.forEach(function(z){
+          var b = Math.floor((z - xmin) / bw);
+          if (b >= 0 && b < NB) cnt[b]++;
+        });
+        return cnt.map(function(k){ return k / (arr.length * bw); });
+      }
+      var d0 = hist(h0), d1 = hist(h1);
+      var ymax = Math.max(Math.max.apply(null, d0), Math.max.apply(null, d1)) * 1.15;
+      ymax = Math.max(ymax, 0.3);
+      function py(y){ return h - B - Math.min(y, ymax) / ymax * (h - T - B); }
+
+      /* rejection region shading */
+      ctx.fillStyle = 'rgba(44,110,79,.07)';
+      ctx.fillRect(px(c), T, px(xmax) - px(c), h - T - B);
+
+      /* bars */
+      for (var i = 0; i < NB; i++){
+        var x0 = px(xmin + i * bw), x1 = px(xmin + (i + 1) * bw);
+        if (d0[i] > 0) { ctx.fillStyle = 'rgba(36,80,200,.50)'; ctx.fillRect(x0 + 0.5, py(d0[i]), Math.max(1.4, x1 - x0 - 1), h - B - py(d0[i])); }
+      }
+      for (var j = 0; j < NB; j++){
+        var xa = px(xmin + j * bw), xb2 = px(xmin + (j + 1) * bw);
+        if (d1[j] > 0) { ctx.fillStyle = 'rgba(164,118,26,.42)'; ctx.fillRect(xa + 0.5, py(d1[j]), Math.max(1.4, xb2 - xa - 1), h - B - py(d1[j])); }
+      }
+
+      ctx.strokeStyle = '#d8d2c4'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px(xmin), h - B); ctx.lineTo(px(xmax), h - B); ctx.stroke();
+
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = C.green; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px(c), T); ctx.lineTo(px(c), h - B); ctx.stroke(); ctx.restore();
+      note(ctx, 'c = 1.64', px(c) + 5, T + 2, C.green, 'left', 'top', 10, '700');
+      note(ctx, 'reject zone', px(c) + (px(xmax) - px(c)) / 2, T + 2, C.green, 'center', 'top', 10, '600');
+
+      [-4, -2, 0, 2, 4, 6, 8].forEach(function(t){ note(ctx, t.toString(), px(t), h - B + 12, C.faint, 'center', 'top', 10); });
+      note(ctx, 'value of the test statistic Z', L + (w - L - R) / 2, h - 5, C.faint, 'center', 'alphabetic', 10);
+
+      var shift = gap / (sg / Math.sqrt(n));
+      if (shift > xmax - 0.5){
+        note(ctx, 'the alternative is off-scale: shift = ' + shift.toFixed(1) + ' SEs',
+             px(xmin) + 6, T + 2, C.gold, 'left', 'top', 10, '600');
+      }
+
+      var ra = h0.filter(function(z){ return z > c; }).length / h0.length;
+      var rb = h1.filter(function(z){ return z <= c; }).length / h1.length;
+      $('b6a').textContent = (ra * 100).toFixed(1) + '%';
+      $('b6b').textContent = (rb * 100).toFixed(1) + '%';
+      $('b6p').textContent = ((1 - rb) * 100).toFixed(1) + '%';
+    }
+    $('b6n').addEventListener('input', function(){ n = parseInt(this.value, 10); $('b6nv').textContent = n; build(); draw(); });
+    $('b6d').addEventListener('input', function(){ gap = parseFloat(this.value); $('b6dv').textContent = gap.toFixed(2); build(); draw(); });
+    $('b6s').addEventListener('input', function(){ sg = parseFloat(this.value); $('b6sv').textContent = sg.toFixed(1); build(); draw(); });
+    $('b6go').addEventListener('click', function(){ build(); draw(); });
+    build(); draw(); cv._redraw = draw;
+  })();
+
+  /* ================= QUIZ ================= */
+  (function(){
+    var box = $('quiz'); if (!box) return;
+    var QS = [
+      { q: 'A test of H<sub>0</sub>: &mu; &ge; 73 against H<sub>a</sub>: &mu; &lt; 73 at &alpha; = 0.05 rejects when',
+        opts: ['Z &gt; 1.64', 'Z &lt; &minus;1.64', '|Z| &gt; 1.96', 'Z &lt; &minus;1.96'], a: 1,
+        why: 'The alternative points left, so the rejection region is the left tail and the critical value is \u22121.64. (\u00a75)' },
+      { q: 'With n = 10, x&#772; = 17, &mu;<sub>0</sub> = 15 and &sigma; = 0.5, the test statistic is',
+        opts: ['0.63', '4.00', '12.65', '&minus;88.54'], a: 2,
+        why: 'Z = 2/(0.5/\u221a10) = 2/0.1581 = 12.65. The 0.63 arises when \u03c3 is changed to 10. (\u00a76)' },
+      { q: 'A type II error is',
+        opts: ['rejecting a true H<sub>0</sub>', 'not rejecting a false H<sub>0</sub>', 'rejecting a false H<sub>0</sub>', 'accepting a true H<sub>0</sub>'], a: 1,
+        why: 'Type II is failing to detect a false null; its probability is \u03b2 and 1 \u2212 \u03b2 is the power. (\u00a73)' },
+      { q: 'In the brides example the standard error used is &radic;(p<sub>0</sub>(1&minus;p<sub>0</sub>)/n) rather than with p&#770; because',
+        opts: ['p&#770; is biased', 'the reference distribution belongs to H<sub>0</sub>', 'p<sub>0</sub> is always 0.5', 'it makes Z larger'], a: 1,
+        why: 'Under the null the standard deviation of p&#770; is computed from p\u2080. A confidence interval uses p&#770; because there is no null to supply the spread. (\u00a74, \u00a77)' },
+      { q: 'A p-value of 0.02 means',
+        opts: ['a 2% chance H<sub>0</sub> is true',
+               'if H<sub>0</sub> were true, data this extreme would occur 2% of the time',
+               'the effect is 2% likely to be real',
+               'the probability of a type II error is 0.02'], a: 1,
+        why: 'It is a probability about the data conditional on H\u2080 \u2014 never about H\u2080 itself. Note 0.02 < 0.05, so we reject at 5%, but not at 1%. (\u00a78)' }
+    ];
+    box.innerHTML = QS.map(function(q, i){
+      var opts = q.opts.map(function(o, j){
+        return '<label class="opt" data-q="' + i + '" data-o="' + j + '">' +
+          '<input type="radio" name="q' + i + '" value="' + j + '">' + o + '</label>';
+      }).join('');
+      return '<div class="q" data-qi="' + i + '"><div class="qt">' + (i + 1) + '. ' + q.q + '</div>' +
+        opts + '<div class="fb"></div></div>';
+    }).join('');
+
+    $('qcheck').addEventListener('click', function(){
+      var score = 0;
+      QS.forEach(function(q, i){
+        var chosen = box.querySelector('input[name="q' + i + '"]:checked');
+        var wrap = box.querySelector('.q[data-qi="' + i + '"]');
+        var fb = wrap.querySelector('.fb');
+        Array.prototype.forEach.call(wrap.querySelectorAll('.opt'), function(l){ l.classList.remove('correct', 'wrong'); });
+        var cl = wrap.querySelector('.opt[data-o="' + q.a + '"]');
+        if (cl) cl.classList.add('correct');
+        var right = false;
+        if (chosen){
+          var j = parseInt(chosen.value, 10);
+          if (j === q.a){ score++; right = true; }
+          else { var wl = wrap.querySelector('.opt[data-o="' + j + '"]'); if (wl) wl.classList.add('wrong'); }
+        }
+        fb.innerHTML = '<strong>' + (right ? 'Correct. ' : 'Answer: ' + q.opts[q.a] + '. ') + '</strong>' + q.why;
+        fb.classList.add('show');
+      });
+      var sc = $('qscore');
+      sc.textContent = score + ' / ' + QS.length;
+      sc.style.color = score === QS.length ? '#2c6e4f' : (score >= 3 ? '#a4761a' : '#b23c2e');
+    });
+    $('qreset').addEventListener('click', function(){
+      Array.prototype.forEach.call(box.querySelectorAll('input'), function(i){ i.checked = false; });
+      Array.prototype.forEach.call(box.querySelectorAll('.opt'), function(l){ l.classList.remove('correct', 'wrong'); });
+      Array.prototype.forEach.call(box.querySelectorAll('.fb'), function(f){ f.classList.remove('show'); f.innerHTML = ''; });
+      $('qscore').textContent = '';
+    });
+  })();
+
+  /* ================= progress + toc ================= */
+  (function(){
+    var bar = $('progress');
+    function onScroll(){
+      var d = document.documentElement;
+      var max = d.scrollHeight - d.clientHeight;
+      bar.style.width = (max > 0 ? (d.scrollTop / max) * 100 : 0) + '%';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+    if ('IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting){
+            links.forEach(function(a){ a.classList.remove('active'); });
+            var idx = secs.indexOf(e.target);
+            if (idx >= 0) links[idx].classList.add('active');
+          }
+        });
+      }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+      secs.forEach(function(s){ if (s) io.observe(s); });
+    }
+  })();
+
+  (function(){
+    var t = null;
+    window.addEventListener('resize', function(){
+      clearTimeout(t);
+      t = setTimeout(function(){
+        Array.prototype.forEach.call(document.querySelectorAll('canvas'), function(c){
+          if (c._redraw) c._redraw();
+        });
+      }, 140);
+    });
+  })();
+})();
+</script>
+</body>
+</html>
+

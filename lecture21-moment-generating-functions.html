@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lecture 21 — Moment Generating Functions | MATH2010</title>
+<style>
+/* ---------- design tokens ---------- */
+:root{
+  --ink:#17202a;
+  --ink-soft:#4c5866;
+  --ink-faint:#7c8794;
+  --paper:#fbfaf6;
+  --card:#ffffff;
+  --line:#e4e0d6;
+  --line-soft:#eeeae1;
+  --accent:#2450c8;
+  --accent-soft:#eef2ff;
+  --gold:#a4761a;
+  --gold-soft:#fdf6e3;
+  --teal:#0d6f78;
+  --teal-soft:#e6f4f4;
+  --green:#2c6e4f;
+  --green-soft:#eaf5ee;
+  --red:#b23c2e;
+  --red-soft:#fdeeeb;
+  --violet:#5b3fa8;
+  --violet-soft:#f2eefc;
+  --ui:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --math:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,Georgia,serif;
+  --shadow:0 1px 2px rgba(23,32,42,.05),0 10px 30px -22px rgba(23,32,42,.5);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--serif);font-size:17.5px;line-height:1.72;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:#ffe9a8}
+
+/* ---------- progress ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),#6f8ff0);z-index:60;transition:width .1s linear}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
+  radial-gradient(1200px 380px at 12% -30%,#e9eefc 0%,rgba(233,238,252,0) 60%),
+  radial-gradient(900px 340px at 92% -10%,#fbf1d8 0%,rgba(251,241,216,0) 55%),
+  linear-gradient(180deg,#fffefb 0%,var(--paper) 100%);}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(23,32,42,.055) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.5;
+  mask-image:linear-gradient(180deg,#000 0%,transparent 85%);}
+.hero-inner{max-width:960px;margin:0 auto;padding:52px 24px 30px;position:relative;z-index:1}
+.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:var(--ui);font-size:11.5px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:22px}
+.chip{background:var(--ink);color:#fff;padding:5px 10px;border-radius:999px;letter-spacing:.1em;font-weight:600}
+.dot{width:3px;height:3px;border-radius:50%;background:#c7c0b2}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,6vw,62px);line-height:1.02;
+  letter-spacing:-.022em;margin:0 0 14px;max-width:18ch}
+.hero-sub{font-size:19px;color:var(--ink-soft);max-width:56ch;margin:0;line-height:1.55}
+.hero-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;
+  margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+.byline{font-family:var(--ui);font-size:13px;color:var(--ink-faint);letter-spacing:.01em}
+.byline strong{color:var(--ink);font-weight:650}
+.hero-stats{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft)}
+.hero-stats span{border:1px solid var(--line);background:#fff;padding:5px 10px;border-radius:999px}
+
+/* ---------- layout ---------- */
+.page{max-width:960px;margin:0 auto;padding:0 24px 140px;display:grid;
+  grid-template-columns:200px minmax(0,1fr);gap:52px;align-items:start}
+@media (max-width:940px){.page{grid-template-columns:1fr;gap:0;padding:0 22px 100px}.toc{display:none}}
+
+.toc{position:sticky;top:26px;padding-top:46px;font-family:var(--ui);font-size:12.5px;line-height:1.45}
+.toc-title{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:12px}
+.toc a{display:block;color:var(--ink-soft);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line-soft);
+  transition:all .15s}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:650}
+.toc a span{color:#b6ae9d;margin-right:6px;font-variant-numeric:tabular-nums}
+.toc-foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:11.5px}
+
+main{padding-top:46px;min-width:0}
+section{margin-bottom:64px;scroll-margin-top:24px}
+.kicker{font-family:var(--ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);font-weight:650;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+.kicker::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#cfd8f5,transparent)}
+h2{font-weight:600;font-size:clamp(27px,3.3vw,35px);line-height:1.14;letter-spacing:-.018em;margin:0 0 18px}
+h3{font-weight:600;font-size:20.5px;line-height:1.3;letter-spacing:-.008em;margin:34px 0 10px}
+h4{font-family:var(--ui);font-weight:650;font-size:14.5px;margin:24px 0 8px;letter-spacing:.01em}
+p{margin:0 0 15px}
+a{color:var(--accent)}
+.lead{font-size:19px;color:#37424f;line-height:1.62}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin:0 0 8px}
+li::marker{color:#b3aa97}
+strong{font-weight:650}
+em{font-style:italic;color:#2b3644}
+hr{border:0;border-top:1px solid var(--line);margin:38px 0}
+
+/* ---------- inline math ---------- */
+.m{font-family:var(--math);font-style:italic;white-space:nowrap}
+.m .up{font-style:normal}
+.eq{display:block;text-align:center;font-family:var(--math);font-size:1.08em;margin:20px 0;line-height:2.1;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.eq.small{font-size:.98em;line-height:1.9}
+.eq .lbl{font-family:var(--ui);font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-left:12px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .22em;font-size:.94em;line-height:1.18}
+.frac>span:first-child{border-bottom:1.2px solid currentColor;padding:0 .32em .1em}
+.frac>span:last-child{padding:.12em .32em 0}
+.sm{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .16em;line-height:1}
+.sm .top{font-size:.56em;font-style:normal;line-height:1.1}
+.sm .sig{font-size:1.5em;line-height:1;font-style:normal}
+.sm .sig.int{font-size:1.85em;transform:translateY(1px)}
+.sm .bot{font-size:.56em;font-style:normal;line-height:1.1}
+.op{font-style:normal;padding:0 .12em}
+.opx{font-style:normal;padding:0 .12em;color:#8a7f68}
+.paren{font-style:normal}
+.note-inline{font-family:var(--ui);font-style:normal;font-size:13px;color:var(--ink-faint)}
+
+/* ---------- callouts ---------- */
+.box{border-radius:12px;padding:16px 18px;margin:22px 0;border:1px solid;position:relative;font-size:16.5px}
+.box p:last-child{margin-bottom:0}
+.box .bt{font-family:var(--ui);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  display:block;margin-bottom:7px}
+.insight{background:var(--accent-soft);border-color:#d5ddfb}
+.insight .bt{color:var(--accent)}
+.warn{background:var(--gold-soft);border-color:#f0e2bd}
+.warn .bt{color:var(--gold)}
+.check{background:var(--green-soft);border-color:#cfe6d7}
+.check .bt{color:var(--green)}
+.beyond{background:var(--violet-soft);border-color:#ddd4f6}
+.beyond .bt{color:var(--violet)}
+.def{background:#fff;border-color:var(--line);border-left:4px solid var(--accent);box-shadow:var(--shadow)}
+
+/* ---------- demo panels ---------- */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;margin:26px 0}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:13px 18px;border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg,#fdfdfb,#f8f7f2)}
+.badge{font-family:var(--ui);font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);background:#eaeffd;padding:6px 9px;border-radius:6px;white-space:nowrap}
+.demo-title{font-family:var(--ui);font-size:13.5px;font-weight:650;color:#26303c}
+.demo-body{padding:18px}
+.demo-cap{font-size:14.5px;color:var(--ink-soft);margin-top:12px;padding-left:12px;border-left:3px solid #e3c98b;line-height:1.55}
+.demo-cap strong{color:var(--ink)}
+.hint{font-family:var(--ui);font-size:11.5px;color:var(--ink-faint);letter-spacing:.01em}
+.sw-hint{display:none}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{font-family:var(--ui);font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:8px;
+  border:1px solid #d9d4c8;background:#fff;color:#26303c;cursor:pointer;transition:all .16s;letter-spacing:.01em}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px -8px rgba(23,32,42,.6);border-color:#c9c2b2}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1c41a8;border-color:#1c41a8}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink-faint)}
+.btn.ghost:hover{color:var(--ink);box-shadow:none;background:#f4f2ec}
+.btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:3px;background:#e0dbcf;flex:1 1 150px;min-width:120px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:var(--accent);border:2px solid #fff;box-shadow:0 1px 4px rgba(36,80,200,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--accent);
+  border:2px solid #fff;box-shadow:0 1px 4px rgba(36,80,200,.5);cursor:pointer}
+.slab{font-family:var(--ui);font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:9px;flex:1 1 220px}
+.slab b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;min-width:52px;display:inline-block}
+
+/* readouts */
+.readout{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stat{flex:1 1 108px;background:#fbfaf6;border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px}
+.stat .k{font-family:var(--ui);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:3px}
+.stat .v{font-family:var(--ui);font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;color:#1d2734}
+.stat .v small{font-size:12px;color:var(--ink-faint);font-weight:500}
+.stat.hi{background:#f4f7ff;border-color:#d8e0fb}
+.stat.ok{background:var(--green-soft);border-color:#cfe6d7}
+
+canvas{display:block;width:100%;height:auto;border-radius:8px}
+.chartbox{background:#fdfdfb;border:1px solid var(--line-soft);border-radius:10px;padding:8px;margin-top:14px}
+
+/* generic data table */
+.dt-wrap{overflow-x:auto;padding:2px 0}
+table.dt{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--ui);font-size:12.5px;
+  font-variant-numeric:tabular-nums;background:#fff;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden}
+table.dt th,table.dt td{padding:8px 11px;text-align:right;border-bottom:1px solid var(--line-soft)}
+table.dt th:first-child,table.dt td:first-child{text-align:left}
+table.dt thead th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:700;background:#faf9f4;border-bottom:1.5px solid var(--line)}
+table.dt tbody tr:last-child td{border-bottom:0}
+table.dt td.num{font-variant-numeric:tabular-nums}
+table.dt .good{color:var(--green);font-weight:650}
+table.dt .bad{color:var(--red);font-weight:650}
+
+/* legend */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft);margin-top:8px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:5px}
+.legend i.dash{height:0;border-top:2px dashed #26303c}
+
+/* lookup game */
+.game{margin-top:6px}
+.gitem{border-top:1px solid var(--line-soft);padding:13px 0}
+.gitem:first-child{border-top:0}
+.gitem .gq{font-family:var(--ui);font-size:13px;color:var(--ink-soft);margin-bottom:7px}
+.gitem .gq .gm{font-family:var(--math);font-size:15px;color:var(--ink);font-style:italic}
+.gopts{display:flex;gap:7px;flex-wrap:wrap}
+.gopt{font-family:var(--ui);font-size:12px;padding:6px 10px;border-radius:7px;border:1px solid var(--line);
+  background:#fff;cursor:pointer;transition:all .15s;color:#2b3644}
+.gopt:hover{border-color:#bcc9ee;background:#fafbff}
+.gopt.ok{border-color:#8ec6a5;background:#eef8f1;font-weight:650;color:#20573c}
+.gopt.no{border-color:#e3a99f;background:#fdf0ed;color:#8d2f22}
+.gwhy{font-family:var(--ui);font-size:11.5px;color:var(--ink-faint);margin-top:6px;display:none;line-height:1.5}
+.gwhy.show{display:block}
+
+/* quiz */
+.q{border-top:1px solid var(--line-soft);padding:16px 0}
+.q:first-of-type{border-top:0}
+.q .qt{font-weight:600;margin-bottom:9px;font-size:16px}
+.q .opt{display:block;font-family:var(--ui);font-size:13.5px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;
+  margin-bottom:6px;cursor:pointer;transition:all .15s;background:#fff}
+.q .opt:hover{border-color:#bcc9ee;background:#fafbff}
+.q .opt input{margin-right:8px}
+.q .opt.correct{border-color:#8ec6a5;background:#eef8f1}
+.q .opt.wrong{border-color:#e3a99f;background:#fdf0ed}
+.q .fb{font-size:13.5px;font-family:var(--ui);color:var(--ink-soft);margin-top:6px;display:none}
+.q .fb.show{display:block}
+.score{font-family:var(--ui);font-size:14px;font-weight:650;margin-top:12px}
+
+/* exercise */
+details.ex{border:1px solid var(--line);border-radius:11px;background:#fff;margin:12px 0;overflow:hidden;box-shadow:0 1px 2px rgba(23,32,42,.03)}
+details.ex>summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:16px;list-style:none;display:flex;gap:11px;align-items:baseline}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary::before{content:"▸";color:var(--accent);font-size:12px;transition:transform .2s;display:inline-block}
+details.ex[open]>summary::before{transform:rotate(90deg)}
+details.ex>summary .num{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-faint)}
+details.ex .sol{padding:2px 18px 16px;border-top:1px dashed var(--line-soft);margin-top:0;font-size:16px}
+details.ex .sol::before{content:"Solution";display:block;font-family:var(--ui);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--green);font-weight:700;margin:14px 0 6px}
+
+/* summary sheet */
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.sheet{grid-template-columns:1fr}}
+.sheet .cell{border:1px solid var(--line);border-radius:11px;padding:14px 16px;background:#fff}
+.sheet .cell .t{font-family:var(--ui);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:700;margin-bottom:8px}
+.sheet .cell .eq{margin:6px 0;font-size:.98em}
+.sheet .m{white-space:normal}
+
+/* derivation */
+.deriv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 20px;margin:22px 0}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:16px;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.drow:last-child{border-bottom:0}
+.deq{font-family:var(--math);font-size:1.03em;line-height:1.9;text-align:left;padding-left:6px;overflow-x:auto}
+.dnote{font-family:var(--ui);font-size:11px;line-height:1.45;letter-spacing:.01em;color:#9b9484;
+  text-align:right;font-weight:600}
+@media (max-width:700px){.drow{grid-template-columns:1fr;gap:2px}.dnote{text-align:left;padding-bottom:4px}}
+
+/* misc */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+.mini{font-size:14px;color:var(--ink-soft);font-family:var(--ui);line-height:1.55}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tag{font-family:var(--ui);font-size:11px;letter-spacing:.03em;color:var(--ink-soft);background:#f1eee6;border-radius:5px;padding:3px 8px}
+
+@media (max-width:640px){
+  .hero-meta{font-size:10.5px;letter-spacing:.07em}
+  .hero-meta .dot{display:none}
+  .hero-stats{font-size:10.5px}
+  .demo-head{flex-direction:column;align-items:flex-start;gap:9px}
+  .demo-body{padding:14px}
+  .demo-title{font-size:12.5px;line-height:1.35}
+  table.dt{font-size:11px;min-width:600px}
+  table.dt th,table.dt td{padding:6px 7px}
+  table.dt th:nth-child(3),table.dt td:nth-child(3){min-width:118px}
+  .dt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .sw-hint{display:block !important;margin:0 0 8px}
+  .stat{flex:1 1 44%}
+  .stat .v{font-size:17px}
+  .eq{font-size:1em}
+  .m{white-space:normal}
+  .eq .m,.eq .frac,.drow .m{white-space:nowrap}
+  .drow{padding:8px 0}
+  .slab{flex:1 1 100%}
+}
+footer{border-top:1px solid var(--line);padding:30px 0 0;margin-top:60px;font-family:var(--ui);font-size:12.5px;color:var(--ink-faint);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  .toc,#progress,.hero::after{display:none}
+  .page{display:block;max-width:none}
+  .demo{break-inside:avoid;box-shadow:none}
+  body{font-size:11pt;background:#fff}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-meta">
+      <span class="chip">MATH2010</span>
+      <span>Probability &amp; Statistics</span><span class="dot"></span>
+      <span>Fall 2026</span><span class="dot"></span>
+      <span>Lecture 21</span>
+    </div>
+    <h1>Moment Generating Functions</h1>
+    <p class="hero-sub">One function that carries every moment of a distribution inside it &mdash; and turns the sum of independent variables into a product.</p>
+    <div class="hero-foot">
+      <div class="byline"><strong>Zengchang Qin</strong> (PhD) &middot; VinUniversity</div>
+      <div class="hero-stats">
+        <span>6 source slides</span><span>7 interactive demos</span><span>8 exercises</span><span>~40 min</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+<nav class="toc" id="toc">
+  <div class="toc-title">Contents</div>
+  <a href="#s1"><span>01</span>The problem it solves</a>
+  <a href="#s2"><span>02</span>The definition</a>
+  <a href="#s3"><span>03</span>Why &ldquo;moment generating&rdquo;</a>
+  <a href="#s4"><span>04</span>Worked: Poisson</a>
+  <a href="#s5"><span>05</span>Worked: exponential</a>
+  <a href="#s6"><span>06</span>The table</a>
+  <a href="#s7"><span>07</span>Sums of independent r.v.</a>
+  <a href="#s8"><span>08</span>Uniqueness</a>
+  <a href="#s9"><span>09</span>Three more derivations</a>
+  <a href="#s10"><span>10</span>Traps</a>
+  <a href="#s11"><span>11</span>One-page summary</a>
+  <a href="#s12"><span>12</span>Practice</a>
+  <div class="toc-foot">Play with every demo before reading the paragraph under it. The paragraph only names what you just saw.</div>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <p class="kicker">&sect;1 &middot; Where we start</p>
+  <h2>Every moment so far has cost a fresh computation</h2>
+
+  <p class="lead">You know what <span class="m">E[X]</span> is, and what <span class="m">E[X<sup>2</sup>]</span> is, and in principle what <span class="m">E[X<sup>n</sup>]</span> is for any <span class="m">n</span>. The trouble is that each one is a separate job.</p>
+
+  <p>For a discrete variable you sum; for a continuous one you integrate. And the work rarely reuses itself:</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">E[X] <span class="op">=</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">x</span></span> x p(x)</span></div>
+      <div class="dnote">one sum</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">E[X<sup>2</sup>] <span class="op">=</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">x</span></span> x<sup>2</sup> p(x)</span></div>
+      <div class="dnote">a different sum</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">E[X<sup>3</sup>] <span class="op">=</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">x</span></span> x<sup>3</sup> p(x)</span></div>
+      <div class="dnote">and another</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">E[X<sup>n</sup>] <span class="op">=</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">x</span></span> x<sup>n</sup> p(x)</span></div>
+      <div class="dnote">forever</div>
+    </div>
+  </div>
+
+  <p>For the exponential distribution, <span class="m">E[X]</span> is one integration by parts and <span class="m">E[X<sup>2</sup>]</span> is two. For the normal distribution the integrals do not have elementary antiderivatives at all &mdash; the variance is obtained by a clever symmetry argument, not by computing <span class="m">E[X<sup>2</sup>]</span> directly.</p>
+
+  <p>This lecture introduces a single function that answers all of those questions at once, and answers them by <em>differentiating</em> rather than by integrating. Two observations make it work.</p>
+
+  <div class="two">
+    <div class="box insight" style="margin:0">
+      <span class="bt">Observation 1 &mdash; put X in an exponent</span>
+      <p>The function <span class="m">x <span class="op">&mapsto;</span> e<sup>tx</sup></span> has a power series in <span class="m">t</span> whose <span class="m">n</span>-th coefficient is <span class="m">x<sup>n</sup><span class="op">/</span>n!</span>. Average that series over the randomness of <span class="m">X</span>, and the coefficients become <span class="m">E[X<sup>n</sup>]<span class="op">/</span>n!</span>. One function, all moments.</p>
+    </div>
+    <div class="box insight" style="margin:0">
+      <span class="bt">Observation 2 &mdash; exponents add</span>
+      <p><span class="m">e<sup>t(X<span class="op">+</span>Y)</sup> <span class="op">=</span> e<sup>tX</sup>e<sup>tY</sup></span>. For independent variables the expectation of a product is the product of expectations, so adding independent variables multiplies their functions. That single line is why this tool is indispensable for sums.</p>
+    </div>
+  </div>
+
+  <p>Neither observation is deep on its own. Together they give a function that is easy to compute for most named distributions, that encodes mean and variance in its first two derivatives, and that converts the hard operation (adding random variables) into the easy one (multiplying functions).</p>
+
+  <div class="box def">
+    <span class="bt">The plan for this lecture</span>
+    <p><strong>Define</strong> the function and see what <span class="m">t</span> does to it (&sect;2). <strong>Differentiate</strong> it to recover the moments (&sect;3). <strong>Compute</strong> it for the Poisson and the exponential, checking that the derivatives give back the mean and variance we already know (&sect;4&ndash;5). <strong>Tabulate</strong> it for the standard families (&sect;6). <strong>Multiply</strong> it for sums of independent variables (&sect;7), and use <strong>uniqueness</strong> to identify distributions from their function (&sect;8).</p>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <p class="kicker">&sect;2 &middot; The definition</p>
+  <h2>A function of <span class="m">t</span>, built from the distribution of <span class="m">X</span></h2>
+
+  <p>Fix a real number <span class="m">t</span>. The quantity <span class="m">e<sup>tX</sup></span> is then a random variable &mdash; a function of <span class="m">X</span> &mdash; so it has an expectation. That expectation depends on which <span class="m">t</span> you chose, which is exactly what makes it a function.</p>
+
+  <div class="box def">
+    <span class="bt">Definition &mdash; moment generating function</span>
+    <p>The <strong>moment generating function</strong> of the random variable <span class="m">X</span> is defined, for all real <span class="m">t</span> at which the expectation is finite, by</p>
+    <div class="eq"><span class="m">M(t) <span class="op">=</span> E[e<sup>tX</sup>] <span class="op">=</span>
+      <span class="paren" style="font-size:3.5em;line-height:1;vertical-align:middle;font-weight:300;color:#8a8478;transform:translateY(-2px)">{</span>
+      <span style="display:inline-block;text-align:left;vertical-align:middle;font-size:.94em;margin-left:.1em">
+        <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">x</span></span> e<sup>tx</sup> p(x), &nbsp; X discrete with mass function p(x)<br>
+        <span class="sm"><span class="top">&infin;</span><span class="sig int">&int;</span><span class="bot">&minus;&infin;</span></span> e<sup>tx</sup> f(x) dx, &nbsp; X continuous with density f(x)
+      </span></span></div>
+  </div>
+
+  <p>Read the definition as a recipe. Take the entire probability distribution, and re-weight each possible value <span class="m">x</span> by <span class="m">e<sup>tx</sup></span> before you add things up. At <span class="m">t <span class="op">=</span> 0</span> the weight is <span class="m">e<sup>0</sup> <span class="op">=</span> 1</span> everywhere, so nothing is re-weighted and the total is just the total probability.</p>
+
+  <div class="box check">
+    <span class="bt">The first thing to check, always</span>
+    <p><span class="m">M(0) <span class="op">=</span> E[e<sup>0</sup>] <span class="op">=</span> E[1] <span class="op">=</span> 1</span>. Every genuine moment generating function passes through the point <span class="m">(0, 1)</span>. If your computed <span class="m">M</span> does not, you have made an algebra error, not discovered a new distribution.</p>
+  </div>
+
+  <p>Three cautions that the definition hides inside the phrase &ldquo;at which the expectation is finite&rdquo;:</p>
+
+  <ul>
+    <li><strong>The domain is part of the answer.</strong> <span class="m">M(t)</span> may be finite for every <span class="m">t</span>, or only on a bounded interval, or only at <span class="m">t <span class="op">=</span> 0</span>. Writing <span class="m">&lambda;<span class="op">/</span>(&lambda; <span class="op">&minus;</span> t)</span> without the condition <span class="m">t <span class="op">&lt;</span> &lambda;</span> is an incomplete answer.</li>
+    <li><strong>Existence is not automatic.</strong> The Cauchy distribution has no moment generating function at all, and the lognormal has none for any <span class="m">t <span class="op">&gt;</span> 0</span>, because the integral diverges. Both have perfectly good distributions and perfectly bad tails.</li>
+    <li><strong><span class="m">t</span> is a dummy.</strong> It is a real parameter you choose, not a random quantity and not a time. When you have finished, <span class="m">t</span> disappears again: you evaluate at <span class="m">t <span class="op">=</span> 0</span>.</li>
+  </ul>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 1 &middot; The re-weighting machine</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 12px">A Poisson(3) distribution. The outlines are the original p.m.f.; the solid bars are each mass re-weighted by <span class="m">e<sup>tk</sup></span>. Drag <span class="m">t</span> and watch the total mass.</p>
+      <div class="controls">
+        <div class="slab">t <b id="d1tv">0.00</b>
+          <input type="range" id="d1t" min="-0.7" max="0.7" step="0.01" value="0" aria-label="t">
+        </div>
+        <button class="btn" id="d1zero">t = 0</button>
+      </div>
+      <div class="chartbox"><canvas id="d1c" height="230"></canvas></div>
+      <div class="readout">
+        <div class="stat hi"><span class="k">M(t) = total mass</span><span class="v" id="d1M">1.000</span></div>
+        <div class="stat"><span class="k">M(0)</span><span class="v">1</span></div>
+        <div class="stat"><span class="k">mean of tilted pmf</span><span class="v" id="d1mu">3.00</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> at <span class="m">t <span class="op">=</span> 0</span> the bars are exactly the p.m.f. and the total is <span class="m">1</span>. Push <span class="m">t</span> up and the right tail is multiplied by more than the left, so the mass grows without bound &mdash; <span class="m">M(t)</span> is a <em>total mass</em>, not a probability. The tilted distribution also slides to the right; its mean is <span class="m">M&prime;(t)<span class="op">/</span>M(t)</span>, which at <span class="m">t <span class="op">=</span> 0</span> is just <span class="m">E[X]</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <p class="kicker">&sect;3 &middot; The mechanism</p>
+  <h2>Differentiate <span class="m">n</span> times, evaluate at zero, get the <span class="m">n</span>-th moment</h2>
+
+  <p>The name of the function is a claim, and the claim is proved in three lines. Differentiate <span class="m">M</span> with respect to <span class="m">t</span>. The only place <span class="m">t</span> appears is in the exponent, and <span class="m">E</span> is a sum or an integral in the variable <span class="m">x</span>, not in <span class="m">t</span> &mdash; so the derivative passes inside the expectation.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">M&prime;(t) <span class="op">=</span> <span class="frac"><span>d</span><span>dt</span></span> E[e<sup>tX</sup>] <span class="op">=</span> E[<span class="frac"><span>d</span><span>dt</span></span> e<sup>tX</sup>] <span class="op">=</span> E[X e<sup>tX</sup>]</span></div>
+      <div class="dnote">since <span class="m">d/dt</span> of <span class="m">e<sup>tX</sup></span> is <span class="m">X e<sup>tX</sup></span></div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">M&prime;(0) <span class="op">=</span> E[X e<sup>0</sup>] <span class="op">=</span> E[X]</span></div>
+      <div class="dnote">the mean is the slope at the origin</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">M&prime;&prime;(t) <span class="op">=</span> <span class="frac"><span>d</span><span>dt</span></span> E[X e<sup>tX</sup>] <span class="op">=</span> E[X<sup>2</sup> e<sup>tX</sup>]</span></div>
+      <div class="dnote">differentiate again</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">M&prime;&prime;(0) <span class="op">=</span> E[X<sup>2</sup>]</span></div>
+      <div class="dnote">and so on for every <span class="m">n</span></div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">M<sup>(n)</sup>(0) <span class="op">=</span> E[X<sup>n</sup>]</span></div>
+      <div class="dnote">the general statement</div>
+    </div>
+  </div>
+
+  <p>In particular the variance, which is the quantity you actually want most of the time, comes out of the first two derivatives:</p>
+
+  <div class="eq"><span class="m">Var(X) <span class="op">=</span> E[X<sup>2</sup>] <span class="op">&minus;</span> (E[X])<sup>2</sup> <span class="op">=</span> M&prime;&prime;(0) <span class="op">&minus;</span> (M&prime;(0))<sup>2</sup></span></div>
+
+  <div class="box beyond">
+    <span class="bt">Why the name is accurate &mdash; the power series</span>
+    <p>The substitution <span class="m">e<sup>u</sup> <span class="op">=</span> <span class="sm"><span class="top">&infin;</span><span class="sig">&sum;</span><span class="bot">n=0</span></span> u<sup>n</sup><span class="op">/</span>n!</span> with <span class="m">u <span class="op">=</span> tX</span> gives, inside the radius of convergence,</p>
+    <div class="eq small"><span class="m">M(t) <span class="op">=</span> E[<span class="sm"><span class="top">&infin;</span><span class="sig">&sum;</span><span class="bot">n=0</span></span> <span class="frac"><span>(tX)<sup>n</sup></span><span>n!</span></span>] <span class="op">=</span> <span class="sm"><span class="top">&infin;</span><span class="sig">&sum;</span><span class="bot">n=0</span></span> <span class="frac"><span>E[X<sup>n</sup>]</span><span>n!</span></span> t<sup>n</sup></span></div>
+    <p style="margin-top:10px">So <span class="m">M</span> is literally a power series whose <span class="m">n</span>-th coefficient is <span class="m">E[X<sup>n</sup>]<span class="op">/</span>n!</span>. The moments <em>are</em> the coefficients, and differentiating a power series <span class="m">n</span> times at zero multiplies the <span class="m">n</span>-th coefficient by <span class="m">n!</span>. The two facts are the same fact.</p>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 2 &middot; The series decoder</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 12px">Poisson(2). The dashed curve is the true <span class="m">M(t)</span>; the solid curve is the partial sum <span class="m">&sum;<sub>n&lt;N</sub> E[X<sup>n</sup>] t<sup>n</sup><span class="op">/</span>n!</span>. Add terms and watch it lock on.</p>
+      <div class="controls">
+        <div class="slab">terms N <b id="d2nv">3</b>
+          <input type="range" id="d2n" min="1" max="12" step="1" value="3" aria-label="terms">
+        </div>
+        <button class="btn" id="d2all">all 12</button>
+      </div>
+      <div class="chartbox"><canvas id="d2c" height="230"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#0d6f78"></i>partial sum</span>
+        <span><i class="dash"></i>true M(t)</span>
+      </div>
+      <div class="dt-wrap" style="margin-top:14px">
+        <table class="dt" id="d2tab"></table>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> each row is one coefficient of the series. The third column is what you would get by differentiating <span class="m">M</span> <span class="m">n</span> times at zero; the fourth is <span class="m">n!</span> times that coefficient. They are the moments, sitting inside the function, waiting to be read off.</p>
+    </div>
+  </div>
+
+  <p>One technical remark, so that you know what is being assumed. Passing a derivative through an expectation is legal whenever the resulting expectation is finite on a neighbourhood of the <span class="m">t</span> you are differentiating at; for all the named distributions in this course that condition holds throughout the interior of the domain, and we will not fuss over it. The place where it genuinely fails &mdash; heavy tails &mdash; is exactly the place where <span class="m">M</span> does not exist in the first place.</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <p class="kicker">&sect;4 &middot; First worked example</p>
+  <h2>Poisson: a sum that collapses into an exponential</h2>
+
+  <p>Let <span class="m">X <span class="op">~</span> Poisson(&lambda;)</span>, so <span class="m">p(n) <span class="op">=</span> e<sup>&minus;&lambda;</sup>&lambda;<sup>n</sup><span class="op">/</span>n!</span> for <span class="m">n <span class="op">=</span> 0, 1, 2, &hellip;</span> The definition gives an infinite sum. The whole computation is one algebraic rearrangement: collect the <span class="m">n</span>-dependent parts into the shape of the exponential series.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">M(t) <span class="op">=</span> E[e<sup>tX</sup>] <span class="op">=</span> <span class="sm"><span class="top">&infin;</span><span class="sig">&sum;</span><span class="bot">n=0</span></span> e<sup>tn</sup> <span class="frac"><span>e<sup>&minus;&lambda;</sup> &lambda;<sup>n</sup></span><span>n!</span></span></span></div>
+      <div class="dnote">definition, with the p.m.f. substituted</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> e<sup>&minus;&lambda;</sup> <span class="sm"><span class="top">&infin;</span><span class="sig">&sum;</span><span class="bot">n=0</span></span> <span class="frac"><span>(&lambda; e<sup>t</sup>)<sup>n</sup></span><span>n!</span></span></span></div>
+      <div class="dnote">pull out <span class="m">e<sup>&minus;&lambda;</sup></span>, combine <span class="m">e<sup>tn</sup>&lambda;<sup>n</sup></span></div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> e<sup>&minus;&lambda;</sup> e<sup>&lambda; e<sup>t</sup></sup></span></div>
+      <div class="dnote">since <span class="m">&sum; a<sup>n</sup><span class="op">/</span>n! <span class="op">=</span> e<sup>a</sup></span> with <span class="m">a <span class="op">=</span> &lambda; e<sup>t</sup></span></div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">M(t) <span class="op">=</span> e<sup>&lambda;(e<sup>t</sup><span class="op">&minus;</span>1)</sup></span></div>
+      <div class="dnote">for every real <span class="m">t</span></div>
+    </div>
+  </div>
+
+  <p>Note what happened: an infinite sum over the whole support became a closed form, and the parameter <span class="m">&lambda;</span> appears exactly once. There is no restriction on <span class="m">t</span> &mdash; the series converges for every real <span class="m">t</span>, because the Poisson has thin enough tails. Now differentiate, using the chain rule twice.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">M&prime;(t) <span class="op">=</span> &lambda; e<sup>t</sup> e<sup>&lambda;(e<sup>t</sup><span class="op">&minus;</span>1)</sup></span></div>
+      <div class="dnote">outer derivative <span class="m">&lambda; e<sup>t</sup></span></div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">M&prime;(0) <span class="op">=</span> &lambda; <span class="op">&middot;</span> 1 <span class="op">&middot;</span> 1 <span class="op">=</span> &lambda;</span></div>
+      <div class="dnote">because <span class="m">e<sup>0</sup> <span class="op">=</span> 1</span> and <span class="m">e<sup>0</sup> <span class="op">=</span> 1</span></div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">M&prime;&prime;(t) <span class="op">=</span> &lambda; e<sup>t</sup> e<sup>&lambda;(e<sup>t</sup><span class="op">&minus;</span>1)</sup> <span class="op">+</span> &lambda; e<sup>t</sup> <span class="op">&middot;</span> &lambda; e<sup>t</sup> e<sup>&lambda;(e<sup>t</sup><span class="op">&minus;</span>1)</sup></span></div>
+      <div class="dnote">product rule on the two factors</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">M&prime;&prime;(0) <span class="op">=</span> &lambda; <span class="op">+</span> &lambda;<sup>2</sup></span></div>
+      <div class="dnote">both exponentials are 1 at <span class="m">t <span class="op">=</span> 0</span></div>
+    </div>
+  </div>
+
+  <p>Therefore</p>
+
+  <div class="eq"><span class="m">E[X] <span class="op">=</span> &lambda;, &nbsp;&nbsp; E[X<sup>2</sup>] <span class="op">=</span> &lambda; <span class="op">+</span> &lambda;<sup>2</sup>, &nbsp;&nbsp; Var(X) <span class="op">=</span> (&lambda; <span class="op">+</span> &lambda;<sup>2</sup>) <span class="op">&minus;</span> &lambda;<sup>2</sup> <span class="op">=</span> &lambda;</span></div>
+
+  <p>Both the mean and the variance equal <span class="m">&lambda;</span> &mdash; the same conclusion we reached earlier by summing <span class="m">n p(n)</span> and <span class="m">n<sup>2</sup> p(n)</span> directly, now obtained without touching the p.m.f. at all.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 3 &middot; Poisson, live</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <div class="slab">&lambda; <b id="d3lv">3.0</b>
+          <input type="range" id="d3l" min="0.5" max="8" step="0.1" value="3" aria-label="lambda">
+        </div>
+      </div>
+      <div class="chartbox"><canvas id="d3c" height="250"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#2450c8"></i>M(t) = e<sup>&lambda;(e<sup>t</sup>&minus;1)</sup></span>
+        <span><i style="background:#a4761a"></i>tangent at t = 0</span>
+      </div>
+      <div class="readout">
+        <div class="stat"><span class="k">M(0)</span><span class="v" id="d3m0">1.000</span></div>
+        <div class="stat hi"><span class="k">M&prime;(0) = E[X]</span><span class="v" id="d3d1">3.000</span></div>
+        <div class="stat hi"><span class="k">M&prime;&prime;(0) = E[X²]</span><span class="v" id="d3d2">12.00</span></div>
+        <div class="stat ok"><span class="k">Var = M&prime;&prime;(0) &minus; M&prime;(0)²</span><span class="v" id="d3v">3.00</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the derivatives are computed <em>numerically</em> from the curve &mdash; no formula for the derivatives is being used. The tangent line's slope is then the mean by construction, and the numbers agree with <span class="m">&lambda;</span> and <span class="m">&lambda; <span class="op">+</span> &lambda;<sup>2</sup></span> to three decimals. That is the theorem being checked rather than illustrated.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <p class="kicker">&sect;5 &middot; Second worked example</p>
+  <h2>Exponential: a geometric integral, and a domain that matters</h2>
+
+  <p>Now <span class="m">X <span class="op">~</span> Exponential(&lambda;)</span>, with density <span class="m">f(x) <span class="op">=</span> &lambda; e<sup>&minus;&lambda; x</sup></span> on <span class="m">x <span class="op">&ge;</span> 0</span>. This time the definition gives an integral, and the two exponentials combine into one.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">M(t) <span class="op">=</span> <span class="sm"><span class="top">&infin;</span><span class="sig int">&int;</span><span class="bot">0</span></span> e<sup>tx</sup> &lambda; e<sup>&minus;&lambda; x</sup> dx</span></div>
+      <div class="dnote">definition with the density</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> &lambda; <span class="sm"><span class="top">&infin;</span><span class="sig int">&int;</span><span class="bot">0</span></span> e<sup>&minus;(&lambda;<span class="op">&minus;</span>t)x</sup> dx</span></div>
+      <div class="dnote">combine exponents: <span class="m">tx <span class="op">&minus;</span> &lambda; x</span></div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> &lambda; <span class="op">&middot;</span> <span class="frac"><span>1</span><span>&lambda; <span class="op">&minus;</span> t</span></span></span></div>
+      <div class="dnote">valid only when <span class="m">&lambda; <span class="op">&minus;</span> t <span class="op">&gt;</span> 0</span></div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">M(t) <span class="op">=</span> <span class="frac"><span>&lambda;</span><span>&lambda; <span class="op">&minus;</span> t</span></span>, &nbsp; t <span class="op">&lt;</span> &lambda;</span></div>
+      <div class="dnote">the condition is part of the answer</div>
+    </div>
+  </div>
+
+  <p>If <span class="m">t <span class="op">&ge;</span> &lambda;</span> the exponent <span class="m">&minus;(&lambda; <span class="op">&minus;</span> t)x</span> is non-negative, the integrand does not decay, and the integral diverges. So <span class="m">M</span> exists only on the half-line <span class="m">t <span class="op">&lt;</span> &lambda;</span> &mdash; an interval around zero, which is all the theory requires, but not the whole line. At <span class="m">t <span class="op">=</span> &lambda;</span> the function blows up, and the domain stops there.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">M&prime;(t) <span class="op">=</span> <span class="frac"><span>&lambda;</span><span>(&lambda; <span class="op">&minus;</span> t)<sup>2</sup></span></span></span></div>
+      <div class="dnote">differentiate <span class="m">&lambda;(&lambda;<span class="op">&minus;</span>t)<sup>&minus;1</sup></span></div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">M&prime;&prime;(t) <span class="op">=</span> <span class="frac"><span>2&lambda;</span><span>(&lambda; <span class="op">&minus;</span> t)<sup>3</sup></span></span></span></div>
+      <div class="dnote">and again</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">E[X] <span class="op">=</span> M&prime;(0) <span class="op">=</span> <span class="frac"><span>1</span><span>&lambda;</span></span></span></div>
+      <div class="dnote">the familiar mean</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">E[X<sup>2</sup>] <span class="op">=</span> M&prime;&prime;(0) <span class="op">=</span> <span class="frac"><span>2</span><span>&lambda;<sup>2</sup></span></span></span></div>
+      <div class="dnote">matches two integrations by parts</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">Var(X) <span class="op">=</span> <span class="frac"><span>2</span><span>&lambda;<sup>2</sup></span></span> <span class="op">&minus;</span> <span class="frac"><span>1</span><span>&lambda;<sup>2</sup></span></span> <span class="op">=</span> <span class="frac"><span>1</span><span>&lambda;<sup>2</sup></span></span></span></div>
+      <div class="dnote">mean and variance agree</div>
+    </div>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 4 &middot; Exponential, live</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <div class="slab">&lambda; <b id="d4lv">1.0</b>
+          <input type="range" id="d4l" min="0.5" max="4" step="0.05" value="1" aria-label="lambda">
+        </div>
+      </div>
+      <div class="chartbox"><canvas id="d4c" height="250"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#0d6f78"></i>M(t) = &lambda;/(&lambda; &minus; t)</span>
+        <span><i style="background:#a4761a"></i>tangent at t = 0</span>
+        <span><i class="dash" style="border-color:#b23c2e"></i>asymptote t = &lambda;</span>
+      </div>
+      <div class="readout">
+        <div class="stat"><span class="k">M(0)</span><span class="v" id="d4m0">1.000</span></div>
+        <div class="stat hi"><span class="k">M&prime;(0) = 1/&lambda;</span><span class="v" id="d4d1">1.000</span></div>
+        <div class="stat hi"><span class="k">M&prime;&prime;(0) = 2/&lambda;²</span><span class="v" id="d4d2">2.000</span></div>
+        <div class="stat ok"><span class="k">Var = 1/&lambda;²</span><span class="v" id="d4v">1.000</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> unlike the Poisson, this curve is only drawn on <span class="m">t <span class="op">&lt;</span> &lambda;</span>, and it runs off the top of the picture as <span class="m">t</span> approaches the asymptote. A moment generating function is not required to be defined everywhere &mdash; only on an open interval containing <span class="m">0</span>. The tangent at the origin still has slope <span class="m">M&prime;(0) <span class="op">=</span> 1<span class="op">/</span>&lambda;</span>, which is the mean you already know.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <p class="kicker">&sect;6 &middot; The catalogue</p>
+  <h2>Five distributions, five functions, one column of moments</h2>
+
+  <p>Every computation in this lecture has the same shape: substitute the p.m.f. or density, rearrange until the sum or integral is a known series, then differentiate twice. The results are worth memorising, because in practice you will <em>recognise</em> a moment generating function far more often than you will derive one.</p>
+
+  <p class="hint sw-hint">Swipe the table sideways to see M(t), the mean and the variance.</p>
+  <div class="dt-wrap" style="margin:22px 0">
+    <table class="dt">
+      <thead>
+        <tr>
+          <th>Distribution</th>
+          <th>Mass / density</th>
+          <th>M(t)</th>
+          <th>Mean M&prime;(0)</th>
+          <th>Variance M&prime;&prime;(0) &minus; (M&prime;(0))²</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Binomial</strong>(n, p)</td>
+          <td><span class="m">C(n,x) p<sup>x</sup>(1<span class="op">&minus;</span>p)<sup>n<span class="op">&minus;</span>x</sup></span>, <span class="m">x <span class="op">=</span> 0,&hellip;,n</span></td>
+          <td><span class="m">(p e<sup>t</sup> <span class="op">+</span> 1 <span class="op">&minus;</span> p)<sup>n</sup></span></td>
+          <td><span class="m">n p</span></td>
+          <td><span class="m">n p (1 <span class="op">&minus;</span> p)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Poisson</strong>(&lambda;)</td>
+          <td><span class="m">e<sup>&minus;&lambda;</sup>&lambda;<sup>x</sup><span class="op">/</span>x!</span>, <span class="m">x <span class="op">=</span> 0,1,&hellip;</span></td>
+          <td><span class="m">e<sup>&lambda;(e<sup>t</sup><span class="op">&minus;</span>1)</sup></span></td>
+          <td><span class="m">&lambda;</span></td>
+          <td><span class="m">&lambda;</span></td>
+        </tr>
+        <tr>
+          <td><strong>Uniform</strong>(a, b)</td>
+          <td><span class="m">1<span class="op">/</span>(b<span class="op">&minus;</span>a)</span> on <span class="m">(a,b)</span></td>
+          <td><span class="m"><span class="frac"><span>e<sup>bt</sup> <span class="op">&minus;</span> e<sup>at</sup></span><span>t(b <span class="op">&minus;</span> a)</span></span></span>, <span class="m">t <span class="op">&ne;</span> 0</span>; <span class="m">M(0) <span class="op">=</span> 1</span></td>
+          <td><span class="m">(a<span class="op">+</span>b)<span class="op">/</span>2</span></td>
+          <td><span class="m">(b<span class="op">&minus;</span>a)<sup>2</sup><span class="op">/</span>12</span></td>
+        </tr>
+        <tr>
+          <td><strong>Exponential</strong>(&lambda;)</td>
+          <td><span class="m">&lambda;e<sup>&minus;&lambda; x</sup></span>, <span class="m">x <span class="op">&ge;</span> 0</span></td>
+          <td><span class="m"><span class="frac"><span>&lambda;</span><span>&lambda; <span class="op">&minus;</span> t</span></span></span>, <span class="m">t <span class="op">&lt;</span> &lambda;</span></td>
+          <td><span class="m">1<span class="op">/</span>&lambda;</span></td>
+          <td><span class="m">1<span class="op">/</span>&lambda;<sup>2</sup></span></td>
+        </tr>
+        <tr>
+          <td><strong>Normal</strong>(&mu;, &sigma;²)</td>
+          <td><span class="m"><span class="frac"><span>1</span><span>&radic;(2&pi;&sigma;<sup>2</sup>)</span></span> e<sup>&minus;(x<span class="op">&minus;</span>&mu;)<sup>2</sup>/2&sigma;<sup>2</sup></sup></span></td>
+          <td><span class="m">e<sup>&mu;t <span class="op">+</span> &sigma;<sup>2</sup>t<sup>2</sup>/2</sup></span></td>
+          <td><span class="m">&mu;</span></td>
+          <td><span class="m">&sigma;<sup>2</sup></span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Two rows deserve a comment. The <strong>normal</strong> row is the one that justifies the whole apparatus: <span class="m">M(t) <span class="op">=</span> e<sup>&mu;t <span class="op">+</span> &sigma;<sup>2</sup>t<sup>2</sup>/2</sup></span> differentiates to <span class="m">&mu;</span> and <span class="m">&mu;<sup>2</sup> <span class="op">+</span> &sigma;<sup>2</sup></span> at zero, so both the mean and the variance of a normal fall out in two lines of calculus with no integration and no symmetry argument. The derivation of the function itself is in &sect;9. The <strong>uniform</strong> row carries the removable singularity at <span class="m">t <span class="op">=</span> 0</span>: the formula is <span class="m">0/0</span> there, and the limit is <span class="m">1</span>, which is the value you must quote for <span class="m">M(0)</span>.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 5 &middot; The table, live</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <div class="controls" id="d5fam">
+        <button class="btn on" data-f="poisson">Poisson</button>
+        <button class="btn" data-f="exponential">Exponential</button>
+        <button class="btn" data-f="binomial">Binomial</button>
+        <button class="btn" data-f="normal">Normal</button>
+        <button class="btn" data-f="uniform">Uniform</button>
+      </div>
+      <div class="controls" id="d5params"></div>
+      <div class="chartbox"><canvas id="d5c" height="250"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#2450c8"></i>M(t)</span>
+        <span><i style="background:#a4761a"></i>tangent: slope M&prime;(0)</span>
+        <span><i class="dash"></i>M = 1</span>
+      </div>
+      <div class="readout">
+        <div class="stat"><span class="k">M(0)</span><span class="v" id="d5m0">1.000</span></div>
+        <div class="stat hi"><span class="k">M&prime;(0) numeric</span><span class="v" id="d5d1">3.000</span></div>
+        <div class="stat hi"><span class="k">M&prime;&prime;(0) numeric</span><span class="v" id="d5d2">12.00</span></div>
+        <div class="stat ok"><span class="k">table says E, Var</span><span class="v" id="d5known">3, 3</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> switch families and the shape of <span class="m">M</span> changes completely, but three things never change: it passes through <span class="m">(0,1)</span>, its slope there is the mean, and its curvature there is the second moment. The numeric derivatives are computed from the drawn curve, so this is a check on the table, not a restatement of it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <p class="kicker">&sect;7 &middot; The reason it earns its keep</p>
+  <h2>Sums of independent variables: multiplication instead of convolution</h2>
+
+  <p>If you want the distribution of <span class="m">X <span class="op">+</span> Y</span> from the distributions of <span class="m">X</span> and <span class="m">Y</span>, the direct method is a convolution: sum or integrate over every way the two values can add up. That is a hard computation, and doing it three times in a row is worse. The moment generating function replaces it with a single multiplication.</p>
+
+  <div class="box def">
+    <span class="bt">Theorem &mdash; MGF of a sum</span>
+    <p>If <span class="m">X</span> and <span class="m">Y</span> are independent random variables, then</p>
+    <div class="eq"><span class="m">M<sub>X<span class="op">+</span>Y</sub>(t) <span class="op">=</span> M<sub>X</sub>(t) M<sub>Y</sub>(t)</span></div>
+  </div>
+
+  <p>The proof is three lines, and every line is a fact you already know:</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">M<sub>X<span class="op">+</span>Y</sub>(t) <span class="op">=</span> E[e<sup>t(X<span class="op">+</span>Y)</sup>]</span></div>
+      <div class="dnote">definition applied to <span class="m">X<span class="op">+</span>Y</span></div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> E[e<sup>tX</sup> e<sup>tY</sup>]</span></div>
+      <div class="dnote">because <span class="m">e<sup>a<span class="op">+</span>b</sup> <span class="op">=</span> e<sup>a</sup>e<sup>b</sup></span></div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> E[e<sup>tX</sup>] E[e<sup>tY</sup>]</span></div>
+      <div class="dnote">since <span class="m">e<sup>tX</sup></span> and <span class="m">e<sup>tY</sup></span> are independent</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> M<sub>X</sub>(t) M<sub>Y</sub>(t)</span></div>
+      <div class="dnote">definition again, twice</div>
+    </div>
+  </div>
+
+  <p>The middle line is the only place independence is used, and it is used essentially. Without independence the expectation of the product is not the product of the expectations, and the theorem is simply false. By induction, for independent <span class="m">X<sub>1</sub>, &hellip;, X<sub>n</sub></span>:</p>
+
+  <div class="eq"><span class="m">M<sub>X<sub>1</sub><span class="op">+</span>&hellip;<span class="op">+</span>X<sub>n</sub></sub>(t) <span class="op">=</span> M<sub>X<sub>1</sub></sub>(t) <span class="op">&middot;&middot;&middot;</span> M<sub>X<sub>n</sub></sub>(t)</span></div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 6 &middot; Two Poissons, one product</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <div class="slab">&lambda;<sub>1</sub> <b id="d6a1v">2.0</b>
+          <input type="range" id="d6a1" min="0.4" max="6" step="0.1" value="2" aria-label="lambda 1">
+        </div>
+        <div class="slab">&lambda;<sub>2</sub> <b id="d6a2v">3.0</b>
+          <input type="range" id="d6a2" min="0.4" max="6" step="0.1" value="3" aria-label="lambda 2">
+        </div>
+      </div>
+      <div class="chartbox"><canvas id="d6c" height="250"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#2450c8"></i>M<sub>X</sub></span>
+        <span><i style="background:#0d6f78"></i>M<sub>Y</sub></span>
+        <span><i style="background:#a4761a;height:4px"></i>M<sub>X</sub> &middot; M<sub>Y</sub></span>
+        <span><i class="dash" style="border-color:#b23c2e"></i>Poisson(&lambda;<sub>1</sub>+&lambda;<sub>2</sub>)</span>
+      </div>
+      <div class="readout">
+        <div class="stat"><span class="k">product at t = 0</span><span class="v" id="d6p0">1.000</span></div>
+        <div class="stat hi"><span class="k">slope of product at 0</span><span class="v" id="d6s">5.00</span></div>
+        <div class="stat ok"><span class="k">&lambda;<sub>1</sub> + &lambda;<sub>2</sub></span><span class="v" id="d6sum">5.0</span></div>
+      </div>
+      <div class="controls" style="margin-top:12px;margin-bottom:0">
+        <button class="btn primary" id="d6sim">Simulate 2 000 sums</button>
+        <span class="hint" id="d6simout">empirical mean and variance will appear here</span>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the thick gold curve (the product) sits exactly on the dashed red curve (the moment generating function of a single Poisson with parameter <span class="m">&lambda;<sub>1</sub> <span class="op">+</span> &lambda;<sub>2</sub></span>). They are not close &mdash; they are the same function, because <span class="m">e<sup>&lambda;<sub>1</sub>(e<sup>t</sup><span class="op">&minus;</span>1)</sup> e<sup>&lambda;<sub>2</sub>(e<sup>t</sup><span class="op">&minus;</span>1)</sup> <span class="op">=</span> e<sup>(&lambda;<sub>1</sub><span class="op">+</span>&lambda;<sub>2</sub>)(e<sup>t</sup><span class="op">&minus;</span>1)</sup></span>. The simulation is there to show that the abstract identity is describing real draws.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <p class="kicker">&sect;8 &middot; The other half of the tool</p>
+  <h2>If two moment generating functions agree near zero, the distributions agree everywhere</h2>
+
+  <p>Multiplication alone would be useless if you could not recognise the answer. The missing ingredient is a uniqueness statement: the moment generating function determines the distribution, so identifying the function identifies the variable.</p>
+
+  <div class="box def">
+    <span class="bt">Uniqueness theorem</span>
+    <p>If <span class="m">M<sub>X</sub>(t)</span> and <span class="m">M<sub>Y</sub>(t)</span> are finite and equal for all <span class="m">t</span> in an open interval around <span class="m">0</span>, then <span class="m">X</span> and <span class="m">Y</span> have the same distribution.</p>
+  </div>
+
+  <p>Read the two hypotheses carefully. <em>Finite</em>, so both functions must exist on that interval &mdash; this is not a statement about arbitrary variables. <em>Open interval around zero</em>, so equality at the single point <span class="m">t <span class="op">=</span> 0</span> proves nothing (every <span class="m">M</span> equals <span class="m">1</span> there), and equality at a handful of points proves nothing either. Agreement on a whole neighbourhood is what pins the distribution down.</p>
+
+  <p>With uniqueness in hand, the two theorems compose into a machine for finding the distribution of a sum:</p>
+
+  <ol>
+    <li>Compute <span class="m">M<sub>X<span class="op">+</span>Y</sub>(t)</span> by multiplying the individual functions.</li>
+    <li>Simplify the product until it matches a known entry in the table of &sect;6.</li>
+    <li>Quote uniqueness: the sum has that distribution.</li>
+  </ol>
+
+  <h3>The slide's example, in full</h3>
+
+  <p>Let <span class="m">X <span class="op">~</span> Poisson(&lambda;<sub>1</sub>)</span> and <span class="m">Y <span class="op">~</span> Poisson(&lambda;<sub>2</sub>)</span> be independent. Then</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">M<sub>X<span class="op">+</span>Y</sub>(t) <span class="op">=</span> M<sub>X</sub>(t) M<sub>Y</sub>(t)</span></div>
+      <div class="dnote">independence, &sect;7</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> e<sup>&lambda;<sub>1</sub>(e<sup>t</sup><span class="op">&minus;</span>1)</sup> e<sup>&lambda;<sub>2</sub>(e<sup>t</sup><span class="op">&minus;</span>1)</sup></span></div>
+      <div class="dnote">Poisson row of the table, twice</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> e<sup>(&lambda;<sub>1</sub><span class="op">+</span>&lambda;<sub>2</sub>)(e<sup>t</sup><span class="op">&minus;</span>1)</sup></span></div>
+      <div class="dnote">add the exponents</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> M<sub>Z</sub>(t)</span> for <span class="m">Z <span class="op">~</span> Poisson(&lambda;<sub>1</sub> <span class="op">+</span> &lambda;<sub>2</sub>)</span></div>
+      <div class="dnote">the same table row, read backwards</div>
+    </div>
+  </div>
+
+  <p>The product is the moment generating function of a Poisson variable with parameter <span class="m">&lambda;<sub>1</sub> <span class="op">+</span> &lambda;<sub>2</sub></span>. Both functions are finite for every <span class="m">t</span>, hence certainly on an open interval around zero. By uniqueness, <span class="m">X <span class="op">+</span> Y</span> is Poisson with parameter <span class="m">&lambda;<sub>1</sub> <span class="op">+</span> &lambda;<sub>2</sub></span>: exactly what summing the p.m.f.s by convolution would have told you, in one line instead of a page.</p>
+
+  <div class="box check">
+    <span class="bt">Sanity check the answer without uniqueness</span>
+    <p>The mean of the sum must be <span class="m">&lambda;<sub>1</sub> <span class="op">+</span> &lambda;<sub>2</sub></span> and the variance the same. Differentiating the product at zero gives slope <span class="m">&lambda;<sub>1</sub> <span class="op">+</span> &lambda;<sub>2</sub></span> and curvature <span class="m">(&lambda;<sub>1</sub> <span class="op">+</span> &lambda;<sub>2</sub>) <span class="op">+</span> (&lambda;<sub>1</sub> <span class="op">+</span> &lambda;<sub>2</sub>)<sup>2</sup></span>, so variance <span class="m">&lambda;<sub>1</sub> <span class="op">+</span> &lambda;<sub>2</sub></span>. Consistent. When an answer looks wrong, check the two derivatives first.</p>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 7 &middot; Which distribution is this?</div>
+      <div class="badge">Practice</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">Each item gives a moment generating function. Identify the distribution &mdash; this is the uniqueness theorem used in the direction you will actually need it.</p>
+      <div class="game" id="d7game"></div>
+      <p class="score" id="d7score">0 / 6 correct</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <p class="kicker">&sect;9 &middot; Beyond the slides</p>
+  <h2>Three derivations worth having in your hands</h2>
+
+  <p>The slides compute the Poisson and the exponential. Those two are the easy ones: the sum is already a known series and the integral is already a known integral. Three more cases cover almost everything else you will meet, and each uses one new idea.</p>
+
+  <h3>(a) The normal &mdash; completing the square</h3>
+
+  <p>Let <span class="m">Z <span class="op">~</span> N(0,1)</span> with density <span class="m">&phi;(z) <span class="op">=</span> e<sup>&minus;z<sup>2</sup>/2</sup><span class="op">/</span>&radic;(2&pi;)</span>. Then</p>
+
+  <div class="eq"><span class="m">M<sub>Z</sub>(t) <span class="op">=</span> <span class="sm"><span class="top">&infin;</span><span class="sig int">&int;</span><span class="bot">&minus;&infin;</span></span> e<sup>tz</sup> <span class="frac"><span>e<sup>&minus;z<sup>2</sup>/2</sup></span><span>&radic;(2&pi;)</span></span> dz <span class="op">=</span> e<sup>t<sup>2</sup>/2</sup> <span class="sm"><span class="top">&infin;</span><span class="sig int">&int;</span><span class="bot">&minus;&infin;</span></span> <span class="frac"><span>e<sup>&minus;(z<span class="op">&minus;</span>t)<sup>2</sup>/2</sup></span><span>&radic;(2&pi;)</span></span> dz <span class="op">=</span> e<sup>t<sup>2</sup>/2</sup></span></div>
+
+  <p>because <span class="m">&minus;z<sup>2</sup><span class="op">/</span>2 <span class="op">+</span> tz <span class="op">=</span> t<sup>2</sup><span class="op">/</span>2 <span class="op">&minus;</span> (z <span class="op">&minus;</span> t)<sup>2</sup><span class="op">/</span>2</span>, and what remains is the integral of a normal density over the whole line, which is <span class="m">1</span>. For general <span class="m">X <span class="op">=</span> &mu; <span class="op">+</span> &sigma;Z</span> we use the next rule.</p>
+
+  <h3>(b) Linear change &mdash; shift and scale</h3>
+
+  <p>For constants <span class="m">a <span class="op">&ne;</span> 0</span> and <span class="m">b</span>,</p>
+
+  <div class="eq"><span class="m">M<sub>aX<span class="op">+</span>b</sub>(t) <span class="op">=</span> E[e<sup>t(aX<span class="op">+</span>b)</sup>] <span class="op">=</span> e<sup>bt</sup> E[e<sup>(at)X</sup>] <span class="op">=</span> e<sup>bt</sup> M<sub>X</sub>(at)</span></div>
+
+  <p>which is a one-line proof and a very useful one. Applying it to <span class="m">&mu; <span class="op">+</span> &sigma;Z</span> gives <span class="m">M(t) <span class="op">=</span> e<sup>&mu;t</sup>e<sup>&sigma;<sup>2</sup>t<sup>2</sup>/2</sup> <span class="op">=</span> e<sup>&mu;t <span class="op">+</span> &sigma;<sup>2</sup>t<sup>2</sup>/2</sup></span>, the normal row of the table. The same rule converts any table entry into the entry for a shifted, rescaled variable &mdash; and, differentiated at zero, gives <span class="m">E[aX<span class="op">+</span>b] <span class="op">=</span> aE[X] <span class="op">+</span> b</span> and <span class="m">Var(aX<span class="op">+</span>b) <span class="op">=</span> a<sup>2</sup>Var(X)</span>, so the linearity rules are themselves corollaries.</p>
+
+  <h3>(c) The geometric &mdash; a geometric series, not an exponential one</h3>
+
+  <p>Let <span class="m">X</span> be the number of trials up to and including the first success, with success probability <span class="m">p</span>, so <span class="m">p(k) <span class="op">=</span> (1<span class="op">&minus;</span>p)<sup>k<span class="op">&minus;</span>1</sup>p</span> for <span class="m">k <span class="op">=</span> 1, 2, &hellip;</span> Then</p>
+
+  <div class="eq"><span class="m">M(t) <span class="op">=</span> <span class="sm"><span class="top">&infin;</span><span class="sig">&sum;</span><span class="bot">k=1</span></span> e<sup>tk</sup>(1<span class="op">&minus;</span>p)<sup>k<span class="op">&minus;</span>1</sup>p <span class="op">=</span> <span class="frac"><span>p e<sup>t</sup></span><span>1 <span class="op">&minus;</span> (1<span class="op">&minus;</span>p)e<sup>t</sup></span></span>, &nbsp; e<sup>t</sup> <span class="op">&lt;</span> <span class="frac"><span>1</span><span>1<span class="op">&minus;</span>p</span></span></span></div>
+
+  <p>a geometric series with ratio <span class="m">(1<span class="op">&minus;</span>p)e<sup>t</sup></span>. Differentiating gives <span class="m">E[X] <span class="op">=</span> 1<span class="op">/</span>p</span> and <span class="m">Var(X) <span class="op">=</span> (1<span class="op">&minus;</span>p)<span class="op">/</span>p<sup>2</sup></span>. Notice how the domain shrinks as <span class="m">p</span> shrinks: the interval of validity is <span class="m">t <span class="op">&lt;</span> &minus;ln(1<span class="op">&minus;</span>p)</span>, which collapses towards zero as <span class="m">p <span class="op">&rarr;</span> 0</span>. The function always exists on some interval around zero, but that interval can be arbitrarily small &mdash; which is why the uniqueness theorem is stated on a neighbourhood rather than on the whole line.</p>
+
+  <div class="box beyond">
+    <span class="bt">If you go further</span>
+    <p>Two refinements are worth knowing by name. The <strong>cumulant generating function</strong> <span class="m">K(t) <span class="op">=</span> ln M(t)</span> turns the product rule of &sect;7 into an addition rule, and its derivatives at zero are the cumulants: <span class="m">K&prime;(0) <span class="op">=</span> E[X]</span>, <span class="m">K&prime;&prime;(0) <span class="op">=</span> Var(X)</span>. The <strong>characteristic function</strong> <span class="m">&phi;(t) <span class="op">=</span> E[e<sup>itX</sup>]</span> replaces the real <span class="m">t</span> by <span class="m">it</span>; because <span class="m">|e<sup>itX</sup>| <span class="op">=</span> 1</span> it always exists, which is why the general uniqueness theorem in measure theory is stated for <span class="m">&phi;</span> rather than for <span class="m">M</span>.</p>
+  </div>
+</section>
+
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <p class="kicker">&sect;10 &middot; Traps</p>
+  <h2>Seven ways this goes wrong on an exam</h2>
+
+  <p>None of these is a subtlety of the theory. They are the mistakes that actually appear on scripts, and each one has a one-second check attached to it.</p>
+
+  <div class="box warn">
+    <span class="bt">Trap 1 &mdash; forgetting to check M(0)</span>
+    <p>Every genuine moment generating function satisfies <span class="m">M(0) <span class="op">=</span> 1</span>. If your <span class="m">M</span> gives something else at zero, the algebra is wrong. This catches most slips in the exponential and Poisson derivations immediately, and it is free.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 2 &mdash; dropping the domain</span>
+    <p><span class="m">M(t) <span class="op">=</span> &lambda;<span class="op">/</span>(&lambda; <span class="op">&minus;</span> t)</span> is incomplete without <span class="m">t <span class="op">&lt;</span> &lambda;</span>. The function is not defined past the asymptote, and quoting a value there is not wrong arithmetic but wrong mathematics. When the distribution has bounded support you also get no restriction; when it has exponential tails you get a half-line.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 3 &mdash; assuming it always exists</span>
+    <p>Heavy tails kill it. The Cauchy distribution has no moment generating function for any <span class="m">t <span class="op">&ne;</span> 0</span>, and the lognormal has none for <span class="m">t <span class="op">&gt;</span> 0</span>. If a question asks for <span class="m">M(t)</span> of such a variable, the correct answer is that it does not exist &mdash; with the divergent integral shown.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 4 &mdash; multiplying without independence</span>
+    <p><span class="m">M<sub>X<span class="op">+</span>Y</sub> <span class="op">=</span> M<sub>X</sub>M<sub>Y</sub></span> requires independence. For dependent variables the correct statement is the trivial one, <span class="m">M<sub>X<span class="op">+</span>Y</sub>(t) <span class="op">=</span> E[e<sup>tX</sup>e<sup>tY</sup>]</span>, and it does not factorise. Check the hypothesis before writing the product.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 5 &mdash; identifying from too little information</span>
+    <p>Equality at one point, or at a few points, does not identify a distribution. Uniqueness needs equality on an open interval around zero. In particular <span class="m">M(0) <span class="op">=</span> 1</span> holds for everything and distinguishes nothing.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 6 &mdash; misreading what <span class="m">M(t)</span> is</span>
+    <p><span class="m">M(t)</span> is not a probability, so it may exceed <span class="m">1</span> (Demo 1) and it is not <span class="m">P{X <span class="op">=</span> t}</span> &mdash; the argument is a parameter, not a value of the variable. Only after evaluating at <span class="m">t <span class="op">=</span> 0</span> does it return a number with a probabilistic meaning, and even then it is <span class="m">1</span>.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 7 &mdash; losing the chain rule</span>
+    <p>For <span class="m">M(t) <span class="op">=</span> e<sup>&lambda;(e<sup>t</sup><span class="op">&minus;</span>1)</sup></span> the first derivative is <span class="m">&lambda; e<sup>t</sup> e<sup>&lambda;(e<sup>t</sup><span class="op">&minus;</span>1)</sup></span>, not <span class="m">&lambda; e<sup>&lambda;(e<sup>t</sup><span class="op">&minus;</span>1)</sup></span>. Write the exponent as <span class="m">g(t)</span>, differentiate <span class="m">e<sup>g</sup></span> as <span class="m">g&prime;e<sup>g</sup></span>, and only then substitute <span class="m">t <span class="op">=</span> 0</span> &mdash; after which <span class="m">e<sup>g(0)</sup> <span class="op">=</span> 1</span> and most of the expression disappears.</p>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="s11">
+  <p class="kicker">&sect;11 &middot; Revision</p>
+  <h2>One page, everything that matters</h2>
+
+  <div class="sheet">
+    <div class="cell">
+      <div class="t">Definition</div>
+      <div class="eq small"><span class="m">M(t) <span class="op">=</span> E[e<sup>tX</sup>]</span></div>
+      <p class="mini" style="margin:0">A sum over <span class="m">e<sup>tx</sup>p(x)</span> if discrete, an integral of <span class="m">e<sup>tx</sup>f(x)</span> if continuous. Defined wherever the expectation is finite.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Always true</div>
+      <div class="eq small"><span class="m">M(0) <span class="op">=</span> 1</span></div>
+      <p class="mini" style="margin:0">The first check on any computed <span class="m">M</span>, and the reason the point <span class="m">(0,1)</span> appears in every plot.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Moments by differentiation</div>
+      <div class="eq small"><span class="m">M<sup>(n)</sup>(0) <span class="op">=</span> E[X<sup>n</sup>]</span></div>
+      <p class="mini" style="margin:0">First derivative gives the mean, second gives the second moment, and so on for all <span class="m">n</span>.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Mean and variance</div>
+      <div class="eq small"><span class="m">E[X] <span class="op">=</span> M&prime;(0)</span><br><span class="m">Var(X) <span class="op">=</span> M&prime;&prime;(0) <span class="op">&minus;</span> (M&prime;(0))<sup>2</sup></span></div>
+      <p class="mini" style="margin:0">The two numbers you will compute nine times out of ten.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Sums of independent variables</div>
+      <div class="eq small"><span class="m">M<sub>X<span class="op">+</span>Y</sub>(t) <span class="op">=</span> M<sub>X</sub>(t)M<sub>Y</sub>(t)</span></div>
+      <p class="mini" style="margin:0">Needs independence. Extends to any finite number of independent terms by induction.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Uniqueness</div>
+      <div class="eq small"><span class="m">M<sub>X</sub>(t) <span class="op">=</span> M<sub>Y</sub>(t)</span> for all <span class="m">t</span> in an open interval around <span class="m">0</span><br>
+        <span class="m"><span class="op">&rArr;</span> X and Y have the same distribution</span></div>
+      <p class="mini" style="margin:0">This is what lets you name the distribution of a sum from the shape of its product.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Five functions to know</div>
+      <div class="eq small"><span class="m">Poisson: e<sup>&lambda;(e<sup>t</sup><span class="op">&minus;</span>1)</sup></span><br>
+        <span class="m">Binomial: (1<span class="op">&minus;</span>p<span class="op">+</span>pe<sup>t</sup>)<sup>n</sup></span><br>
+        <span class="m">Exponential: <span class="frac"><span>&lambda;</span><span>&lambda;<span class="op">&minus;</span>t</span></span></span><br>
+        <span class="m">Normal: e<sup>&mu;t<span class="op">+</span>&sigma;<sup>2</sup>t<sup>2</sup>/2</sup></span><br>
+        <span class="m">Uniform: <span class="frac"><span>e<sup>bt</sup><span class="op">&minus;</span>e<sup>at</sup></span><span>t(b<span class="op">&minus;</span>a)</span></span></span></div>
+      <p class="mini" style="margin:0">Recognise these faster than you can derive them.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Linear change</div>
+      <div class="eq small"><span class="m">M<sub>aX<span class="op">+</span>b</sub>(t) <span class="op">=</span> e<sup>bt</sup>M<sub>X</sub>(at)</span></div>
+      <p class="mini" style="margin:0">Shift multiplies, scale rescales the argument. Turns any table row into a whole family.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="s12">
+  <p class="kicker">&sect;12 &middot; Practice</p>
+  <h2>Eight exercises, then five questions that mark themselves</h2>
+
+  <p>Work each one on paper before opening the solution. The point is the pattern &mdash; substitute, rearrange into a known sum or integral, differentiate twice at zero &mdash; not the individual answer.</p>
+
+  <details class="ex">
+    <summary><span class="num">EX 1</span> Bernoulli: the smallest case</summary>
+    <div class="sol">
+      <p><span class="m">X <span class="op">=</span> 1</span> with probability <span class="m">p</span> and <span class="m">0</span> otherwise. By definition <span class="m">M(t) <span class="op">=</span> e<sup>t<span class="op">&middot;</span>1</sup>p <span class="op">+</span> e<sup>0</sup>(1<span class="op">&minus;</span>p) <span class="op">=</span> 1 <span class="op">&minus;</span> p <span class="op">+</span> pe<sup>t</sup></span>.</p>
+      <p>Then <span class="m">M&prime;(t) <span class="op">=</span> pe<sup>t</sup></span> so <span class="m">E[X] <span class="op">=</span> p</span>; and <span class="m">M&prime;&prime;(t) <span class="op">=</span> pe<sup>t</sup></span> so <span class="m">E[X<sup>2</sup>] <span class="op">=</span> p</span>, giving <span class="m">Var(X) <span class="op">=</span> p <span class="op">&minus;</span> p<sup>2</sup> <span class="op">=</span> p(1<span class="op">&minus;</span>p)</span>. Check: <span class="m">M(0) <span class="op">=</span> 1</span>.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 2</span> Geometric: differentiate the series result</summary>
+    <div class="sol">
+      <p>From &sect;9(c), <span class="m">M(t) <span class="op">=</span> pe<sup>t</sup><span class="op">/</span>(1 <span class="op">&minus;</span> qe<sup>t</sup>)</span> with <span class="m">q <span class="op">=</span> 1<span class="op">&minus;</span>p</span>. By the quotient rule,</p>
+      <div class="eq small"><span class="m">M&prime;(t) <span class="op">=</span> <span class="frac"><span>pe<sup>t</sup>(1 <span class="op">&minus;</span> qe<sup>t</sup>) <span class="op">+</span> pe<sup>t</sup>qe<sup>t</sup></span><span>(1 <span class="op">&minus;</span> qe<sup>t</sup>)<sup>2</sup></span></span> <span class="op">=</span> <span class="frac"><span>pe<sup>t</sup></span><span>(1 <span class="op">&minus;</span> qe<sup>t</sup>)<sup>2</sup></span></span></span></div>
+      <p>At <span class="m">t <span class="op">=</span> 0</span>, <span class="m">1 <span class="op">&minus;</span> q <span class="op">=</span> p</span>, so <span class="m">E[X] <span class="op">=</span> p<span class="op">/</span>p<sup>2</sup> <span class="op">=</span> 1<span class="op">/</span>p</span>. Differentiating once more and evaluating gives <span class="m">E[X<sup>2</sup>] <span class="op">=</span> (2<span class="op">&minus;</span>p)<span class="op">/</span>p<sup>2</sup></span>, hence <span class="m">Var(X) <span class="op">=</span> (2<span class="op">&minus;</span>p)<span class="op">/</span>p<sup>2</sup> <span class="op">&minus;</span> 1<span class="op">/</span>p<sup>2</sup> <span class="op">=</span> (1<span class="op">&minus;</span>p)<span class="op">/</span>p<sup>2</sup></span>.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 3</span> Binomial as a sum of Bernoullis</summary>
+    <div class="sol">
+      <p>Write <span class="m">X <span class="op">=</span> B<sub>1</sub> <span class="op">+</span> &hellip; <span class="op">+</span> B<sub>n</sub></span> with the <span class="m">B<sub>i</sub></span> independent Bernoulli(<span class="m">p</span>). By &sect;7 and Exercise 1,</p>
+      <div class="eq small"><span class="m">M<sub>X</sub>(t) <span class="op">=</span> (1 <span class="op">&minus;</span> p <span class="op">+</span> pe<sup>t</sup>)<sup>n</sup></span></div>
+      <p>which is the table entry, derived without ever writing the binomial coefficient. Differentiating, <span class="m">M&prime;(t) <span class="op">=</span> n(1<span class="op">&minus;</span>p<span class="op">+</span>pe<sup>t</sup>)<sup>n<span class="op">&minus;</span>1</sup>pe<sup>t</sup></span>, so <span class="m">M&prime;(0) <span class="op">=</span> np</span>.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 4</span> Uniform(0,1) and the removable singularity</summary>
+    <div class="sol">
+      <p><span class="m">M(t) <span class="op">=</span> <span class="sm"><span class="top">1</span><span class="sig int">&int;</span><span class="bot">0</span></span> e<sup>tx</sup>dx <span class="op">=</span> (e<sup>t</sup> <span class="op">&minus;</span> 1)<span class="op">/</span>t</span> for <span class="m">t <span class="op">&ne;</span> 0</span>, and <span class="m">M(0) <span class="op">=</span> 1</span> by continuity.</p>
+      <p>Expand: <span class="m">(e<sup>t</sup><span class="op">&minus;</span>1)<span class="op">/</span>t <span class="op">=</span> 1 <span class="op">+</span> t<span class="op">/</span>2 <span class="op">+</span> t<sup>2</sup><span class="op">/</span>6 <span class="op">+</span> &hellip;</span>, so <span class="m">M&prime;(0) <span class="op">=</span> 1<span class="op">/</span>2</span> and <span class="m">M&prime;&prime;(0) <span class="op">=</span> 2<span class="op">&middot;</span>(1<span class="op">/</span>6) <span class="op">=</span> 1<span class="op">/</span>3</span>. Hence <span class="m">Var <span class="op">=</span> 1<span class="op">/</span>3 <span class="op">&minus;</span> 1<span class="op">/</span>4 <span class="op">=</span> 1<span class="op">/</span>12</span>, the table value. Reading moments off the coefficients is usually faster than differentiating here.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 5</span> A linear transformation</summary>
+    <div class="sol">
+      <p>Given <span class="m">M<sub>X</sub>(t) <span class="op">=</span> e<sup>3(e<sup>t</sup><span class="op">&minus;</span>1)</sup></span> (so <span class="m">X</span> is Poisson(3)), find the function of <span class="m">2X <span class="op">&minus;</span> 3</span>:</p>
+      <div class="eq small"><span class="m">M<sub>2X<span class="op">&minus;</span>3</sub>(t) <span class="op">=</span> e<sup>&minus;3t</sup>M<sub>X</sub>(2t) <span class="op">=</span> e<sup>&minus;3t</sup>e<sup>3(e<sup>2t</sup><span class="op">&minus;</span>1)</sup></span></div>
+      <p>Its slope at zero is <span class="m">&minus;3 <span class="op">+</span> 2<span class="op">&middot;</span>3 <span class="op">=</span> 3</span>, matching <span class="m">2E[X] <span class="op">&minus;</span> 3 <span class="op">=</span> 6 <span class="op">&minus;</span> 3</span>. Note that <span class="m">M<sub>2X<span class="op">&minus;</span>3</sub>(0) <span class="op">=</span> 1</span> still holds.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 6</span> Sum of two exponentials, identified by uniqueness</summary>
+    <div class="sol">
+      <p>For independent <span class="m">X, Y <span class="op">~</span> Exp(&lambda;)</span>,</p>
+      <div class="eq small"><span class="m">M<sub>X<span class="op">+</span>Y</sub>(t) <span class="op">=</span> <span class="frac"><span>&lambda;</span><span>&lambda;<span class="op">&minus;</span>t</span></span> <span class="op">&middot;</span> <span class="frac"><span>&lambda;</span><span>&lambda;<span class="op">&minus;</span>t</span></span> <span class="op">=</span> <span class="frac"><span>&lambda;<sup>2</sup></span><span>(&lambda;<span class="op">&minus;</span>t)<sup>2</sup></span></span>, &nbsp; t <span class="op">&lt;</span> &lambda;</span></div>
+      <p>This is the moment generating function of a Gamma(2, &lambda;) variable (the sum of two independent exponential waiting times). By uniqueness, <span class="m">X<span class="op">+</span>Y</span> is Gamma(2, &lambda;). Its mean is <span class="m">2<span class="op">/</span>&lambda;</span>, consistent with <span class="m">1<span class="op">/</span>&lambda; <span class="op">+</span> 1<span class="op">/</span>&lambda;</span>. Note the domain did not change: the sum is still exponentially tailed.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 7</span> Normal moments up to the third</summary>
+    <div class="sol">
+      <p>With <span class="m">M(t) <span class="op">=</span> e<sup>&mu;t<span class="op">+</span>&sigma;<sup>2</sup>t<sup>2</sup>/2</sup></span> and <span class="m">g(t) <span class="op">=</span> &mu;t <span class="op">+</span> &sigma;<sup>2</sup>t<sup>2</sup><span class="op">/</span>2</span>, we have <span class="m">M&prime; <span class="op">=</span> g&prime;M</span>, <span class="m">M&prime;&prime; <span class="op">=</span> (g&prime;&prime; <span class="op">+</span> (g&prime;)<sup>2</sup>)M</span>, <span class="m">M&prime;&prime;&prime; <span class="op">=</span> (g&prime;&prime;&prime; <span class="op">+</span> 3g&prime;g&prime;&prime; <span class="op">+</span> (g&prime;)<sup>3</sup>)M</span>. At <span class="m">t <span class="op">=</span> 0</span> we have <span class="m">g&prime; <span class="op">=</span> &mu;</span>, <span class="m">g&prime;&prime; <span class="op">=</span> &sigma;<sup>2</sup></span>, <span class="m">g&prime;&prime;&prime; <span class="op">=</span> 0</span>, so</p>
+      <div class="eq small"><span class="m">E[X] <span class="op">=</span> &mu;, &nbsp; E[X<sup>2</sup>] <span class="op">=</span> &mu;<sup>2</sup> <span class="op">+</span> &sigma;<sup>2</sup>, &nbsp; E[X<sup>3</sup>] <span class="op">=</span> &mu;<sup>3</sup> <span class="op">+</span> 3&mu;&sigma;<sup>2</sup></span></div>
+      <p>The third central moment follows: <span class="m">E[(X<span class="op">&minus;</span>&mu;)<sup>3</sup>] <span class="op">=</span> 0</span>, the symmetry of the normal, now proved by calculus rather than by looking at the bell curve.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 8</span> When the function does not exist</summary>
+    <div class="sol">
+      <p>Take the standard Cauchy density <span class="m">f(x) <span class="op">=</span> 1<span class="op">/</span>(&pi;(1<span class="op">+</span>x<sup>2</sup>))</span>. For <span class="m">t <span class="op">&gt;</span> 0</span>,</p>
+      <div class="eq small"><span class="m">E[e<sup>tX</sup>] <span class="op">&ge;</span> <span class="sm"><span class="top">&infin;</span><span class="sig int">&int;</span><span class="bot">0</span></span> <span class="frac"><span>e<sup>tx</sup></span><span>&pi;(1<span class="op">+</span>x<sup>2</sup>)</span></span> dx <span class="op">=</span> &infin;</span></div>
+      <p>because <span class="m">e<sup>tx</sup></span> eventually grows faster than any polynomial denominator decays. The same argument on the negative half-line kills <span class="m">t <span class="op">&lt;</span> 0</span>. Only <span class="m">t <span class="op">=</span> 0</span> survives, and a single point is not an interval, so uniqueness cannot be applied either. Mean and variance of the Cauchy do not exist for the same reason: the tails are too heavy for any moment.</p>
+    </div>
+  </details>
+
+  <h3>Self-check</h3>
+  <p class="mini" style="margin-bottom:14px">Five questions. No partial credit, no calculator needed.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Five questions, marked instantly</div>
+      <div class="badge">Self-check</div>
+    </div>
+    <div class="demo-body">
+      <div id="quiz"></div>
+      <div class="controls" style="margin-top:14px;margin-bottom:0">
+        <button class="btn primary" id="qcheck">Check answers</button>
+        <button class="btn ghost" id="qreset">Reset</button>
+        <span class="score" id="qscore"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div><strong style="color:#17202a">Zengchang Qin</strong> (PhD) &middot; VinUniversity &middot; MATH2010, Fall 2026</div>
+  <div>Lecture 21 &middot; Moment generating functions &middot; built from the six source slides; &sect;9 goes beyond them</div>
+</footer>
+
+</main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var C = {ink:'#17202a', soft:'#4c5866', faint:'#7c8794', line:'#e4e0d6', accent:'#2450c8',
+           teal:'#0d6f78', gold:'#a4761a', red:'#b23c2e', green:'#2c6e4f', violet:'#5b3fa8'};
+
+  function fmt(x, d){
+    if (x === null || x === undefined || !isFinite(x)) return '—';
+    d = (d === undefined) ? 3 : d;
+    if (Math.abs(x) >= 10000) return x.toExponential(2);
+    return x.toFixed(d);
+  }
+
+  /* ---------- canvas sizing ---------- */
+  function fit(c){
+    if (!c.dataset.h) c.dataset.h = c.getAttribute('height') || '230';
+    var h = parseInt(c.dataset.h, 10);
+    var dpr = window.devicePixelRatio || 1;
+    var w = c.clientWidth || (c.parentElement ? c.parentElement.clientWidth : 600);
+    c.width = Math.max(240, Math.round(w * dpr));
+    c.height = Math.round(h * dpr);
+    c.style.height = h + 'px';
+    var ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  /* ---------- numeric derivatives of M at 0 ---------- */
+  function derivs(f){
+    var f0 = f(0), h1 = 1e-4, h2 = 4e-2;
+    var d1 = (f(h1) - f(-h1)) / (2 * h1);
+    var D = function(h){ return (f(h) - 2 * f0 + f(-h)) / (h * h); };
+    var d2 = (4 * D(h2 / 2) - D(h2)) / 3;
+    return { f0: f0, d1: d1, d2: d2, v: d2 - d1 * d1 };
+  }
+
+  /* ---------- generic curve plot ---------- */
+  function drawPlot(c, o){
+    var s = fit(c), ctx = s.ctx, w = s.w, h = s.h;
+    ctx.clearRect(0, 0, w, h);
+    var L = 46, R = 14, T = 16, B = 30;
+    function px(t){ return L + (t - o.tmin) / (o.tmax - o.tmin) * (w - L - R); }
+    function py(y){ return h - B - (y / o.ymax) * (h - T - B); }
+
+    ctx.strokeStyle = '#f1ede3'; ctx.lineWidth = 1;
+    for (var i = 1; i <= 4; i++){
+      var yy = py(o.ymax * i / 4);
+      ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(w - R, yy); ctx.stroke();
+      ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText((o.ymax * i / 4).toFixed(o.ymax < 3 ? 1 : 0), L - 6, yy);
+    }
+    ctx.strokeStyle = '#d8d2c4'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, h - B); ctx.lineTo(w - R, h - B); ctx.stroke();
+
+    if (o.asymptote !== null && o.asymptote !== undefined && o.asymptote <= o.tmax){
+      var ax = px(o.asymptote);
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.red; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(ax, T); ctx.lineTo(ax, h - B); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = C.red; ctx.font = '600 9.5px ui-sans-serif,system-ui';
+      ctx.textAlign = 'right';
+      ctx.fillText('t = \u03bb', ax - 6, h - B - 8);
+    }
+
+    ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = '#c9c2b2'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(L, py(1)); ctx.lineTo(w - R, py(1)); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui'; ctx.textAlign = 'left';
+    ctx.fillText('M = 1', L + 5, py(1) - 5);
+
+    if (o.slope !== null && o.slope !== undefined && isFinite(o.slope) && Math.abs(o.slope) > 1e-9){
+      var lo = (0 - 1) / o.slope, hi = (o.ymax * 0.97 - 1) / o.slope, tmp;
+      if (lo > hi){ tmp = lo; lo = hi; hi = tmp; }
+      lo = Math.max(lo, o.tmin); hi = Math.min(hi, o.tmax);
+      if (hi > lo){
+        ctx.strokeStyle = C.gold; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(px(lo), py(1 + o.slope * lo));
+        ctx.lineTo(px(hi), py(1 + o.slope * hi));
+        ctx.stroke();
+      }
+    }
+
+    ctx.strokeStyle = o.color || C.accent; ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round'; ctx.beginPath();
+    var started = false;
+    for (var k = 0; k <= 320; k++){
+      var t = o.tmin + (o.tmax - o.tmin) * k / 320;
+      var y = o.f(t);
+      if (!isFinite(y) || y < -0.05 || y > o.ymax * 1.01){ started = false; continue; }
+      var X = px(t), Y = py(y);
+      if (!started){ ctx.moveTo(X, Y); started = true; } else { ctx.lineTo(X, Y); }
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = o.color || C.accent;
+    ctx.beginPath(); ctx.arc(px(0), py(1), 4, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px(0), py(1), 1.7, 0, 6.3); ctx.fill();
+
+    ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'center';
+    ctx.fillText(o.tmin.toFixed(1), L, h - 10);
+    ctx.fillText(o.tmax.toFixed(1), w - R - 6, h - 10);
+    if (o.tmin < 0 && o.tmax > 0){
+      ctx.fillText('0', px(0), h - 10);
+    }
+  }
+
+  /* ================= DEMO 1 : tilted weights ================= */
+  (function(){
+    var cv = $('d1c'); if (!cv) return;
+    var lam = 3, N = 13;
+    var pmf = [];
+    var p0 = Math.exp(-lam);
+    for (var k = 0; k < N; k++){ pmf.push(p0); p0 = p0 * lam / (k + 1); }
+
+    function draw(t){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 34, R = 10, T = 12, B = 26;
+      var ymax = 2.0;
+      var bw = (w - L - R) / N;
+      var base = h - B;
+
+      ctx.strokeStyle = '#f1ede3';
+      for (var i = 1; i <= 4; i++){
+        var yy = base - (h - T - B) * i / 4;
+        ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(w - R, yy); ctx.stroke();
+        ctx.fillStyle = C.faint; ctx.font = '9.5px ui-sans-serif,system-ui';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText((ymax * i / 4).toFixed(1), L - 5, yy);
+      }
+      ctx.strokeStyle = '#d8d2c4'; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, base); ctx.lineTo(w - R, base); ctx.stroke();
+
+      var M = 0, num = 0;
+      for (var k2 = 0; k2 < N; k2++){
+        var p = pmf[k2], wt = Math.exp(t * k2) * p;
+        M += wt; num += k2 * wt;
+        var x0 = L + k2 * bw + 2, bwid = bw - 4;
+        var ph = p / ymax * (h - T - B);
+        ctx.fillStyle = '#fbfaf6'; ctx.strokeStyle = '#d9d3c4'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.rect(x0, base - ph, bwid, ph); ctx.fill(); ctx.stroke();
+        var th = Math.min(wt / ymax, 1) * (h - T - B);
+        var grd = ctx.createLinearGradient(0, base - th, 0, base);
+        grd.addColorStop(0, 'rgba(36,80,200,.85)');
+        grd.addColorStop(1, 'rgba(36,80,200,.42)');
+        ctx.fillStyle = grd;
+        ctx.beginPath(); ctx.rect(x0, base - th, bwid, th); ctx.fill();
+        if (k2 % 2 === 0){
+          ctx.fillStyle = C.faint; ctx.font = '9.5px ui-sans-serif,system-ui';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          ctx.fillText(k2, x0 + bwid / 2, base + 4);
+        }
+      }
+      $('d1M').textContent = fmt(M, 3);
+      $('d1mu').textContent = fmt(M > 0 ? num / M : 0, 2);
+    }
+
+    $('d1t').addEventListener('input', function(){
+      var t = parseFloat(this.value);
+      $('d1tv').textContent = t.toFixed(2);
+      draw(t);
+    });
+    $('d1zero').addEventListener('click', function(){
+      $('d1t').value = 0; $('d1tv').textContent = '0.00'; draw(0);
+    });
+    draw(0);
+    cv._redraw = function(){ draw(parseFloat($('d1t').value)); };
+  })();
+
+  /* ================= DEMO 2 : power series ================= */
+  (function(){
+    var cv = $('d2c'); if (!cv) return;
+    var lam = 2, MAXN = 12;
+    var probs = [], p = Math.exp(-lam);
+    for (var k = 0; k < 90; k++){ probs.push(p); p = p * lam / (k + 1); }
+    var m = [];
+    for (var n = 0; n < MAXN + 1; n++){
+      var s = 0;
+      for (var j = 0; j < probs.length; j++) s += Math.pow(j, n) * probs[j];
+      m.push(s);
+    }
+    function fact(n){ var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
+    var coef = m.map(function(v, i){ return v / fact(i); });
+    var Mt = function(t){ return Math.exp(lam * (Math.exp(t) - 1)); };
+    var TMIN = -1, TMAX = 1, YMAX = 11;
+
+    function partial(t, N){
+      var s = 0;
+      for (var i = 0; i < N; i++) s += coef[i] * Math.pow(t, i);
+      return s;
+    }
+
+    function draw(N){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 42, R = 12, T = 14, B = 28;
+      function px(t){ return L + (t - TMIN) / (TMAX - TMIN) * (w - L - R); }
+      function py(y){ return h - B - Math.min(y, YMAX) / YMAX * (h - T - B); }
+
+      ctx.strokeStyle = '#f1ede3';
+      for (var i = 1; i <= 4; i++){
+        var yy = py(YMAX * i / 4);
+        ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(w - R, yy); ctx.stroke();
+        ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText((YMAX * i / 4).toFixed(0), L - 6, yy);
+      }
+      ctx.strokeStyle = '#d8d2c4'; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, h - B); ctx.lineTo(w - R, h - B); ctx.stroke();
+
+      ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = C.teal; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (var a = 0; a <= 300; a++){
+        var t1 = TMIN + (TMAX - TMIN) * a / 300, y1 = Mt(t1);
+        if (y1 > YMAX * 1.02) break;
+        if (a === 0) ctx.moveTo(px(t1), py(y1)); else ctx.lineTo(px(t1), py(y1));
+      }
+      ctx.stroke(); ctx.restore();
+
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2.4; ctx.beginPath();
+      var started = false;
+      for (var b = 0; b <= 300; b++){
+        var t2 = TMIN + (TMAX - TMIN) * b / 300, y2 = partial(t2, N);
+        if (y2 > YMAX * 1.02){ started = false; continue; }
+        if (!started){ ctx.moveTo(px(t2), py(y2)); started = true; } else { ctx.lineTo(px(t2), py(y2)); }
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('-1', L, h - 10); ctx.fillText('0', px(0), h - 10); ctx.fillText('1', w - R, h - 10);
+
+      var rows = '<thead><tr><th>n</th><th>E[X<sup>n</sup>]</th><th>coefficient E[X<sup>n</sup>]/n!</th><th>&sum; up to this row, at t = 0.8</th></tr></thead><tbody>';
+      for (var r = 0; r < N; r++){
+        rows += '<tr><td>' + r + '</td><td class="num">' + fmt(m[r], 4) + '</td><td class="num">' +
+          fmt(coef[r], 5) + '</td><td class="num">' + fmt(partial(0.8, r + 1), 5) + '</td></tr>';
+      }
+      rows += '</tbody><tfoot><tr><td><strong>M(0.8)</strong></td><td></td><td></td><td class="num"><strong>' +
+        fmt(Mt(0.8), 5) + '</strong></td></tr></tfoot>';
+      $('d2tab').innerHTML = rows;
+      $('d2nv').textContent = N;
+    }
+
+    $('d2n').addEventListener('input', function(){ draw(parseInt(this.value, 10)); });
+    $('d2all').addEventListener('click', function(){ $('d2n').value = MAXN; draw(MAXN); });
+    draw(3);
+    cv._redraw = function(){ draw(parseInt($('d2n').value, 10)); };
+  })();
+
+  /* ================= DEMO 3 & 4 & 5 : MGF explorer ================= */
+  var FAM = {
+    poisson: {
+      label: 'Poisson',
+      params: [{ k: 'l', lab: '\u03bb', min: 0.5, max: 8, step: 0.1, def: 3, dec: 1 }],
+      f: function(p){ return function(t){ return Math.exp(p.l * (Math.exp(t) - 1)); }; },
+      known: function(p){ return [p.l, p.l]; },
+      tup: function(p){ return 2.2; },
+      text: function(p){ return 'M(t) = e^(\u03bb(e^t \u2212 1)), \u03bb = ' + p.l.toFixed(1); }
+    },
+    exponential: {
+      label: 'Exponential',
+      params: [{ k: 'l', lab: '\u03bb', min: 0.5, max: 4, step: 0.05, def: 1, dec: 2 }],
+      f: function(p){ return function(t){ return (t < p.l) ? p.l / (p.l - t) : Infinity; }; },
+      known: function(p){ return [1 / p.l, 1 / (p.l * p.l)]; },
+      tup: function(p){ return p.l * 0.88; },
+      asym: function(p){ return p.l; },
+      text: function(p){ return 'M(t) = \u03bb/(\u03bb \u2212 t), t < \u03bb = ' + p.l.toFixed(2); }
+    },
+    binomial: {
+      label: 'Binomial',
+      params: [
+        { k: 'n', lab: 'n', min: 1, max: 20, step: 1, def: 10, dec: 0 },
+        { k: 'p', lab: 'p', min: 0.05, max: 0.95, step: 0.05, def: 0.5, dec: 2 }
+      ],
+      f: function(p){ return function(t){ return Math.pow(1 - p.p + p.p * Math.exp(t), p.n); }; },
+      known: function(p){ return [p.n * p.p, p.n * p.p * (1 - p.p)]; },
+      tup: function(p){
+        var r = Math.pow(8, 1 / p.n);
+        var et = (r - 1 + p.p) / p.p;
+        return Math.min(3, Math.log(Math.max(et, 1.05)));
+      },
+      text: function(p){ return 'M(t) = (1 \u2212 p + p e^t)^n, n = ' + p.n + ', p = ' + p.p.toFixed(2); }
+    },
+    normal: {
+      label: 'Normal',
+      params: [
+        { k: 'mu', lab: '\u03bc', min: -2, max: 2, step: 0.1, def: 0, dec: 1 },
+        { k: 's', lab: '\u03c3', min: 0.3, max: 2, step: 0.05, def: 1, dec: 2 }
+      ],
+      f: function(p){ return function(t){ return Math.exp(p.mu * t + p.s * p.s * t * t / 2); }; },
+      known: function(p){ return [p.mu, p.s * p.s]; },
+      tup: function(p){ return 2.2; },
+      text: function(p){ return 'M(t) = e^(\u03bct + \u03c3\u00b2t\u00b2/2), \u03bc = ' + p.mu.toFixed(1) + ', \u03c3 = ' + p.s.toFixed(2); }
+    },
+    uniform: {
+      label: 'Uniform',
+      params: [{ k: 'b', lab: 'b', min: 0.5, max: 3, step: 0.1, def: 1, dec: 1 }],
+      f: function(p){ return function(t){
+        if (Math.abs(t) < 1e-12) return 1;
+        return (Math.exp(p.b * t) - 1) / (t * p.b);
+      }; },
+      known: function(p){ return [p.b / 2, p.b * p.b / 12]; },
+      tup: function(p){ return 3.2; },
+      text: function(p){ return 'Uniform(0, b), b = ' + p.b.toFixed(1) + ', M(t) = (e^(bt) \u2212 1)/(tb)'; }
+    }
+  };
+
+  function solveTmax(f, target, hi0){
+    var lo = 0, hi = hi0 || 0.05, guard = 0;
+    while (f(hi) < target && guard++ < 80){ lo = hi; hi *= 1.5; if (hi > 60) return hi; }
+    if (!isFinite(f(hi)) || f(hi) < target) return hi;
+    for (var i = 0; i < 80; i++){
+      var mid = (lo + hi) / 2;
+      if (f(mid) < target) lo = mid; else hi = mid;
+    }
+    return hi;
+  }
+
+  function makeExplorer(canvas, familyKey, readout){
+    var cv = $(canvas); if (!cv) return null;
+    var fam = FAM[familyKey];
+    var st = {};
+    fam.params.forEach(function(pp){ st[pp.k] = pp.def; });
+
+    function canvas_id(x){ return x; }
+
+    function render(){
+      var f = fam.f(st);
+      var tmax;
+      if (fam.asym){
+        tmax = fam.asym(st) * 1.1;
+      } else {
+        tmax = solveTmax(f, 8, 0.05);
+        var upper = fam.tup(st);
+        if (tmax > upper) tmax = upper;
+      }
+      if (!isFinite(tmax) || tmax < 0.05) tmax = 0.05;
+      var tmin = -Math.min(1.6, tmax * 2);
+      var ymax = 1.4, i;
+      for (i = 0; i <= 120; i++){
+        var tv = tmin + (tmax - tmin) * i / 120;
+        var yv = f(tv);
+        if (isFinite(yv) && yv < 60 && yv > ymax) ymax = yv;
+      }
+      ymax = Math.min(ymax * 1.08, 9.5);
+      var asy = fam.asym ? fam.asym(st) : null;
+      var dd = derivs(f);
+
+      drawPlot(cv, { f: f, tmin: tmin, tmax: tmax, ymax: ymax, slope: dd.d1,
+                     color: familyKey === 'exponential' ? C.teal : C.accent, asymptote: asy });
+
+      if (readout){
+        $(readout.m0).textContent = fmt(dd.f0, 3);
+        $(readout.d1).textContent = fmt(dd.d1, 3);
+        $(readout.d2).textContent = fmt(dd.d2, 3);
+        if (readout.v) $(readout.v).textContent = fmt(dd.v, 3);
+        if (readout.known){
+          var kn = fam.known(st);
+          $(readout.known).textContent = fmt(kn[0], 2) + ', ' + fmt(kn[1], 2);
+        }
+        if (readout.text) $(readout.text).textContent = fam.text(st);
+      }
+    }
+
+    function buildParams(){
+      var host = $(readout && readout.params ? readout.params : '');
+      if (!host) return;
+      host.innerHTML = '';
+      fam.params.forEach(function(pp){
+        var div = document.createElement('div');
+        div.className = 'slab';
+        var lab = document.createElement('span');
+        lab.innerHTML = pp.lab + ' <b>' + st[pp.k].toFixed(pp.dec) + '</b>';
+        var inp = document.createElement('input');
+        inp.type = 'range'; inp.min = pp.min; inp.max = pp.max; inp.step = pp.step;
+        inp.value = st[pp.k]; inp.setAttribute('aria-label', pp.lab);
+        inp.addEventListener('input', function(){
+          st[pp.k] = parseFloat(inp.value);
+          lab.innerHTML = pp.lab + ' <b>' + st[pp.k].toFixed(pp.dec) + '</b>';
+          render();
+        });
+        div.appendChild(lab); div.appendChild(inp);
+        host.appendChild(div);
+      });
+    }
+
+    buildParams(); render();
+    cv._redraw = render;
+    return { render: render, state: st, build: function(){ buildParams(); render(); } };
+  }
+
+  /* demo 3 (poisson) */
+  (function(){
+    if (!$('d3c')) return;
+    var ex = makeExplorer('d3c', 'poisson', { m0: 'd3m0', d1: 'd3d1', d2: 'd3d2', v: 'd3v' });
+    if (!ex) return;
+    $('d3l').addEventListener('input', function(){
+      ex.state.l = parseFloat(this.value);
+      $('d3lv').textContent = ex.state.l.toFixed(1);
+      ex.render();
+    });
+  })();
+
+  /* demo 4 (exponential) */
+  (function(){
+    if (!$('d4c')) return;
+    var ex = makeExplorer('d4c', 'exponential', { m0: 'd4m0', d1: 'd4d1', d2: 'd4d2', v: 'd4v' });
+    if (!ex) return;
+    $('d4l').addEventListener('input', function(){
+      ex.state.l = parseFloat(this.value);
+      $('d4lv').textContent = ex.state.l.toFixed(2);
+      ex.render();
+    });
+  })();
+
+  /* demo 5 (family switch) */
+  (function(){
+    if (!$('d5c')) return;
+    var cur = 'poisson';
+    var ex = makeExplorer('d5c', 'poisson', { m0: 'd5m0', d1: 'd5d1', d2: 'd5d2', known: 'd5known', params: 'd5params' });
+    ex.build();
+    Array.prototype.forEach.call(document.querySelectorAll('#d5fam .btn'), function(b){
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(document.querySelectorAll('#d5fam .btn'), function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        cur = b.dataset.f;
+        ex = makeExplorer('d5c', cur, { m0: 'd5m0', d1: 'd5d1', d2: 'd5d2', known: 'd5known', params: 'd5params' });
+        ex.build();
+      });
+    });
+  })();
+
+  /* ================= DEMO 6 : product of MGFs ================= */
+  (function(){
+    var cv = $('d6c'); if (!cv) return;
+    var a1 = 2, a2 = 3;
+    var MX = function(t){ return Math.exp(a1 * (Math.exp(t) - 1)); };
+    var MY = function(t){ return Math.exp(a2 * (Math.exp(t) - 1)); };
+    var P = function(t){ return MX(t) * MY(t); };
+
+    function draw(){
+      var tmax = solveTmax(P, 4.2, 0.05);
+      if (tmax > 0.95) tmax = 0.95;
+      var tmin = -1.15, ymax = 1.3, i;
+      for (i = 0; i <= 120; i++){
+        var tv = tmin + (tmax - tmin) * i / 120, pv = P(tv);
+        if (isFinite(pv) && pv > ymax) ymax = pv;
+      }
+      ymax = Math.min(ymax * 1.08, 5);
+
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 46, R = 14, T = 16, B = 30;
+      function px(t){ return L + (t - tmin) / (tmax - tmin) * (w - L - R); }
+      function py(y){ return h - B - Math.min(y, ymax) / ymax * (h - T - B); }
+
+      ctx.strokeStyle = '#f1ede3';
+      for (i = 1; i <= 4; i++){
+        var yy = py(ymax * i / 4);
+        ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(w - R, yy); ctx.stroke();
+        ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText((ymax * i / 4).toFixed(1), L - 6, yy);
+      }
+      ctx.strokeStyle = '#d8d2c4'; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, h - B); ctx.lineTo(w - R, h - B); ctx.stroke();
+
+      function curve(fn, colour, width, dash){
+        ctx.save();
+        if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.beginPath();
+        var st = false;
+        for (var q = 0; q <= 300; q++){
+          var t = tmin + (tmax - tmin) * q / 300, y = fn(t);
+          if (!isFinite(y) || y > ymax * 1.02){ st = false; continue; }
+          if (!st){ ctx.moveTo(px(t), py(y)); st = true; } else { ctx.lineTo(px(t), py(y)); }
+        }
+        ctx.stroke(); ctx.restore();
+      }
+
+      curve(MX, C.accent, 1.6);
+      curve(MY, C.teal, 1.6);
+      curve(P, C.gold, 3.2);
+      curve(function(t){ return Math.exp((a1 + a2) * (Math.exp(t) - 1)); }, C.red, 2.2, [6, 5]);
+
+      $('d6p0').textContent = fmt(P(0), 3);
+      $('d6s').textContent = fmt((function(){
+        var hh = 1e-4;
+        return (P(hh) - P(-hh)) / (2 * hh);
+      })(), 2);
+      $('d6sum').textContent = (a1 + a2).toFixed(1);
+    }
+
+    function rpois(lam){
+      var L = Math.exp(-lam), k = 0, p = 1;
+      do { k++; p *= Math.random(); } while (p > L);
+      return k - 1;
+    }
+
+    $('d6a1').addEventListener('input', function(){
+      a1 = parseFloat(this.value); $('d6a1v').textContent = a1.toFixed(1); draw();
+    });
+    $('d6a2').addEventListener('input', function(){
+      a2 = parseFloat(this.value); $('d6a2v').textContent = a2.toFixed(1); draw();
+    });
+    $('d6sim').addEventListener('click', function(){
+      var n = 2000, s = 0, s2 = 0;
+      for (var i = 0; i < n; i++){
+        var v = rpois(a1) + rpois(a2);
+        s += v; s2 += v * v;
+      }
+      var mean = s / n, varr = s2 / n - mean * mean;
+      $('d6simout').textContent = 'mean ' + mean.toFixed(2) + ' (theory ' + (a1 + a2).toFixed(2) +
+        ') · variance ' + varr.toFixed(2) + ' (theory ' + (a1 + a2).toFixed(2) + ')';
+    });
+
+    draw();
+    cv._redraw = draw;
+  })();
+
+  /* ================= DEMO 7 : identify the distribution ================= */
+  (function(){
+    var host = $('d7game'); if (!host) return;
+    var ITEMS = [
+      { m: 'e<sup>3(e<sup>t</sup> \u2212 1)</sup>', opts: ['Poisson(3)', 'Exponential(3)', 'Binomial(3, 0.5)', 'Normal(3, 3)'], a: 0,
+        why: 'This is exactly the Poisson row: M(t) = e^(\u03bb(e^t \u2212 1)) with \u03bb = 3.' },
+      { m: '(0.5 + 0.5 e<sup>t</sup>)<sup>10</sup>', opts: ['Bernoulli(0.5)', 'Binomial(10, 0.5)', 'Poisson(5)', 'Normal(5, 2.5)'], a: 1,
+        why: 'The binomial form (1 \u2212 p + p e^t)^n with n = 10, p = 0.5; equivalently ten independent Bernoullis.' },
+      { m: '2/(2 \u2212 t), &nbsp;t &lt; 2', opts: ['Uniform(0, 2)', 'Poisson(2)', 'Exponential(2)', 'Exponential(0.5)'], a: 2,
+        why: 'M(t) = \u03bb/(\u03bb \u2212 t) with \u03bb = 2, so the rate is 2 and the mean is 1/2.' },
+      { m: 'e<sup>2t + t<sup>2</sup>/2</sup>', opts: ['Normal(2, 1)', 'Normal(1, 2)', 'Poisson(2)', 'Normal(2, 2)'], a: 0,
+        why: 'Compare with e^(\u03bct + \u03c3\u00b2t\u00b2/2): \u03bc = 2 and \u03c3\u00b2 = 1, so the variance is 1, not 2.' },
+      { m: 'e<sup>t</sup>/(2 \u2212 e<sup>t</sup>)', opts: ['Geometric(0.5)', 'Exponential(0.5)', 'Binomial(2, 0.5)', 'Poisson(1)'], a: 0,
+        why: 'Write it as p e^t/(1 \u2212 (1\u2212p)e^t) with p = 0.5: the geometric waiting time with mean 1/p = 2.' },
+      { m: '(e<sup>t</sup> \u2212 1)/t', opts: ['Uniform(0, 1)', 'Exponential(1)', 'Beta(1, 1)', 'Normal(0, 1)'], a: 0,
+        why: 'The integral of e^(tx) over (0,1): uniform on (0,1), with M(0) = 1 by continuity. (Beta(1,1) is the same distribution, but uniform is the name being tested here.)' }
+    ];
+    var done = {}, score = 0;
+
+    ITEMS.forEach(function(it, i){
+      var d = document.createElement('div');
+      d.className = 'gitem';
+      var q = document.createElement('div');
+      q.className = 'gq';
+      q.innerHTML = '<span style="color:#b6ae9d;margin-right:7px">' + (i + 1) + '.</span><span class="gm">M(t) = ' + it.m + '</span>';
+      var row = document.createElement('div');
+      row.className = 'gopts';
+      it.opts.forEach(function(o, j){
+        var b = document.createElement('button');
+        b.className = 'gopt'; b.type = 'button'; b.textContent = o;
+        b.addEventListener('click', function(){
+          if (done[i]) return;
+          done[i] = true;
+          var why = d.querySelector('.gwhy');
+          if (j === it.a){
+            b.classList.add('ok'); score++;
+            why.innerHTML = '<strong style="color:#2c6e4f">Correct.</strong> ' + it.why;
+          } else {
+            b.classList.add('no');
+            row.children[it.a].classList.add('ok');
+            why.innerHTML = '<strong style="color:#b23c2e">Not quite.</strong> ' + it.why;
+          }
+          why.classList.add('show');
+          $('d7score').textContent = score + ' / ' + ITEMS.length + ' correct';
+          $('d7score').style.color = score === ITEMS.length ? '#2c6e4f' : '#a4761a';
+        });
+        row.appendChild(b);
+      });
+      var why = document.createElement('div');
+      why.className = 'gwhy';
+      d.appendChild(q); d.appendChild(row); d.appendChild(why);
+      host.appendChild(d);
+    });
+  })();
+
+  /* ================= QUIZ ================= */
+  (function(){
+    var box = $('quiz'); if (!box) return;
+    var QS = [
+      { q: 'Every moment generating function satisfies M(0) = ?',
+        opts: ['0', '1', 'E[X]', 'it depends on the distribution'], a: 1,
+        why: 'M(0) = E[e^0] = E[1] = 1, provided M exists. It is the fastest check on any derivation. (\u00a72)' },
+      { q: 'For X ~ Poisson(\u03bb), what is M\u2032(0)?',
+        opts: ['e^\u03bb', '\u03bb', '\u03bb + \u03bb\u00b2', '1/\u03bb'], a: 1,
+        why: 'M\u2032(t) = \u03bbe^t e^(\u03bb(e^t\u22121)), so M\u2032(0) = \u03bb. The value \u03bb + \u03bb\u00b2 is M\u2033(0), the second moment. (\u00a74)' },
+      { q: 'If X and Y are independent, M_{X+Y}(t) equals',
+        opts: ['M_X(t) + M_Y(t)', 'M_X(t) M_Y(t)', 'M_X(t) / M_Y(t)', 'M_X(t) \u2212 M_Y(t)'], a: 1,
+        why: 'e^(t(X+Y)) factorises and independence lets the expectation of the product factorise too. (\u00a77)' },
+      { q: 'Which statement is NOT guaranteed for a general random variable?',
+        opts: ['M(0) = 1', 'M(t) is finite for all real t', 'M\u2032(0) = E[X] when M exists near 0', 'M determines the distribution'], a: 1,
+        why: 'Heavy tails can make M infinite outside a bounded interval, or everywhere except t = 0 (Cauchy). The other three hold whenever M exists on an interval around 0. (\u00a72, \u00a710)' },
+      { q: 'X ~ Exponential(\u03bb = 2). What is Var(X)?',
+        opts: ['1/2', '1/4', '2', '4'], a: 1,
+        why: 'M\u2033(0) = 2/\u03bb\u00b2 = 1/2 and (M\u2032(0))\u00b2 = 1/\u03bb\u00b2 = 1/4, so Var = 1/4, which is also 1/\u03bb\u00b2. (\u00a75)' }
+    ];
+
+    box.innerHTML = QS.map(function(q, i){
+      var opts = q.opts.map(function(o, j){
+        return '<label class="opt" data-q="' + i + '" data-o="' + j + '">' +
+          '<input type="radio" name="q' + i + '" value="' + j + '">' + o + '</label>';
+      }).join('');
+      return '<div class="q" data-qi="' + i + '"><div class="qt">' + (i + 1) + '. ' + q.q + '</div>' +
+        opts + '<div class="fb"></div></div>';
+    }).join('');
+
+    $('qcheck').addEventListener('click', function(){
+      var score = 0;
+      QS.forEach(function(q, i){
+        var chosen = box.querySelector('input[name="q' + i + '"]:checked');
+        var wrap = box.querySelector('.q[data-qi="' + i + '"]');
+        var fb = wrap.querySelector('.fb');
+        Array.prototype.forEach.call(wrap.querySelectorAll('.opt'), function(l){
+          l.classList.remove('correct', 'wrong');
+        });
+        var correctLabel = wrap.querySelector('.opt[data-o="' + q.a + '"]');
+        if (correctLabel) correctLabel.classList.add('correct');
+        if (chosen){
+          var j = parseInt(chosen.value, 10);
+          if (j === q.a){
+            score++;
+          } else {
+            var wrongLabel = wrap.querySelector('.opt[data-o="' + j + '"]');
+            if (wrongLabel) wrongLabel.classList.add('wrong');
+          }
+        }
+        fb.innerHTML = '<strong>' + (chosen && parseInt(chosen.value, 10) === q.a ? 'Correct. ' : 'Answer: ' + q.opts[q.a] + '. ') + '</strong>' + q.why;
+        fb.classList.add('show');
+      });
+      var sc = $('qscore');
+      sc.textContent = score + ' / ' + QS.length;
+      sc.style.color = score === QS.length ? '#2c6e4f' : (score >= 3 ? '#a4761a' : '#b23c2e');
+    });
+
+    $('qreset').addEventListener('click', function(){
+      Array.prototype.forEach.call(box.querySelectorAll('input'), function(i){ i.checked = false; });
+      Array.prototype.forEach.call(box.querySelectorAll('.opt'), function(l){ l.classList.remove('correct', 'wrong'); });
+      Array.prototype.forEach.call(box.querySelectorAll('.fb'), function(f){ f.classList.remove('show'); f.innerHTML = ''; });
+      $('qscore').textContent = '';
+    });
+  })();
+
+  /* ================= progress + toc ================= */
+  (function(){
+    var bar = $('progress');
+    function onScroll(){
+      var d = document.documentElement;
+      var max = d.scrollHeight - d.clientHeight;
+      bar.style.width = (max > 0 ? (d.scrollTop / max) * 100 : 0) + '%';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+    if ('IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting){
+            links.forEach(function(a){ a.classList.remove('active'); });
+            var idx = secs.indexOf(e.target);
+            if (idx >= 0) links[idx].classList.add('active');
+          }
+        });
+      }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+      secs.forEach(function(s){ if (s) io.observe(s); });
+    }
+  })();
+
+  /* ================= resize ================= */
+  (function(){
+    var t = null;
+    window.addEventListener('resize', function(){
+      clearTimeout(t);
+      t = setTimeout(function(){
+        Array.prototype.forEach.call(document.querySelectorAll('canvas'), function(c){
+          if (c._redraw) c._redraw();
+        });
+      }, 140);
+    });
+  })();
+})();
+</script>
+</body>
+</html>
+

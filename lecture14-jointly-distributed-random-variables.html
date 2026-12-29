@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 14 — Jointly Distributed Random Variables | MATH2010</title>
+<style>
+:root{
+  --ink:#0f1b2d; --ink2:#39485c; --muted:#6b7a8d;
+  --line:#dfe5ee; --paper:#f6f8fb; --card:#ffffff;
+  --blue:#2563eb; --amber:#c26a06; --purple:#6d28d9; --teal:#0f766e; --rose:#be123c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* ---------- header ---------- */
+header.top{
+  background:linear-gradient(160deg,#0f1b2d 0%,#183358 55%,#1d4480 100%);
+  color:#fff;padding:46px 0 40px;border-bottom:3px solid #c26a06;
+}
+.kicker{font-size:11.5px;letter-spacing:2.2px;text-transform:uppercase;color:#f0b264;font-weight:600;margin-bottom:10px}
+header.top h1{font-size:34px;line-height:1.15;margin:0 0 12px;font-weight:700;letter-spacing:-.4px;max-width:24em}
+header.top p{color:#c7d5e8;max-width:52em;margin:0 0 6px;font-size:15px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chips span{font-size:11.5px;letter-spacing:.5px;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.18);padding:4px 10px;border-radius:20px;color:#dbe6f5}
+
+/* ---------- nav ---------- */
+nav.toc{position:sticky;top:0;z-index:40;background:rgba(246,248,251,.96);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-bottom:26px}
+nav.toc .wrap{display:flex;flex-wrap:wrap;gap:0 2px;padding:2px 22px;justify-content:flex-start}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;font-size:12.5px;color:var(--ink2);text-decoration:none;
+  padding:12px 10px;border-bottom:2px solid transparent;white-space:nowrap}
+nav.toc a:hover{color:var(--blue);border-bottom-color:#bcd0f0}
+nav.toc a b{color:var(--blue);font-weight:700;margin-right:5px}
+
+/* ---------- sections ---------- */
+section{padding:6px 0 10px;scroll-margin-top:78px}
+h2{font-size:24px;line-height:1.25;margin:34px 0 8px;font-weight:680;letter-spacing:-.3px}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;
+  width:29px;height:29px;border-radius:8px;background:var(--ink);color:#fff;
+  font-size:14px;font-weight:700;margin-right:11px;vertical-align:2px;flex:none}
+h3{font-size:17px;margin:22px 0 6px;font-weight:650;color:var(--ink)}
+p{margin:0 0 12px;max-width:66em}
+.lead{font-size:16.5px;color:var(--ink2);max-width:60em;margin-bottom:16px}
+em.term{font-style:normal;font-weight:600;border-bottom:2px solid #ffd9a3}
+.fx{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-style:italic}
+.warnflag{background:#fdf2e2;border-left:3px solid var(--amber);padding:10px 14px;
+  border-radius:0 8px 8px 0;font-size:14px;margin:14px 0;max-width:64em}
+.warnflag b{color:#8a4a02}
+
+/* ---------- cards / boxes ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:22px 24px 20px;margin:16px 0 26px;
+  box-shadow:0 1px 2px rgba(16,30,50,.04),0 8px 24px -18px rgba(16,30,50,.25)}
+.card-head{display:flex;align-items:center;gap:11px;margin-bottom:5px;flex-wrap:wrap}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;
+  background:var(--ink);color:#fff;padding:4px 9px;border-radius:6px;flex:none}
+.tag.blue{background:var(--blue)}.tag.amber{background:var(--amber)}
+.tag.purple{background:var(--purple)}.tag.teal{background:var(--teal)}.tag.rose{background:var(--rose)}
+.card h3{font-size:18.5px;margin:0;font-weight:650;letter-spacing:-.2px}
+.lead2{margin:4px 0 15px;color:var(--ink2);max-width:64em;font-size:14.8px}
+
+.key{background:#fbfcfe;border:1px solid #d8e2ef;border-left:4px solid var(--blue);
+  border-radius:0 12px 12px 0;padding:16px 20px;margin:18px 0}
+.key .lbl{display:block;font-size:11px;font-weight:700;letter-spacing:1.4px;
+  text-transform:uppercase;color:var(--blue);margin-bottom:7px}
+.key p:last-child{margin-bottom:0}
+.idea{border-left-color:var(--amber);background:#fffdf8;border-color:#f0e2c8}
+.idea .lbl{color:var(--amber)}
+.plain{background:#fff;border-left-color:#9aa8ba}
+.plain .lbl{color:var(--ink2)}
+
+/* ---------- formula ---------- */
+.formula{text-align:center;font-size:17.5px;color:var(--ink);padding:13px 10px;margin:0 0 16px;
+  background:#fbfcfe;border:1px dashed #d5dfec;border-radius:9px;overflow-x:auto;
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.eq{text-align:center;font-size:16.5px;margin:12px 0;overflow-x:auto;
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.fr{display:inline-block;vertical-align:middle;text-align:center;margin:0 2px}
+.fr .nu{display:block;padding:0 5px 1px;border-bottom:1.2px solid currentColor;line-height:1.3}
+.fr .de{display:block;padding:1px 5px 0;line-height:1.3}
+sub,sup{font-size:.66em;line-height:0}
+sub{vertical-align:-.32em}sup{vertical-align:.48em}
+
+/* ---------- demos ---------- */
+.stage{display:flex;gap:16px;align-items:stretch;margin-top:2px}
+.stage>div{flex:1;min-width:0}
+canvas{display:block;width:100%;touch-action:none}
+canvas.h300{height:300px}canvas.h340{height:340px}canvas.h260{height:260px}
+.hint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:3px;letter-spacing:.2px}
+.controls{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;
+  padding:13px 16px;background:var(--paper);border:1px solid var(--line);
+  border-radius:10px;margin-bottom:14px}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:190px}
+.ctl label{font-size:12px;font-weight:600;letter-spacing:.3px;color:var(--ink2);
+  display:flex;justify-content:space-between;gap:10px}
+.ctl label b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+  background:#cfd8e5;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:#fff;border:2.5px solid var(--blue);cursor:grab;box-shadow:0 1px 4px rgba(16,30,50,.25)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;border:2.5px solid var(--blue)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:13px;padding:6px 11px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--ink2);transition:.14s}
+.seg button:hover{border-color:#b9c6d8;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);cursor:pointer;user-select:none}
+.toggle input{width:16px;height:16px;accent-color:var(--blue);cursor:pointer}
+.readout{margin-top:13px;padding:12px 16px;border-radius:10px;background:var(--paper);
+  border:1px solid var(--line);font-size:13.8px;color:var(--ink2)}
+.readout .row{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
+.readout .big{font-size:16px;color:var(--ink);
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.readout .num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.4px;
+  padding:2px 9px;border-radius:20px;white-space:nowrap}
+.pill.ok{background:#e6f6f3;color:var(--teal)}
+.pill.no{background:#fdeaee;color:var(--rose)}
+.pill.warn{background:#fdf2e2;color:var(--amber)}
+.note{margin:13px 0 0;font-size:13.6px;color:var(--ink2);border-left:3px solid #cfdcea;padding:2px 0 2px 13px}
+.note b{color:var(--ink)}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}
+th{text-align:left;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);padding:0 10px 7px;border-bottom:1.5px solid var(--line);font-weight:700}
+td{padding:8px 10px;border-bottom:1px solid #eef2f8;vertical-align:top}
+tr:last-child td{border-bottom:none}
+
+/* ---------- exercises ---------- */
+.ex{border:1px solid var(--line);border-radius:11px;padding:14px 17px;margin:11px 0;background:#fff}
+.ex .q{font-weight:650;font-size:14px;letter-spacing:.2px;color:var(--blue);
+  display:block;margin-bottom:5px}
+details{margin-top:9px;border-top:1px dashed #dbe3ee;padding-top:8px}
+summary{font-size:13px;font-weight:600;color:var(--teal);cursor:pointer;list-style:none;
+  display:inline-flex;align-items:center;gap:6px}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"▸";font-size:11px;transition:.15s}
+details[open] summary:before{transform:rotate(90deg)}
+details p{font-size:13.8px;margin:9px 0 0;color:var(--ink2)}
+
+/* ---------- recap ---------- */
+.recap{background:#0f1b2d;color:#dbe6f5;border-radius:14px;padding:26px 28px;margin:30px 0 10px}
+.recap h2{color:#fff;font-size:19px;margin:0 0 14px}
+.recap h2 .num{background:#2b4straight}
+.recap table{font-size:13.6px}
+.recap th{color:#8fa6c4;border-bottom-color:#2c4566}
+.recap td{border-bottom-color:#1d2e46;color:#cfdcec}
+.recap td:first-child{color:#fff;font-weight:600}
+
+footer{padding:26px 0 60px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);margin-top:24px}
+
+@media (max-width:800px){
+  .stage{flex-direction:column}
+  header.top h1{font-size:26px}
+  .card{padding:18px 15px}
+  .wrap{padding:0 14px}
+  h2{font-size:20px}
+  canvas.h300,canvas.h340,canvas.h260{height:250px}
+}
+@media print{
+  nav.toc,.controls,.seg{display:none}
+  .card{break-inside:avoid;box-shadow:none}
+  header.top{background:#0f1b2d!important;-webkit-print-color-adjust:exact}
+}
+
+
+/* ---------- additions for the Lecture 14 note ---------- */
+.author{margin-top:18px;font-size:15px;color:var(--amber);font-weight:650;letter-spacing:.2px}
+.author:before{content:"Lecture notes by ";color:var(--muted);font-weight:400;letter-spacing:0}
+.pill.info{background:#e8eefb;color:var(--blue)}
+.c{text-align:center}
+table.narrow{max-width:540px;margin:16px auto}
+table.narrow td,table.narrow th{padding:7px 10px}
+.tight{margin:6px 0 0;padding-left:20px}
+.tight li{margin-bottom:5px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:-.2px}
+.card table{margin-top:2px}
+details p:first-of-type{margin-top:8px}
+h2 .num{margin-right:2px}
+.pill{white-space:nowrap}
+@media (max-width:760px){.author{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">MATH2010 · Probability &amp; Statistics · Lecture 14 · VinUniversity</div>
+    <h1>Jointly Distributed Random Variables</h1>
+    <p>One variable is a story with a single axis. Two variables need a plane, and the plane carries information the two axes cannot — which components fail together, whether a signal implies a reading, how a region is shaped. This note builds that object and nine demos you can drag to see it.</p>
+    <div class="author">Zengchang Qin (PhD)</div>
+    <div class="chips"><span>9 live demos</span><span>Every claim checkable by dragging</span><span>Offline · single file</span></div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#s1"><b>1</b>Why one axis is not enough</a>
+  <a href="#s2"><b>2</b>The joint p.m.f.</a>
+  <a href="#s3"><b>3</b>Marginals</a>
+  <a href="#s4"><b>4</b>Shadows lose information</a>
+  <a href="#s5"><b>5</b>Joint c.d.f.</a>
+  <a href="#s6"><b>6</b>Joint p.d.f.</a>
+  <a href="#s7"><b>7</b>The rectangle</a>
+  <a href="#s8"><b>8</b>A worked density</a>
+  <a href="#s9"><b>9</b>Independence</a>
+  <a href="#s10"><b>10</b>The support trap</a>
+  <a href="#s11"><b>11</b>Three variables</a>
+  <a href="#s12"><b>12</b>Mistakes</a>
+  <a href="#s13"><b>13</b>Practice</a>
+  <a href="#s14"><b>14</b>Recap</a>
+</div></nav>
+
+<div class="wrap">
+
+<!-- ==================== 1 ==================== -->
+<section id="s1">
+<h2><span class="num">1</span>Why one axis is not enough</h2>
+<p class="lead">Suppose a machine has two engines, and it stays airborne if at least one works. You are told that each engine fails with probability 0.1. Is the aircraft safe? The answer is <em>not determined</em> by what you have been told — and the two possibilities differ enormously.</p>
+
+<div class="box idea">
+<span class="lbl">Two machines, identical marginals, opposite risk</span>
+<p><strong>Common cause.</strong> Both engines fail together, 10% of the time, and otherwise both run. Each engine's failure probability is 0.1, as stated. But the probability that <em>both</em> fail is 0.1. Redundancy buys nothing at all: one bad fuel line takes the aircraft down.</p>
+<p><strong>Independent.</strong> The engines fail for unrelated reasons. Each marginal failure probability is still 0.1, but now both failing has probability 0.1 × 0.1 = 0.01. Redundancy works.</p>
+<p>Same two marginals — 0.1 and 0.1 — in both worlds. The question "how much redundancy do I need?" is answered by neither marginal. It is answered only by how the two failures are <em>jointly</em> distributed.</p>
+</div>
+
+<p>That is the whole motivation for this lecture. A single random variable lives on a line, and its distribution is a complete description. Two random variables live in a plane, and knowing each one's distribution separately is <strong>strictly less</strong> than knowing them together. This note is about the object that does describe them together — the <span class="fx">joint</span> distribution — and the two questions it must answer: what is the joint distribution (the table, the c.d.f., the density), and when does the joint carry no information beyond the marginals (independence).</p>
+
+<div class="box key">
+<span class="lbl">Learning outcomes</span>
+<p>By the end of this lecture you should be able to, without notes:</p>
+<ol class="tight">
+<li>Write down a joint p.m.f. from a described experiment, and read marginal p.m.f.s off the table by summing rows and columns.</li>
+<li>Prove that the row sums are the marginal p.m.f. — including why the pieces being summed are disjoint.</li>
+<li>Explain the joint c.d.f. as the probability of a lower-left quadrant, and use the four-corner formula for a rectangle without mis-signing it.</li>
+<li>Compute a probability from a joint density over a rectangle and over a region with curved or dependent limits, choosing the order of integration to match the region.</li>
+<li>State the four equivalent tests for independence, and apply the two conditions — factorisation <em>and</em> product support — that the density test actually requires.</li>
+<li>Recognise that a constant joint density does <em>not</em> mean independence, and say what the real reason is.</li>
+</ol>
+</div>
+
+<p>One warning before we start, because it is the source of most lost marks in this topic: <strong>the joint distribution is not determined by the marginals, and the marginals are not determined by the joint alone in the reverse direction either</strong> — you cannot recover the joint from two marginals. Always ask which object the question gives you and which it wants.</p>
+</section>
+
+<!-- ==================== 2 ==================== -->
+<section id="s2">
+<h2><span class="num">2</span>The joint p.m.f.: a table of every pair</h2>
+<p class="lead">For discrete variables the joint distribution is a table, one cell per possible pair. That is the entire object — no formula required, and no calculus anywhere.</p>
+
+<div class="box key">
+<span class="lbl">The joint p.m.f.</span>
+<p class="eq" style="margin:4pt 0"><span class="fx">p</span>(<span class="fx">x</span>, <span class="fx">y</span>) = <span class="fx">P</span>{<span class="fx">X</span> = <span class="fx">x</span>, <span class="fx">Y</span> = <span class="fx">y</span>},</p>
+<p>with rows for the values of <span class="fx">X</span>, columns for the values of <span class="fx">Y</span>, and one cell per combination. Two conditions: every entry is ≥ 0, and the whole table sums to 1. The cell value is the probability of the <em>pair</em>, which is not the product of anything unless you know the variables independent.</p>
+</div>
+
+<h3>2.1 Example 1 — two tosses, heads and tails</h3>
+<div class="warnflag" style="margin-top:6px"><b>Example 1.</b> A fair coin is tossed twice. Let <span class="fx">X</span> be the number of heads and <span class="fx">Y</span> the number of tails. Find the joint p.m.f.</div>
+
+<p>The sample space is {<span class="up">HH</span>, <span class="up">HT</span>, <span class="up">TH</span>, <span class="up">TT</span>}, each with probability ¼. The cells are filled by reading outcomes, not by multiplying: <span class="fx">X</span>=0,<span class="fx">Y</span>=2 happens only for <span class="up">TT</span>, and <span class="fx">X</span>=1,<span class="fx">Y</span>=1 happens for <span class="up">HT</span> and <span class="up">TH</span>, hence 2 × ¼ = ½. Because the two tosses must be accounted for, <strong><span class="fx">X</span>+<span class="fx">Y</span> = 2 always</strong>, so only three cells can be non-zero:</p>
+
+<table class="narrow">
+<tr><th class="c">p(x, y)</th><th class="c">y = 0</th><th class="c">y = 1</th><th class="c">y = 2</th><th class="c">p<sub>X</sub>(x)</th></tr>
+<tr><td class="c"><b>x = 0</b></td><td class="c">0</td><td class="c">0</td><td class="c">0.25</td><td class="c">0.25</td></tr>
+<tr><td class="c"><b>x = 1</b></td><td class="c">0</td><td class="c">0.50</td><td class="c">0</td><td class="c">0.50</td></tr>
+<tr><td class="c"><b>x = 2</b></td><td class="c">0.25</td><td class="c">0</td><td class="c">0</td><td class="c">0.25</td></tr>
+<tr><td class="c"><b>p<sub>Y</sub>(y)</b></td><td class="c">0.25</td><td class="c">0.50</td><td class="c">0.25</td><td class="c">1</td></tr>
+</table>
+
+<p>The row sums and column sums, which we will justify in §3, are the marginal p.m.f.s. Note what the table shows that the marginals cannot: the mass sits entirely on the anti-diagonal, so <span class="fx">X</span> and <span class="fx">Y</span> are perfectly negatively related. Either marginal on its own looks innocent.</p>
+
+<h3>2.2 Example 2 — the same tosses, a different pair of variables</h3>
+<p>Now let <span class="fx">X</span> be the absolute difference between the numbers of heads and tails, and <span class="fx">Y</span> the number of tails. Reading the four outcomes: <span class="up">HH</span> ↦ (<span class="fx">X</span>,<span class="fx">Y</span>) = (2, 0); <span class="up">HT</span>, <span class="up">TH</span> ↦ (0, 1); <span class="up">TT</span> ↦ (2, 2).</p>
+
+<div class="warnflag"><b>State the ranges first — this is where the slides slip.</b> The range of <span class="fx">X</span> is <strong>{0, 2}</strong>, not {0, 1, 2}: with two tosses the difference between heads and tails is even, so a value of 1 is impossible. The deck asks for <span class="fx">p</span>(<span class="fx">x<sub>i</sub></span>, <span class="fx">y<sub>j</sub></span>) "for all <span class="fx">x<sub>i</sub></span> ∈ {0,1,2}", but the row <span class="fx">x</span> = 1 does not exist — and a row that should not exist is exactly the kind of thing that costs the rest of a question. The range of <span class="fx">Y</span> is {0, 1, 2}.</div>
+
+<table class="narrow">
+<tr><th class="c">p(x, y)</th><th class="c">y = 0</th><th class="c">y = 1</th><th class="c">y = 2</th><th class="c">p<sub>X</sub>(x)</th></tr>
+<tr><td class="c"><b>x = 0</b></td><td class="c">0</td><td class="c">0.50</td><td class="c">0</td><td class="c">0.50</td></tr>
+<tr><td class="c"><b>x = 2</b></td><td class="c">0.25</td><td class="c">0</td><td class="c">0.25</td><td class="c">0.50</td></tr>
+<tr><td class="c"><b>p<sub>Y</sub>(y)</b></td><td class="c">0.25</td><td class="c">0.50</td><td class="c">0.25</td><td class="c">1</td></tr>
+</table>
+
+<p>Compare the two tables: the <span class="fx">Y</span>-marginal is <em>identical</em> — (0.25, 0.50, 0.25) — while the joints could hardly be more different. That is §4 happening inside a single exercise.</p>
+
+<div class="card">
+  <div class="card-head"><span class="tag blue">Demo 1</span><h3>Reading a joint table</h3></div>
+  <p class="lead2">Click any cell to see the two sums it belongs to. The row sum is <span class="fx">p<sub>X</sub></span> at that value of <span class="fx">x</span>; the column sum is <span class="fx">p<sub>Y</sub></span> at that value of <span class="fx">y</span>. Switch between the two experiments and watch the <span class="fx">Y</span>-marginal stay put while the joint rearranges — and note that the second table has only two rows, because <span class="fx">x</span> = 1 is impossible.</p>
+  <div class="controls">
+    <div class="seg" id="d1mode"></div>
+    <label class="toggle"><input type="checkbox" id="d1sums" checked> show the arithmetic</label>
+  </div>
+  <div class="stage">
+    <div><canvas id="c1" class="h340"></canvas><div class="hint">the joint table — click a cell</div></div>
+  </div>
+  <div class="readout">
+    <div class="row"><span class="big" id="d1eq">click a cell to see its row and column sums</span></div>
+    <div class="row" style="margin-top:5px"><span id="d1chk"></span></div>
+  </div>
+  <p class="note"><b>What to notice.</b> The marginals are sums of the cells that share a row or column, and nothing else. Two tables with the same marginals can have completely different cells — so the table carries strictly more information than its two margins.</p>
+</div>
+</section>
+
+
+<!-- ==================== 3 ==================== -->
+<section id="s3">
+<h2><span class="num">3</span>Marginals: summing, and why the sum is legitimate</h2>
+<p class="lead">The marginal p.m.f. of <span class="fx">X</span> is obtained by summing along each row. The slides prove this, and the proof is worth reading slowly, because the step it rests on is the one students skip — and it is the only step that could fail.</p>
+
+<p>Fix a value <span class="fx">x</span>. The event {<span class="fx">X</span> = <span class="fx">x</span>} can happen alongside <em>any</em> value of <span class="fx">Y</span>, so it splits into pieces, one per possible <span class="fx">y<sub>j</sub></span>:</p>
+<p class="eq">{<span class="fx">X</span> = <span class="fx">x</span>} = ⋃<sub><span class="fx">j</span></sub> {<span class="fx">X</span> = <span class="fx">x</span>, <span class="fx">Y</span> = <span class="fx">y<sub>j</sub></span>}.</p>
+
+<p>These pieces are <strong>mutually exclusive</strong>, because <span class="fx">Y</span> cannot equal two different values at once. That is the load-bearing claim: if it failed, adding the pieces would double-count. Disjointness lets us add probabilities, so</p>
+<p class="eq"><span class="fx">p<sub>X</sub></span>(<span class="fx">x</span>) = <span class="fx">P</span>{<span class="fx">X</span> = <span class="fx">x</span>} = ∑<sub><span class="fx">j</span></sub> <span class="fx">P</span>{<span class="fx">X</span> = <span class="fx">x</span>, <span class="fx">Y</span> = <span class="fx">y<sub>j</sub></span>} = ∑<sub><span class="fx">j</span></sub> <span class="fx">p</span>(<span class="fx">x</span>, <span class="fx">y<sub>j</sub></span>).</p>
+
+<p>The same argument down a column gives <span class="fx">p<sub>Y</sub></span>(<span class="fx">y</span>) = ∑<sub><span class="fx">i</span></sub> <span class="fx">p</span>(<span class="fx">x<sub>i</sub></span>, <span class="fx">y</span>).</p>
+
+<div class="box key">
+<span class="lbl">Row and column sums</span>
+<p>The rows of the joint p.m.f. table sum to <span class="fx">p<sub>X</sub></span>; the columns sum to <span class="fx">p<sub>Y</sub></span>. Marginalisation is <em>addition over the variable you want to forget</em>. The grand total must be 1 — the cheapest possible arithmetic check on a table you have just filled in, and one you should perform every single time.</p>
+</div>
+
+<p>Why does this matter beyond a table? Because the identical argument, with sums replaced by integrals, produces the continuous marginal in §6 — and later still, it is what lets you compute a one-variable probability from a joint density by "integrating the other variable out". The disjointness step is the same in all three settings.</p>
+</section>
+
+<!-- ==================== 4 ==================== -->
+<section id="s4">
+<h2><span class="num">4</span>Shadows lose information</h2>
+<p class="lead">Here is the idea that makes the whole lecture necessary, and it is worth stating as bluntly as possible: <strong>the two marginal distributions are shadows of the joint, and shadows do not determine the object.</strong> One shadow from each of two directions still leaves many possible solids.</p>
+
+<div class="card">
+  <div class="card-head"><span class="tag purple">Demo 2</span><h3>The same marginals, every possible relationship</h3></div>
+  <p class="lead2">Both marginals are held fixed at (0.4, 0.4, 0.2) — the amber bars on the edges never move. Only the <em>coupling</em> changes, sliding from perfectly aligned (they rise and fall together) through independence, to perfectly opposed. Every intermediate table is a legitimate joint distribution with exactly those marginals.</p>
+  <div class="controls">
+    <div class="ctl" style="min-width:300px"><label for="d2t">coupling &nbsp;<span><b id="d2tv">0.00</b></span></label><input id="d2t" type="range" min="-100" max="100" step="1" value="0"></div>
+    <div class="seg" id="d2jump">
+      <button data-t="-100">opposed</button>
+      <button data-t="0">independent</button>
+      <button data-t="100">aligned</button>
+    </div>
+  </div>
+  <div class="stage">
+    <div><canvas id="c2a" class="h340"></canvas><div class="hint">the joint table — marginals on the edges</div></div>
+    <div><canvas id="c2b" class="h340"></canvas><div class="hint">the same mass, drawn as a scatter of the pairs</div></div>
+  </div>
+  <div class="readout">
+    <div class="row">
+      <span class="big" id="d2v">ρ = 0.000 &nbsp;·&nbsp; the two marginals have not moved</span>
+      <span class="pill warn" id="d2p">independent</span>
+    </div>
+  </div>
+  <p class="note"><b>What to notice.</b> Correlation runs the full range from −1 to +1 while both marginals sit still. So a marginal distribution cannot answer any question of the form "how likely are these two things to happen together?" — which is exactly the engine-redundancy question of §1. Only the joint can.</p>
+</div>
+
+<p>Two consequences worth carrying forward. First, when a problem gives you two marginals and asks for a joint probability, it has under-specified the problem — unless it also tells you the variables are independent, which is a very strong extra assumption. Second, when someone reports only means and variances of two variables, they have reported shadows; the covariance is the first glimpse of the shape.</p>
+</section>
+
+<!-- ==================== 5 ==================== -->
+<section id="s5">
+<h2><span class="num">5</span>The joint c.d.f.: one quadrant, one number</h2>
+<p class="lead">For continuous variables the table becomes uncountable, so we describe the plane with a function instead. The joint c.d.f. attaches one number to each corner point.</p>
+
+<div class="box key">
+<span class="lbl">Joint c.d.f.</span>
+<p class="eq" style="margin:4pt 0"><span class="fx">F</span>(<span class="fx">a</span>, <span class="fx">b</span>) = <span class="fx">P</span>{<span class="fx">X</span> ≤ <span class="fx">a</span>, <span class="fx">Y</span> ≤ <span class="fx">b</span>}.</p>
+<p>Geometrically: the probability that the random point (<span class="fx">X</span>, <span class="fx">Y</span>) lands in the lower-left quadrant with corner at (<span class="fx">a</span>, <span class="fx">b</span>). Grow the corner up or right and the quadrant grows, so <span class="fx">F</span> is non-decreasing in each argument. Push the corner far down-left and the quadrant is empty (<span class="fx">F</span> = 0); push it far up-right and it is the whole plane (<span class="fx">F</span> = 1).</p>
+</div>
+
+<div class="card">
+  <div class="card-head"><span class="tag teal">Demo 3</span><h3>Drag the corner, watch the quadrant</h3></div>
+  <p class="lead2">The heat map is the joint density of Example 8 (<span class="fx">f</span> = 2<span class="fx">e</span><sup>−<span class="fx">x</span></sup><span class="fx">e</span><sup>−2<span class="fx">y</span></sup>). Move the corner (<span class="fx">a</span>, <span class="fx">b</span>) and the shaded quadrant grows; the readout is <span class="fx">F</span>(<span class="fx">a</span>, <span class="fx">b</span>), the volume under the surface inside that quadrant.</p>
+  <div class="controls">
+    <div class="ctl" style="min-width:230px"><label for="d3a">a &nbsp;<span><b id="d3av">1.00</b></span></label><input id="d3a" type="range" min="2" max="300" step="1" value="100"></div>
+    <div class="ctl" style="min-width:230px"><label for="d3b">b &nbsp;<span><b id="d3bv">0.80</b></span></label><input id="d3b" type="range" min="2" max="300" step="1" value="80"></div>
+  </div>
+  <div class="stage">
+    <div><canvas id="c3" class="h340"></canvas><div class="hint">drag inside the plot to move the corner</div></div>
+  </div>
+  <div class="readout">
+    <div class="row">
+      <span class="big">F(<span id="d3ar">1.00</span>, <span id="d3br">0.80</span>) = <span class="num" id="d3F">0.295</span></span>
+      <span>predicted by independence: F<sub>X</sub>(a)·F<sub>Y</sub>(b) = <span class="num" id="d3I">0.295</span></span>
+      <span class="pill ok" id="d3ok">equal — independent</span>
+    </div>
+  </div>
+  <p class="note"><b>What to notice.</b> The two numbers agree everywhere, and that is <em>not</em> a coincidence — this particular density factorises. In general they would disagree, and the disagreement would be the dependence. Also note that <span class="fx">F</span> is not "the probability of a rectangle": it is a quadrant corner, and one number cannot describe a shape.</p>
+</div>
+</section>
+
+<!-- ==================== 6 ==================== -->
+<section id="s6">
+<h2><span class="num">6</span>The joint p.d.f.: probability is volume</h2>
+<p class="lead">In one variable, probability was area under a curve. One dimension up, probability is <em>volume</em> under a surface — and a single point, or even a curve, has probability zero.</p>
+
+<div class="box key">
+<span class="lbl">Joint p.d.f.</span>
+<p class="eq" style="margin:4pt 0"><span class="fx">P</span>{<span class="fx">X</span> ∈ <span class="fx">A</span>, <span class="fx">Y</span> ∈ <span class="fx">B</span>} = ∬<sub><span class="fx">A</span>×<span class="fx">B</span></sub> <span class="fx">f</span>(<span class="fx">x</span>, <span class="fx">y</span>) d<span class="fx">x</span> d<span class="fx">y</span> &nbsp;&nbsp; for all sets <span class="fx">A</span>, <span class="fx">B</span>.</p>
+<p>Taking <span class="fx">A</span> = (−∞, <span class="fx">a</span>] and <span class="fx">B</span> = (−∞, <span class="fx">b</span>] links it to the c.d.f.:</p>
+<p class="eq" style="margin:3pt 0"><span class="fx">F</span>(<span class="fx">a</span>, <span class="fx">b</span>) = ∫<sub>−∞</sub><sup><span class="fx">b</span></sup>∫<sub>−∞</sub><sup><span class="fx">a</span></sup> <span class="fx">f</span>(<span class="fx">x</span>, <span class="fx">y</span>) d<span class="fx">x</span> d<span class="fx">y</span>, &nbsp;&nbsp; so &nbsp;&nbsp; <span class="fx">f</span>(<span class="fx">a</span>, <span class="fx">b</span>) = <span class="fr"><span class="nu">∂<sup>2</sup></span><span class="de">∂<span class="fx">a</span>∂<span class="fx">b</span></span></span> <span class="fx">F</span>(<span class="fx">a</span>, <span class="fx">b</span>).</p>
+<p>For <span class="fx">f</span> to be a density it must be non-negative and integrate to 1 over the whole plane. Those are the two checks, and they are the same two as in one dimension.</p>
+</div>
+
+<div class="card">
+  <div class="card-head"><span class="tag blue">Demo 4</span><h3>The surface, and a slab of probability</h3></div>
+  <p class="lead2">Same density as Demo 3, drawn as a surface with its contours below. Drag the point and read the height: that height is <span class="fx">f</span>(<span class="fx">x</span>, <span class="fx">y</span>), and the little column above the square is the probability of that small patch — height times area, exactly as density × length gave probability in one dimension.</p>
+  <div class="controls">
+    <div class="ctl" style="min-width:230px"><label for="d4x">x &nbsp;<span><b id="d4xv">0.80</b></span></label><input id="d4x" type="range" min="2" max="280" step="1" value="80"></div>
+    <div class="ctl" style="min-width:230px"><label for="d4y">y &nbsp;<span><b id="d4yv">0.60</b></span></label><input id="d4y" type="range" min="2" max="280" step="1" value="60"></div>
+    <label class="toggle"><input type="checkbox" id="d4cont" checked> show contours</label>
+  </div>
+  <div class="stage">
+    <div><canvas id="c4a" class="h340"></canvas><div class="hint">the density surface (height = f)</div></div>
+    <div><canvas id="c4b" class="h340"></canvas><div class="hint">the same, from above, with contours</div></div>
+  </div>
+  <div class="readout">
+    <div class="row">
+      <span class="big">f(<span id="d4xr">0.80</span>, <span id="d4yr">0.60</span>) = <span class="num" id="d4f">0.271</span></span>
+      <span>patch area ΔxΔy = <span class="num" id="d4A">0.0400</span></span>
+      <span>so P(patch) ≈ <span class="num" id="d4P">0.0108</span></span>
+    </div>
+  </div>
+  <p class="note"><b>What to notice.</b> A density value above 1 is perfectly legal — it is a height, not a probability, and only its integral is a probability. Here the maximum height is 2, at the origin. What must be ≤ 1 is the volume.</p>
+</div>
+
+<p>Two structural facts follow from reading the integral. Integrating <span class="fx">f</span> over one variable only gives the marginal of the other — the continuous version of the row sum. And because a region may be any shape, "find the probability" becomes "describe the region, then set up the limits" — which is §8.</p>
+</section>
+
+
+<!-- ==================== 7 ==================== -->
+<section id="s7">
+<h2><span class="num">7</span>The rectangle: four corners, alternating signs</h2>
+<p class="lead">A rectangle question is the most common question of all, and the most commonly got wrong — because a rectangle is <em>not</em> a quadrant, and subtracting two c.d.f. values is not enough.</p>
+
+<p>You might guess <span class="fx">P</span>{<span class="fx">a</span> &lt; <span class="fx">X</span> ≤ <span class="fx">b</span>, <span class="fx">c</span> &lt; <span class="fx">Y</span> ≤ <span class="fx">d</span>} = <span class="fx">F</span>(<span class="fx">b</span>, <span class="fx">d</span>) − <span class="fx">F</span>(<span class="fx">a</span>, <span class="fx">c</span>), by analogy with one variable. That is wrong, and the reason is visible: <span class="fx">F</span>(<span class="fx">b</span>,<span class="fx">d</span>) is the whole lower-left quadrant to the top-right corner, and <span class="fx">F</span>(<span class="fx">a</span>,<span class="fx">c</span>) is a small quadrant inside it. Their difference is an L-shaped region, not the rectangle.</p>
+
+<div class="box key">
+<span class="lbl">The rectangle formula</span>
+<p class="eq" style="margin:4pt 0"><span class="fx">P</span>{<span class="fx">a</span> &lt; <span class="fx">X</span> ≤ <span class="fx">b</span>, <span class="fx">c</span> &lt; <span class="fx">Y</span> ≤ <span class="fx">d</span>} = <span class="fx">F</span>(<span class="fx">b</span>,<span class="fx">d</span>) − <span class="fx">F</span>(<span class="fx">a</span>,<span class="fx">d</span>) − <span class="fx">F</span>(<span class="fx">b</span>,<span class="fx">c</span>) + <span class="fx">F</span>(<span class="fx">a</span>,<span class="fx">c</span>).</p>
+<p>Read the signs off the picture rather than memorising them. Start with the big quadrant <span class="fx">F</span>(<span class="fx">b</span>,<span class="fx">d</span>). Subtract the two strips that stick out to the left (<span class="fx">a</span> &lt; <span class="fx">X</span> ≤ <span class="fx">b</span> is fine, but <span class="fx">Y</span> ≤ <span class="fx">c</span> must go) and below. But the small corner <span class="fx">F</span>(<span class="fx">a</span>,<span class="fx">c</span>) lay inside <em>both</em> strips, so it has now been removed twice — put it back. Alternating signs, in the order top-right, top-left, bottom-right, bottom-left.</p>
+</div>
+
+<div class="card">
+  <div class="card-head"><span class="tag amber">Demo 5</span><h3>Why four corners, not two</h3></div>
+  <p class="lead2">Drag the four numbers. The left panel shows the four quadrants with their signs; the middle shows the region that survives after the subtractions; the right adds up the four terms one at a time so you can see the double-count being corrected. Turn on "two corners only" to watch the L-shape appear instead of the rectangle.</p>
+  <div class="controls">
+    <div class="ctl" style="min-width:150px"><label for="d5a">a <span><b id="d5av">0.40</b></span></label><input id="d5a" type="range" min="2" max="60" step="1" value="40"></div>
+    <div class="ctl" style="min-width:150px"><label for="d5b">b <span><b id="d5bv">1.40</b></span></label><input id="d5b" type="range" min="60" max="280" step="1" value="140"></div>
+    <div class="ctl" style="min-width:150px"><label for="d5c">c <span><b id="d5cv">0.30</b></span></label><input id="d5c" type="range" min="2" max="60" step="1" value="30"></div>
+    <div class="ctl" style="min-width:150px"><label for="d5d">d <span><b id="d5dv">1.10</b></span></label><input id="d5d" type="range" min="60" max="280" step="1" value="110"></div>
+    <label class="toggle"><input type="checkbox" id="d5bad"> two corners only (the wrong way)</label>
+  </div>
+  <div class="stage">
+    <div><canvas id="c5a" class="h300"></canvas><div class="hint">the four quadrants</div></div>
+    <div><canvas id="c5b" class="h300"></canvas><div class="hint">what the formula leaves</div></div>
+  </div>
+  <div class="readout">
+    <div class="row"><span class="big" id="d5eq">F(b,d) − F(a,d) − F(b,c) + F(a,c)</span></div>
+    <div class="row" style="margin-top:5px"><span id="d5nums"></span></div>
+    <div class="row" style="margin-top:5px"><span id="d5verdict"></span></div>
+  </div>
+  <p class="note"><b>What to notice.</b> The four-corner formula is one instance of a general pattern: probability of a region is an alternating sum over the corners of that region, because quadrants overlap. Two corners always gives an L-shape, and the L-shape's area is the wrong answer — the demo shows exactly what region you would be measuring.</p>
+</div>
+</section>
+
+<!-- ==================== 8 ==================== -->
+<section id="s8">
+<h2><span class="num">8</span>A worked joint density, in three parts</h2>
+<p class="lead">Now put the machinery to work on one density, chosen because its three parts are the three questions that get asked: a rectangle reaching to infinity, a region with a slanted boundary, and a marginal.</p>
+
+<div class="warnflag" style="margin-top:6px"><b>Example 3.</b> Let <span class="fx">f</span>(<span class="fx">x</span>, <span class="fx">y</span>) = 2<span class="fx">e</span><sup>−<span class="fx">x</span></sup><span class="fx">e</span><sup>−2<span class="fx">y</span></sup> for <span class="fx">x</span> &gt; 0, <span class="fx">y</span> &gt; 0, and 0 otherwise. Compute (a) <span class="fx">P</span>(<span class="fx">X</span> &gt; 1, <span class="fx">Y</span> &lt; 1), (b) <span class="fx">P</span>(<span class="fx">X</span> &lt; <span class="fx">Y</span>), and (c) <span class="fx">P</span>(<span class="fx">X</span> &lt; <span class="fx">a</span>).</div>
+
+<p><b>First, check it is a density.</b> It is non-negative, and ∫<sub>0</sub><sup>∞</sup>∫<sub>0</sub><sup>∞</sup> 2<span class="fx">e</span><sup>−<span class="fx">x</span></sup><span class="fx">e</span><sup>−2<span class="fx">y</span></sup> d<span class="fx">y</span> d<span class="fx">x</span> = 2 · 1 · ½ = 1. The constant 2 is not decoration; it is what makes the volume 1.</p>
+
+<h3>8.1 (a) A rectangle reaching to infinity</h3>
+<p>The region is the strip <span class="fx">x</span> &gt; 1, 0 &lt; <span class="fx">y</span> &lt; 1. Because the density factorises — a function of <span class="fx">x</span> times a function of <span class="fx">y</span> — the double integral splits into a product of two single ones:</p>
+<p class="eq"><span class="fx">P</span>(<span class="fx">X</span>&gt;1, <span class="fx">Y</span>&lt;1) = 2 (∫<sub>1</sub><sup>∞</sup> <span class="fx">e</span><sup>−<span class="fx">x</span></sup>d<span class="fx">x</span>)(∫<sub>0</sub><sup>1</sup> <span class="fx">e</span><sup>−2<span class="fx">y</span></sup>d<span class="fx">y</span>) = 2 · <span class="fx">e</span><sup>−1</sup> · ½(1 − <span class="fx">e</span><sup>−2</sup>) = <span class="fx">e</span><sup>−1</sup>(1 − <span class="fx">e</span><sup>−2</sup>) ≈ 0.318.</p>
+
+<h3>8.2 (b) A triangular region</h3>
+<p>Now the region is {<span class="fx">x</span> &lt; <span class="fx">y</span>}, a triangle, and <strong>the inner limit depends on the outer variable</strong> — this is where marks are won or lost. Put <span class="fx">x</span> on the inside, running from 0 up to <span class="fx">y</span>:</p>
+<p class="eq"><span class="fx">P</span>(<span class="fx">X</span>&lt;<span class="fx">Y</span>) = ∫<sub>0</sub><sup>∞</sup>∫<sub>0</sub><sup><span class="fx">y</span></sup> 2<span class="fx">e</span><sup>−<span class="fx">x</span></sup><span class="fx">e</span><sup>−2<span class="fx">y</span></sup> d<span class="fx">x</span> d<span class="fx">y</span> = ∫<sub>0</sub><sup>∞</sup> 2<span class="fx">e</span><sup>−2<span class="fx">y</span></sup>(1 − <span class="fx">e</span><sup>−<span class="fx">y</span></sup>) d<span class="fx">y</span> = 1 − ⅔ = <b>⅓</b>.</p>
+<p>Choosing the inner variable is the whole skill: pick the one whose limits are simplest. Here <span class="fx">x</span> ≤ <span class="fx">y</span> is a clean bound on <span class="fx">x</span>; had we put <span class="fx">y</span> inside we would have written <span class="fx">y</span> from <span class="fx">x</span> to ∞, which also works but reads less directly off the picture.</p>
+
+<h3>8.3 (c) A marginal, by integrating the other variable out</h3>
+<p>To get <span class="fx">P</span>(<span class="fx">X</span> &lt; <span class="fx">a</span>) we must let <span class="fx">Y</span> take all its values:</p>
+<p class="eq"><span class="fx">P</span>(<span class="fx">X</span>&lt;<span class="fx">a</span>) = ∫<sub>0</sub><sup><span class="fx">a</span></sup>∫<sub>0</sub><sup>∞</sup> 2<span class="fx">e</span><sup>−<span class="fx">x</span></sup><span class="fx">e</span><sup>−2<span class="fx">y</span></sup> d<span class="fx">y</span> d<span class="fx">x</span> = ∫<sub>0</sub><sup><span class="fx">a</span></sup> <span class="fx">e</span><sup>−<span class="fx">x</span></sup> d<span class="fx">x</span> = 1 − <span class="fx">e</span><sup>−<span class="fx">a</span></sup>.</p>
+<p>That is the c.d.f. of an exponential with rate 1, so <span class="fx">X</span> ~ Exp(1) — and we have found its marginal without ever writing <span class="fx">f<sub>X</sub></span> down. Explicitly, <span class="fx">f<sub>X</sub></span>(<span class="fx">x</span>) = <span class="fx">e</span><sup>−<span class="fx">x</span></sup> and <span class="fx">f<sub>Y</sub></span>(<span class="fx">y</span>) = 2<span class="fx">e</span><sup>−2<span class="fx">y</span></sup>, so <span class="fx">f</span> = <span class="fx">f<sub>X</sub>f<sub>Y</sub></span> — the variables are independent, and part (a) could have been done as <span class="fx">P</span>(<span class="fx">X</span>&gt;1)<span class="fx">P</span>(<span class="fx">Y</span>&lt;1) directly.</p>
+
+<div class="card">
+  <div class="card-head"><span class="tag teal">Demo 6</span><h3>Set up the limits: the triangle</h3></div>
+  <p class="lead2">Part (b), made visual. The heat map is the density; the shaded region is {<span class="fx">x</span> &lt; <span class="fx">y</span>}. Drag the cut-off to see the region grow, and flip the order of integration to watch the limits swap — the shaded mass, and so the answer, never changes.</p>
+  <div class="controls">
+    <div class="ctl" style="min-width:250px"><label for="d6t">show the region up to y = <span><b id="d6tv">2.0</b></span></label><input id="d6t" type="range" min="10" max="250" step="1" value="200"></div>
+    <div class="seg" id="d6order">
+      <button data-o="xfirst" aria-pressed="true">x inside: 0 → y</button>
+      <button data-o="yfirst" aria-pressed="false">y inside: x → ∞</button>
+    </div>
+  </div>
+  <div class="stage">
+    <div><canvas id="c6a" class="h340"></canvas><div class="hint">the region {x &lt; y}</div></div>
+    <div><canvas id="c6b" class="h340"></canvas><div class="hint">the inner integral, as a function of the outer variable</div></div>
+  </div>
+  <div class="readout">
+    <div class="row">
+      <span class="big" id="d6lim">∫₀^y 2e^(−x)e^(−2y) dx = 2e^(−2y)(1 − e^(−y))</span>
+    </div>
+    <div class="row" style="margin-top:5px">
+      <span>accumulated probability: <span class="num" id="d6acc">0.3106</span></span>
+      <span>limit as the cut-off grows: <span class="num" id="d6full">0.3333</span></span>
+      <span class="pill ok" id="d6ok">→ ⅓</span>
+    </div>
+  </div>
+  <p class="note"><b>What to notice.</b> The right-hand curve is the inner integral evaluated along the outer variable — it is positive everywhere and decays, and its total area is the answer. When the inner limit depends on the outer variable, the double integral does not split into a product, and that is precisely what distinguishes 8.1 from 8.2.</p>
+</div>
+
+<div class="box idea">
+<span class="lbl">A one-line second route to part (b)</span>
+<p>Because the variables are independent, condition on <span class="fx">Y</span>: given <span class="fx">Y</span> = <span class="fx">y</span>, the event is <span class="fx">X</span> &lt; <span class="fx">y</span>, whose probability is 1 − <span class="fx">e</span><sup>−<span class="fx">y</span></sup>. Average that over <span class="fx">Y</span>:</p>
+<p class="eq" style="margin:3pt 0"><span class="fx">P</span>(<span class="fx">X</span>&lt;<span class="fx">Y</span>) = <span class="fx">E</span>[1 − <span class="fx">e</span><sup>−<span class="fx">Y</span></sup>] = 1 − ∫<sub>0</sub><sup>∞</sup> 2<span class="fx">e</span><sup>−2<span class="fx">y</span></sup><span class="fx">e</span><sup>−<span class="fx">y</span></sup>d<span class="fx">y</span> = 1 − ⅔ = ⅓.</p>
+<p>Same answer in one line, and it shows the structure: the triangle integral was just an average of a one-variable probability. When a joint density factorises, look for this shortcut — but do the double integral once, so you know why it is legitimate.</p>
+</div>
+</section>
+
+
+<!-- ==================== 9 ==================== -->
+<section id="s9">
+<h2><span class="num">9</span>Independence: four tests, and two conditions</h2>
+<p class="lead">For events, <span class="fx">A</span> and <span class="fx">B</span> are independent when <span class="fx">P</span>(<span class="fx">A</span> ∩ <span class="fx">B</span>) = <span class="fx">P</span>(<span class="fx">A</span>)<span class="fx">P</span>(<span class="fx">B</span>). For random variables the idea is the same, but it must hold for <em>every</em> pair of sets of values — and that "for all" is what gives the notion its force.</p>
+
+<div class="box key">
+<span class="lbl">Definition</span>
+<p class="eq" style="margin:4pt 0"><span class="fx">P</span>{<span class="fx">X</span> ∈ <span class="fx">A</span>, <span class="fx">Y</span> ∈ <span class="fx">B</span>} = <span class="fx">P</span>{<span class="fx">X</span> ∈ <span class="fx">A</span>} × <span class="fx">P</span>{<span class="fx">Y</span> ∈ <span class="fx">B</span>} &nbsp;&nbsp; for all <span class="fx">A</span>, <span class="fx">B</span>.</p>
+<p>It is not enough that one particular event factorises. The joint must factorise everywhere, which means the joint carries no information beyond the two marginals.</p>
+</div>
+
+<table>
+<tr><th style="width:26%">Test</th><th>Form</th></tr>
+<tr><td><b>c.d.f.</b></td><td><span class="fx">F</span>(<span class="fx">a</span>, <span class="fx">b</span>) = <span class="fx">F<sub>X</sub></span>(<span class="fx">a</span>) <span class="fx">F<sub>Y</sub></span>(<span class="fx">b</span>) for all <span class="fx">a</span>, <span class="fx">b</span></td></tr>
+<tr><td><b>p.m.f.</b> (discrete)</td><td><span class="fx">p</span>(<span class="fx">x</span>, <span class="fx">y</span>) = <span class="fx">p<sub>X</sub></span>(<span class="fx">x</span>) <span class="fx">p<sub>Y</sub></span>(<span class="fx">y</span>) for all <span class="fx">x</span>, <span class="fx">y</span></td></tr>
+<tr><td><b>p.d.f.</b> (continuous)</td><td><span class="fx">f</span>(<span class="fx">x</span>, <span class="fx">y</span>) = <span class="fx">f<sub>X</sub></span>(<span class="fx">x</span>) <span class="fx">f<sub>Y</sub></span>(<span class="fx">y</span>) for all <span class="fx">x</span>, <span class="fx">y</span></td></tr>
+<tr><td><b>rectangles</b></td><td><span class="fx">P</span>{<span class="fx">a</span> &lt; <span class="fx">X</span> ≤ <span class="fx">b</span>, <span class="fx">c</span> &lt; <span class="fx">Y</span> ≤ <span class="fx">d</span>} = <span class="fx">P</span>{<span class="fx">a</span> &lt; <span class="fx">X</span> ≤ <span class="fx">b</span>}<span class="fx">P</span>{<span class="fx">c</span> &lt; <span class="fx">Y</span> ≤ <span class="fx">d</span>}</td></tr>
+</table>
+
+<p>Each is convenient somewhere. The density test is the one used in practice — and it has a trap the others do not.</p>
+
+<div class="box warn">
+<span class="lbl">Independence needs two things, not one</span>
+<p>For <span class="fx">f</span>(<span class="fx">x</span>,<span class="fx">y</span>) = <span class="fx">f<sub>X</sub></span>(<span class="fx">x</span>)<span class="fx">f<sub>Y</sub></span>(<span class="fx">y</span>) to hold <em>everywhere</em>, both of these must be true:</p>
+<ol class="tight">
+<li>the density <b>factorises</b> into a function of <span class="fx">x</span> times a function of <span class="fx">y</span>; <b>and</b></li>
+<li>the <b>support</b> — the region where the density is positive — is a product of intervals, i.e. a rectangle (possibly infinite).</li>
+</ol>
+<p>A density can look perfectly factorisable and still fail, because outside the support the product <span class="fx">f<sub>X</sub>f<sub>Y</sub></span> is positive exactly where <span class="fx">f</span> is 0. The two conditions fail independently of one another, and §10 shows one example of each.</p>
+</div>
+
+<div class="card">
+  <div class="card-head"><span class="tag purple">Demo 7</span><h3>The factorisation test, with the gap measured</h3></div>
+  <p class="lead2">Pick a joint density. The two lower panels draw <span class="fx">f</span>(<span class="fx">x</span>,<span class="fx">y</span>) along a scan line and the product <span class="fx">f<sub>X</sub></span>(<span class="fx">x</span>)<span class="fx">f<sub>Y</sub></span>(<span class="fx">y</span>) on the same axes. Where the curves coincide everywhere, the variables are independent; the readout reports the largest relative gap found anywhere in the support, so "looks close" is not allowed as an answer.</p>
+  <div class="controls">
+    <div class="seg" id="d7pick"></div>
+    <div class="ctl" style="min-width:220px"><label for="d7s">scan at &nbsp;<span><b id="d7sv">y = 0.50</b></span></label><input id="d7s" type="range" min="5" max="95" step="1" value="50"></div>
+  </div>
+  <div class="stage">
+    <div><canvas id="c7a" class="h300"></canvas><div class="hint">f(x, y) — the joint</div></div>
+    <div><canvas id="c7b" class="h300"></canvas><div class="hint">f(x, y) vs f_X(x)·f_Y(y) along the scan</div></div>
+  </div>
+  <div class="readout">
+    <div class="row">
+      <span class="big" id="d7m">f_X(x) = 1/2 &nbsp;·&nbsp; f_Y(y) = 1</span>
+      <span class="pill ok" id="d7v">independent</span>
+      <span>max relative gap: <span class="num" id="d7gap">0.0000</span></span>
+    </div>
+    <div class="row" style="margin-top:5px"><span id="d7why"></span></div>
+  </div>
+  <p class="note"><b>What to notice.</b> The <span class="fx">x</span>+<span class="fx">y</span> density is the instructive one: its support is a perfect rectangle, so condition 2 is satisfied, and yet it is dependent because the sum does not factor. Conversely the triangle is dependent purely because of its support, even though the density there is a constant 2. Two different failures, and both matter.</p>
+</div>
+</section>
+
+<!-- ==================== 10 ==================== -->
+<section id="s10">
+<h2><span class="num">10</span>The support trap: constant does not mean independent</h2>
+<p class="lead">The standard trap, and the one that separates a careful student from a quick one. A <em>constant</em> joint density feels like the least informative object imaginable — so surely it means the variables are independent? No. The constant says nothing; the <em>shape of the region</em> carries the information.</p>
+
+<div class="warnflag" style="margin-top:6px"><b>Example 4.</b> Let <span class="fx">f</span>(<span class="fx">x</span>,<span class="fx">y</span>) = 2 on the triangle 0 &lt; <span class="fx">y</span> &lt; <span class="fx">x</span> &lt; 1, and 0 elsewhere. Are <span class="fx">X</span> and <span class="fx">Y</span> independent?</div>
+
+<p><b>Normalisation first.</b> The triangle has area ½, so 2 · ½ = 1: it really is a density, and it is constant. <b>Then the marginals.</b> For 0 &lt; <span class="fx">x</span> &lt; 1, integrate <span class="fx">y</span> over its slice: <span class="fx">f<sub>X</sub></span>(<span class="fx">x</span>) = ∫<sub>0</sub><sup><span class="fx">x</span></sup> 2 d<span class="fx">y</span> = 2<span class="fx">x</span>. For 0 &lt; <span class="fx">y</span> &lt; 1, <span class="fx">f<sub>Y</sub></span>(<span class="fx">y</span>) = ∫<sub><span class="fx">y</span></sub><sup>1</sup> 2 d<span class="fx">x</span> = 2(1 − <span class="fx">y</span>). <b>Then the test:</b></p>
+<p class="eq"><span class="fx">f<sub>X</sub></span>(<span class="fx">x</span>)<span class="fx">f<sub>Y</sub></span>(<span class="fx">y</span>) = 4<span class="fx">x</span>(1 − <span class="fx">y</span>) ≠ 2 = <span class="fx">f</span>(<span class="fx">x</span>, <span class="fx">y</span>).</p>
+<p>Not independent — and the failure is not subtle. The reason is geometric: knowing <span class="fx">Y</span> = 0.9 forces <span class="fx">X</span> ∈ (0.9, 1), so the two are as dependent as two variables can be. The constant value of <span class="fx">f</span> on the triangle says nothing about that, because the triangle's <em>shape</em> is what carries the information.</p>
+
+<p>For contrast, a gentler failure where the support is fine and the factorisation is not: take <span class="fx">f</span>(<span class="fx">x</span>,<span class="fx">y</span>) = <span class="fx">x</span> + <span class="fx">y</span> on the unit square. The support is a rectangle, so condition 2 holds — but <span class="fx">f<sub>X</sub></span>(<span class="fx">x</span>) = <span class="fx">x</span> + ½ and <span class="fx">f<sub>Y</sub></span>(<span class="fx">y</span>) = <span class="fx">y</span> + ½, whose product is not <span class="fx">x</span> + <span class="fx">y</span>. Both conditions genuinely matter, and they fail independently.</p>
+
+<div class="card">
+  <div class="card-head"><span class="tag rose">Demo 8</span><h3>Support shape, factorisation, and the verdict</h3></div>
+  <p class="lead2">Choose a support and a density form. The left panel shows the region and its marginals; the right tests the two conditions separately, so you can see which one fails. Try "constant on a triangle" — the density is flat, and it is still dependent — then "constant on a rectangle", where it is not.</p>
+  <div class="controls">
+    <div class="seg" id="d8shape">
+      <button data-s="tri" aria-pressed="true">triangle support</button>
+      <button data-s="rect" aria-pressed="false">rectangle support</button>
+      <button data-s="lshape" aria-pressed="false">L-shaped support</button>
+    </div>
+    <div class="seg" id="d8dens">
+      <button data-d="const" aria-pressed="true">constant density</button>
+      <button data-d="sum" aria-pressed="false">x + y</button>
+      <button data-d="prod" aria-pressed="false">separates</button>
+    </div>
+  </div>
+  <div class="stage">
+    <div><canvas id="c8a" class="h300"></canvas><div class="hint">support and marginals</div></div>
+    <div><canvas id="c8b" class="h300"></canvas><div class="hint">the two conditions, checked</div></div>
+  </div>
+  <div class="readout">
+    <div class="row"><span class="big" id="d8v">not independent</span></div>
+    <div class="row" style="margin-top:5px"><span id="d8why"></span></div>
+  </div>
+  <p class="note"><b>What to notice.</b> The verdict is a conjunction: independent requires <em>both</em> conditions, so either failure is enough to say no. That is why the answer to Example 4 needs only one line of arithmetic — but you must also notice the support, or you will test the wrong thing and conclude the opposite.</p>
+</div>
+
+<div class="box key">
+<span class="lbl">Why independence is worth so much</span>
+<p>Three payoffs, all used constantly:</p>
+<ol class="tight">
+<li><b>Integrals split.</b> A double integral over a rectangle becomes a product of two single integrals — the difference between a page of work and one line (§8.1).</li>
+<li><b>Expectations multiply.</b> If <span class="fx">X</span> ⊥ <span class="fx">Y</span> then <span class="fx">E</span>[<span class="fx">XY</span>] = <span class="fx">E</span>[<span class="fx">X</span>]<span class="fx">E</span>[<span class="fx">Y</span>], and <span class="fx">Var</span>(<span class="fx">X</span>+<span class="fx">Y</span>) = <span class="fx">Var</span>(<span class="fx">X</span>) + <span class="fx">Var</span>(<span class="fx">Y</span>). Independence is precisely what makes variances add.</li>
+<li><b>Distributions combine predictably.</b> The distribution of <span class="fx">X</span>+<span class="fx">Y</span> can be computed from the marginals alone — the convolution — only under independence.</li>
+</ol>
+<p>Note what is <em>not</em> on the list: <span class="fx">E</span>[<span class="fx">X</span>+<span class="fx">Y</span>] = <span class="fx">E</span>[<span class="fx">X</span>] + <span class="fx">E</span>[<span class="fx">Y</span>] needs no independence at all. Linearity of expectation is unconditional, which is why the two facts are so easy to confuse in an exam.</p>
+</div>
+
+<div class="warnflag"><b>A second slip in the slides.</b> The independence example prints the marginal as 3<span class="fx">e</span><sup>−3<span class="fx">x</span></sup> where it should read 3<span class="fx">e</span><sup>−3<span class="fx">y</span></sup>: it is <span class="fx">f<sub>Y</sub></span>, a function of <span class="fx">y</span>. The arithmetic is right, the variable letter is not. Worth flagging because in an exam, a marginal written in the wrong variable reads as if you do not know which variable you integrated out.</div>
+</section>
+
+<!-- ==================== 11 ==================== -->
+<section id="s11">
+<h2><span class="num">11</span>Three variables: probability as volume in a cube</h2>
+<p class="lead">Nothing changes in principle when a third variable appears — the joint density becomes a function of three arguments, and probability becomes a volume in three dimensions, which we visualise by slicing.</p>
+
+<div class="warnflag" style="margin-top:6px"><b>Example 5.</b> Let <span class="fx">X</span>, <span class="fx">Y</span>, <span class="fx">Z</span> be independent and uniform on (0, 1). Compute <span class="fx">P</span>{<span class="fx">X</span> ≥ <span class="fx">YZ</span>}.</div>
+
+<p><b>The joint density.</b> By independence it is the product of the three marginals, each 1 on (0,1):</p>
+<p class="eq"><span class="fx">f<sub>X,Y,Z</sub></span>(<span class="fx">x</span>,<span class="fx">y</span>,<span class="fx">z</span>) = <span class="fx">f<sub>X</sub></span>(<span class="fx">x</span>)<span class="fx">f<sub>Y</sub></span>(<span class="fx">y</span>)<span class="fx">f<sub>Z</sub></span>(<span class="fx">z</span>) = 1 &nbsp; on (0,1)<sup>3</sup>, &nbsp; 0 otherwise.</p>
+<p>So probability is just volume — no integrand to worry about. The region is {(<span class="fx">x</span>,<span class="fx">y</span>,<span class="fx">z</span>) : 0 &lt; <span class="fx">x</span>,<span class="fx">y</span>,<span class="fx">z</span> &lt; 1, <span class="fx">x</span> ≥ <span class="fx">yz</span>}. The cleanest way to integrate it is to put <span class="fx">x</span> on the inside, because for fixed <span class="fx">y</span> and <span class="fx">z</span> the condition is a simple lower bound on <span class="fx">x</span>:</p>
+<p class="eq"><span class="fx">P</span>{<span class="fx">X</span> ≥ <span class="fx">YZ</span>} = ∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>1</sup>∫<sub><span class="fx">yz</span></sub><sup>1</sup> 1 d<span class="fx">x</span> d<span class="fx">y</span> d<span class="fx">z</span> = ∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>1</sup> (1 − <span class="fx">yz</span>) d<span class="fx">y</span> d<span class="fx">z</span> = ∫<sub>0</sub><sup>1</sup> (1 − <span class="fx">z</span>/2) d<span class="fx">z</span> = <b>¾</b>.</p>
+
+<p>Choosing <span class="fx">x</span> as the inner variable is the whole skill, and it is the same lesson as §8.2: pick the variable whose limits are simplest. Had we put <span class="fx">z</span> inside, the limits would have been <span class="fx">z</span> ≤ <span class="fx">x</span>/<span class="fx">y</span>, requiring a case split on whether <span class="fx">x</span> exceeds <span class="fx">y</span> — correct, but far more work.</p>
+
+<div class="box idea">
+<span class="lbl">A one-line check by conditioning</span>
+<p>Given <span class="fx">Y</span> = <span class="fx">y</span> and <span class="fx">Z</span> = <span class="fx">z</span>, the probability that <span class="fx">X</span> ≥ <span class="fx">yz</span> is 1 − <span class="fx">yz</span>, because <span class="fx">X</span> is uniform. Average over the pair:</p>
+<p class="eq" style="margin:3pt 0"><span class="fx">P</span>{<span class="fx">X</span> ≥ <span class="fx">YZ</span>} = <span class="fx">E</span>[1 − <span class="fx">YZ</span>] = 1 − <span class="fx">E</span>[<span class="fx">Y</span>]<span class="fx">E</span>[<span class="fx">Z</span>] = 1 − ½ · ½ = ¾,</p>
+<p>where the factorisation of the expectation is exactly the independence assumption. The two routes agree, which is the point: independence turns a triple integral into an average.</p>
+</div>
+
+<div class="card">
+  <div class="card-head"><span class="tag amber">Demo 9</span><h3>The cube, sliced — and checked by simulation</h3></div>
+  <p class="lead2">Left: the unit square in (<span class="fx">y</span>, <span class="fx">z</span>), shaded by how much of the <span class="fx">x</span>-axis survives the condition — the height at each point is 1 − <span class="fx">yz</span>, and the answer is the volume under it. Right: points thrown at random into the unit cube, counted when <span class="fx">x</span> ≥ <span class="fx">yz</span>. The running estimate converges on 0.75.</p>
+  <div class="controls">
+    <div class="ctl" style="min-width:200px"><label for="d9n">sample size <span><b id="d9nv">2000</b></span></label><input id="d9n" type="range" min="100" max="8000" step="100" value="2000"></div>
+    <div class="seg"><button id="d9new">throw again</button></div>
+  </div>
+  <div class="stage">
+    <div><canvas id="c9a" class="h300"></canvas><div class="hint">1 − yz over the unit square · volume = ¾</div></div>
+    <div><canvas id="c9b" class="h300"></canvas><div class="hint">simulation: running estimate of P(X ≥ YZ)</div></div>
+  </div>
+  <div class="readout">
+    <div class="row">
+      <span class="big">exact 0.7500 &nbsp;·&nbsp; simulated <span class="num" id="d9est">0.7500</span></span>
+      <span>standard error ≈ <span class="num" id="d9se">0.0097</span></span>
+    </div>
+  </div>
+  <p class="note"><b>What to notice.</b> The simulation is not a proof, and it is not a substitute for the integral — it is a check, and it catches a wrong region or a wrong limit immediately. The standard error shrinks like 1/√<span class="fx">n</span>, so quadrupling the sample halves the error: precisely as the readout shows when you move the slider.</p>
+</div>
+</section>
+
+
+<!-- ==================== 12 ==================== -->
+<section id="s12">
+<h2><span class="num">12</span>Seven ways to lose marks</h2>
+<div class="card">
+<table>
+<tr><th style="width:32%">The mistake</th><th>What is actually wrong</th></tr>
+<tr><td><b>Multiplying marginals without independence.</b></td><td><span class="fx">p</span>(<span class="fx">x</span>,<span class="fx">y</span>) = <span class="fx">p<sub>X</sub></span>(<span class="fx">x</span>)<span class="fx">p<sub>Y</sub></span>(<span class="fx">y</span>) is the <em>definition</em> of independence, not a general rule. Fill joint tables from the experiment (count outcomes), never from the margins.</td></tr>
+<tr><td><b>Two corners for a rectangle.</b></td><td><span class="fx">F</span>(<span class="fx">b</span>,<span class="fx">d</span>) − <span class="fx">F</span>(<span class="fx">a</span>,<span class="fx">c</span>) is an L-shape. Four corners, alternating signs, always.</td></tr>
+<tr><td><b>Constant density ⇒ independent.</b></td><td>The support carries information the height does not. A constant on a triangle is maximally dependent.</td></tr>
+<tr><td><b>Forgetting the support condition.</b></td><td>Factorisation alone is not enough: the region where <span class="fx">f</span> &gt; 0 must be a product of intervals. Testing only the algebra gives the wrong verdict on triangular supports.</td></tr>
+<tr><td><b>Fixed limits on a slanted region.</b></td><td>If the boundary is <span class="fx">x</span> = <span class="fx">y</span>, the inner limit is a <em>function</em> of the outer variable. Constant limits describe rectangles only.</td></tr>
+<tr><td><b>Wrong range of a variable.</b></td><td>State ranges first, from the experiment. In Example 2 the range of <span class="fx">X</span> is {0, 2}: a row for <span class="fx">x</span> = 1 does not exist, and inventing it invalidates the table.</td></tr>
+<tr><td><b>Adding variances without independence.</b></td><td><span class="fx">Var</span>(<span class="fx">X</span>+<span class="fx">Y</span>) = <span class="fx">Var</span>(<span class="fx">X</span>) + <span class="fx">Var</span>(<span class="fx">Y</span>) needs independence (or at least zero covariance). <span class="fx">E</span>[<span class="fx">X</span>+<span class="fx">Y</span>] = <span class="fx">E</span>[<span class="fx">X</span>]+<span class="fx">E</span>[<span class="fx">Y</span>] does not. Do not treat the two alike.</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ==================== 13 ==================== -->
+<section id="s13">
+<h2><span class="num">13</span>Practice</h2>
+<p class="lead">Eight problems, in roughly increasing difficulty. Problems 4 and 5 are the two that most reliably expose whether the support condition and the region limits have actually landed. Work them before opening the solutions.</p>
+
+<div class="ex"><span class="q">1 · Build the table.</span> <span class="fx">X</span> and <span class="fx">Y</span> take values in {0, 1, 2} with <span class="fx">p</span>(<span class="fx">x</span>,<span class="fx">y</span>) = <span class="fx">c</span>(<span class="fx">x</span>+<span class="fx">y</span>). Find <span class="fx">c</span>, both marginals, and decide whether <span class="fx">X</span> and <span class="fx">Y</span> are independent.
+<details><summary>Solution</summary>
+<p>Summing <span class="fx">x</span>+<span class="fx">y</span> over the nine cells: for each <span class="fx">x</span>, ∑<sub><span class="fx">y</span></sub>(<span class="fx">x</span>+<span class="fx">y</span>) = 3<span class="fx">x</span> + 3, so the total is 3 + 6 + 9 = 18 and <span class="fx">c</span> = 1/18.</p>
+<p>Marginal: <span class="fx">p<sub>X</sub></span>(<span class="fx">x</span>) = (3<span class="fx">x</span>+3)/18 = (<span class="fx">x</span>+1)/6, giving (1/6, 1/3, 1/2), which sums to 1 ✓. By symmetry <span class="fx">p<sub>Y</sub></span> is the same.</p>
+<p>Not independent: at (0,0), <span class="fx">p</span>(0,0) = 0 while <span class="fx">p<sub>X</sub></span>(0)<span class="fx">p<sub>Y</sub></span>(0) = 1/36 ≠ 0. One failing cell settles it.</p>
+</details></div>
+
+<div class="ex"><span class="q">2 · The rectangle.</span> For the density of §8, <span class="fx">f</span> = 2<span class="fx">e</span><sup>−<span class="fx">x</span></sup><span class="fx">e</span><sup>−2<span class="fx">y</span></sup>, compute <span class="fx">P</span>(1 &lt; <span class="fx">X</span> ≤ 2, 0.5 &lt; <span class="fx">Y</span> ≤ 1) using the four-corner formula.
+<details><summary>Solution</summary>
+<p>Here <span class="fx">F</span>(<span class="fx">a</span>,<span class="fx">b</span>) = (1 − <span class="fx">e</span><sup>−<span class="fx">a</span></sup>)(1 − <span class="fx">e</span><sup>−2<span class="fx">b</span></sup>) because the variables are independent. The alternating sum collapses to a product of differences:</p>
+<p>(<span class="fx">F<sub>X</sub></span>(2) − <span class="fx">F<sub>X</sub></span>(1))(<span class="fx">F<sub>Y</sub></span>(1) − <span class="fx">F<sub>Y</sub></span>(0.5)) = (<span class="fx">e</span><sup>−1</sup> − <span class="fx">e</span><sup>−2</sup>)² = (0.2325)² ≈ <b>0.0541</b>.</p>
+<p>Worth doing the four terms explicitly once: <span class="fx">F</span>(2,1) − <span class="fx">F</span>(1,1) − <span class="fx">F</span>(2,0.5) + <span class="fx">F</span>(1,0.5) = 0.0541, the same number. The two-frame check is that the answer must be less than each one-dimensional increment, 0.2325 — and it is.</p>
+</details></div>
+
+<div class="ex"><span class="q">3 · A slanted region.</span> Let <span class="fx">f</span>(<span class="fx">x</span>,<span class="fx">y</span>) = 6<span class="fx">e</span><sup>−2<span class="fx">x</span></sup><span class="fx">e</span><sup>−3<span class="fx">y</span></sup> for <span class="fx">x</span>,<span class="fx">y</span> &gt; 0. Find <span class="fx">P</span>(<span class="fx">X</span> &lt; <span class="fx">Y</span>).
+<details><summary>Solution</summary>
+<p>Put <span class="fx">x</span> inside, from 0 to <span class="fx">y</span>:</p>
+<p><span class="fx">P</span>(<span class="fx">X</span>&lt;<span class="fx">Y</span>) = ∫<sub>0</sub><sup>∞</sup>∫<sub>0</sub><sup><span class="fx">y</span></sup> 6<span class="fx">e</span><sup>−2<span class="fx">x</span></sup><span class="fx">e</span><sup>−3<span class="fx">y</span></sup>d<span class="fx">x</span>d<span class="fx">y</span> = ∫<sub>0</sub><sup>∞</sup> 3(1−<span class="fx">e</span><sup>−2<span class="fx">y</span></sup>)<span class="fx">e</span><sup>−3<span class="fx">y</span></sup>d<span class="fx">y</span> = 3(⅓ − ⅕) = <b>2/5</b>.</p>
+<p>Sanity: <span class="fx">X</span> has rate 2 and <span class="fx">Y</span> rate 3, so <span class="fx">Y</span> is the smaller variable on average; <span class="fx">P</span>(<span class="fx">X</span>&lt;<span class="fx">Y</span>) should be well under ½, and 0.4 is. Note also the shortcut: by independence, <span class="fx">E</span>[1 − <span class="fx">e</span><sup>−2<span class="fx">Y</span></sup>] = 1 − 3/(3+2) = 2/5.</p>
+</details></div>
+
+<div class="ex"><span class="q">4 · The support condition.</span> For the same density <span class="fx">f</span> = 6<span class="fx">e</span><sup>−2<span class="fx">x</span></sup><span class="fx">e</span><sup>−3<span class="fx">y</span></sup>, show <span class="fx">X</span> and <span class="fx">Y</span> are independent, then compute <span class="fx">P</span>(<span class="fx">X</span> &gt; 1, <span class="fx">Y</span> &gt; 1) both ways.
+<details><summary>Solution</summary>
+<p>The support (0,∞)×(0,∞) is a product of intervals ✓, and the density already separates ✓. Normalising each factor: <span class="fx">f<sub>X</sub></span>(<span class="fx">x</span>) = 2<span class="fx">e</span><sup>−2<span class="fx">x</span></sup> and <span class="fx">f<sub>Y</sub></span>(<span class="fx">y</span>) = 3<span class="fx">e</span><sup>−3<span class="fx">y</span></sup>, and indeed 2<span class="fx">e</span><sup>−2<span class="fx">x</span></sup>·3<span class="fx">e</span><sup>−3<span class="fx">y</span></sup> = <span class="fx">f</span>. Independent, with <span class="fx">X</span> ~ Exp(2) and <span class="fx">Y</span> ~ Exp(3).</p>
+<p>Then <span class="fx">P</span>(<span class="fx">X</span>&gt;1)<span class="fx">P</span>(<span class="fx">Y</span>&gt;1) = <span class="fx">e</span><sup>−2</sup>·<span class="fx">e</span><sup>−3</sup> = <span class="fx">e</span><sup>−5</sup> ≈ 0.00674, and the double integral gives the same because it splits into two single ones. This is exactly the payoff listed in §10: independence turns a double integral into a product.</p>
+</details></div>
+
+<div class="ex"><span class="q">5 · The triangle, fully.</span> Let <span class="fx">f</span>(<span class="fx">x</span>,<span class="fx">y</span>) = 2 on 0 &lt; <span class="fx">y</span> &lt; <span class="fx">x</span> &lt; 1. (a) Show <span class="fx">X</span> and <span class="fx">Y</span> are not independent. (b) Compute <span class="fx">E</span>[<span class="fx">X</span>] two ways. (c) Find <span class="fx">P</span>(<span class="fx">X</span> + <span class="fx">Y</span> &gt; 1).
+<details><summary>Solution</summary>
+<p><b>(a)</b> <span class="fx">f<sub>X</sub></span>(<span class="fx">x</span>) = 2<span class="fx">x</span> and <span class="fx">f<sub>Y</sub></span>(<span class="fx">y</span>) = 2(1−<span class="fx">y</span>), so <span class="fx">f<sub>X</sub>f<sub>Y</sub></span> = 4<span class="fx">x</span>(1−<span class="fx">y</span>) ≠ 2. Not independent — the constant height is irrelevant; the triangular support is what rules it out.</p>
+<p><b>(b)</b> From the marginal: <span class="fx">E</span>[<span class="fx">X</span>] = ∫<sub>0</sub><sup>1</sup> <span class="fx">x</span>·2<span class="fx">x</span> d<span class="fx">x</span> = 2/3. Directly from the joint: 2∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup><span class="fx">x</span></sup> <span class="fx">x</span> d<span class="fx">y</span> d<span class="fx">x</span> = 2∫<sub>0</sub><sup>1</sup><span class="fx">x</span><sup>2</sup>d<span class="fx">x</span> = 2/3 ✓.</p>
+<p><b>(c)</b> The region <span class="fx">x</span>+<span class="fx">y</span> &gt; 1 inside the triangle is the upper sliver, where <span class="fx">x</span> runs from ½ to 1 and <span class="fx">y</span> from 1−<span class="fx">x</span> to <span class="fx">x</span>:</p>
+<p>∫<sub>½</sub><sup>1</sup>∫<sub>1−<span class="fx">x</span></sub><sup><span class="fx">x</span></sup> 2 d<span class="fx">y</span> d<span class="fx">x</span> = ∫<sub>½</sub><sup>1</sup> 2(2<span class="fx">x</span>−1) d<span class="fx">x</span> = 2[<span class="fx">x</span><sup>2</sup>−<span class="fx">x</span>]<sub>½</sub><sup>1</sup> = 2(¼) = <b>½</b>.</p>
+<p>Check by area rather than by re-integrating. The surviving region is the triangle with vertices (½,½), (1,0) and (1,1) — its area is ¼, so with a constant density of 2 the probability is 2 · ¼ = ½ ✓. Always worth doing: a region's area is far harder to get wrong than a pair of limits.</p>
+</details></div>
+
+<div class="ex"><span class="q">6 · A density that does factorise.</span> Let <span class="fx">f</span>(<span class="fx">x</span>,<span class="fx">y</span>) = <span class="fx">xy</span> on 0 &lt; <span class="fx">x</span> &lt; 2, 0 &lt; <span class="fx">y</span> &lt; 1. Verify it is a density, find the marginals, show independence, and compute <span class="fx">P</span>(<span class="fx">X</span> &gt; 1, <span class="fx">Y</span> &gt; 0.5).
+<details><summary>Solution</summary>
+<p><b>Normalisation.</b> ∫<sub>0</sub><sup>2</sup><span class="fx">x</span>d<span class="fx">x</span> · ∫<sub>0</sub><sup>1</sup><span class="fx">y</span>d<span class="fx">y</span> = 2 · ½ = 1 ✓, so no constant is needed.</p>
+<p><b>Marginals.</b> <span class="fx">f<sub>X</sub></span>(<span class="fx">x</span>) = ∫<sub>0</sub><sup>1</sup><span class="fx">xy</span>d<span class="fx">y</span> = <span class="fx">x</span>/2 and <span class="fx">f<sub>Y</sub></span>(<span class="fx">y</span>) = ∫<sub>0</sub><sup>2</sup><span class="fx">xy</span>d<span class="fx">x</span> = 2<span class="fx">y</span>. Each integrates to 1 ✓.</p>
+<p><b>Independence.</b> <span class="fx">f<sub>X</sub>f<sub>Y</sub></span> = (<span class="fx">x</span>/2)(2<span class="fx">y</span>) = <span class="fx">xy</span> = <span class="fx">f</span>, and the support is a rectangle ✓. Independent.</p>
+<p><b>Probability.</b> <span class="fx">P</span>(<span class="fx">X</span>&gt;1) = ∫<sub>1</sub><sup>2</sup><span class="fx">x</span>/2 d<span class="fx">x</span> = ¾ and <span class="fx">P</span>(<span class="fx">Y</span>&gt;½) = ∫<sub>½</sub><sup>1</sup>2<span class="fx">y</span>d<span class="fx">y</span> = ¾, so the answer is <b>9/16</b> = 0.5625.</p>
+</details></div>
+
+<div class="ex"><span class="q">7 · Three variables.</span> <span class="fx">X</span>, <span class="fx">Y</span>, <span class="fx">Z</span> are independent and uniform on (0,1). Find <span class="fx">P</span>(<span class="fx">Z</span> ≤ <span class="fx">XY</span>).
+<details><summary>Solution</summary>
+<p>Condition on <span class="fx">X</span> and <span class="fx">Y</span>: given them, <span class="fx">P</span>(<span class="fx">Z</span> ≤ <span class="fx">xy</span>) = <span class="fx">xy</span>, because <span class="fx">Z</span> is uniform. Average using independence:</p>
+<p><span class="fx">P</span>(<span class="fx">Z</span> ≤ <span class="fx">XY</span>) = <span class="fx">E</span>[<span class="fx">XY</span>] = <span class="fx">E</span>[<span class="fx">X</span>]<span class="fx">E</span>[<span class="fx">Y</span>] = ½·½ = <b>¼</b>.</p>
+<p>Equivalently ∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup><span class="fx">xy</span></sup>1 d<span class="fx">z</span>d<span class="fx">y</span>d<span class="fx">x</span> = ∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>1</sup><span class="fx">xy</span> d<span class="fx">y</span>d<span class="fx">x</span> = ¼. Note the contrast with Example 5: there the inner limit was <span class="fx">yz</span> and the answer ¾; here it is <span class="fx">xy</span> and the answer ¼. Same machinery, different region — which is why drawing the region matters more than memorising a formula.</p>
+</details></div>
+
+<div class="ex"><span class="q">8 · Spot the error.</span> A student writes: "<span class="fx">f</span>(<span class="fx">x</span>,<span class="fx">y</span>) = 1 on the triangle <span class="fx">x</span>+<span class="fx">y</span> &lt; 1, <span class="fx">x</span>,<span class="fx">y</span> &gt; 0. The density is constant, therefore <span class="fx">X</span> and <span class="fx">Y</span> are independent, with <span class="fx">X</span> and <span class="fx">Y</span> both uniform on (0,1)." Name three distinct errors.
+<details><summary>Solution</summary>
+<p><b>(i) Not a density at all.</b> The triangle has area ½, so the integral of 1 over it is ½, not 1. The correct constant is 2. Every subsequent statement is built on a non-density.</p>
+<p><b>(ii) Constant does not imply independent.</b> The support is a triangle, not a product of intervals, so independence fails on condition 2 regardless of the height. Indeed <span class="fx">f<sub>X</sub></span>(<span class="fx">x</span>) = 2(1−<span class="fx">x</span>), not 1.</p>
+<p><b>(iii) The marginals are not uniform on (0,1).</b> They are triangular, <span class="fx">2(1−<span class="fx">x</span>)</span> and <span class="fx">2(1−<span class="fx">y</span>)</span>, which integrate to 1 but are not flat. Their product <span class="fx">4(1−<span class="fx">x</span>)(1−<span class="fx">y</span>)</span> is not the joint density 2 — a one-line refutation.</p>
+<p>Any one of these mistakes would sink the answer; together they show how a single unchecked assumption ("constant means independent") propagates through a whole question.</p>
+</details></div>
+</section>
+
+<!-- ==================== 14 ==================== -->
+<section id="s14">
+<h2><span class="num">14</span>Recap</h2>
+<div class="recap">
+<h2>Lecture 14 on one screen</h2>
+<table>
+<tr><th style="width:24%">Object</th><th>Statement</th></tr>
+<tr><td>Joint p.m.f.</td><td>p(x,y) = P{X = x, Y = y}; a table; all entries ≥ 0; total 1. Build it from outcomes, never from the marginals.</td></tr>
+<tr><td>Marginals</td><td>Rows sum to p<sub>X</sub>, columns to p<sub>Y</sub>. Legitimate because {X = x} splits into disjoint pieces over y.</td></tr>
+<tr><td>Shadows</td><td>The marginals do not determine the joint. Same margins, arbitrary dependence — including perfect alignment or perfect opposition.</td></tr>
+<tr><td>Joint c.d.f.</td><td>F(a,b) = P{X ≤ a, Y ≤ b}: the lower-left quadrant. Non-decreasing in each argument, 0 at −∞, 1 at +∞.</td></tr>
+<tr><td>Joint p.d.f.</td><td>P{X ∈ A, Y ∈ B} = ∬<sub>A×B</sub> f; f = ∂²F/∂a∂b; ∬f = 1. Probability is volume.</td></tr>
+<tr><td>Rectangle</td><td>P{a &lt; X ≤ b, c &lt; Y ≤ d} = F(b,d) − F(a,d) − F(b,c) + F(a,c). Four corners, alternating signs.</td></tr>
+<tr><td>Independence</td><td>f(x,y) = f<sub>X</sub>(x)f<sub>Y</sub>(y) for all x,y <b>and</b> the support is a product set. Needs both.</td></tr>
+<tr><td>Payoffs</td><td>Integrals split; E[XY] = E[X]E[Y]; Var(X+Y) = Var(X) + Var(Y); convolution for X+Y.</td></tr>
+</table>
+</div>
+
+<div class="key" style="margin-top:22px">
+<span class="lbl">Five sentences to take to the exam</span>
+<ol style="margin:6px 0 0;padding-left:20px">
+<li>Two marginals are shadows of a surface; they never determine it, so a question that gives only marginals is under-specified unless independence is stated.</li>
+<li>Marginalise by adding or integrating over the variable you want to forget — legal because the pieces are disjoint.</li>
+<li>A rectangle needs four corner values with alternating signs; two corners gives an L-shape.</li>
+<li>Independence is factorisation <em>and</em> product support. A constant density on a triangle is dependent, and the triangle, not the height, is the reason.</li>
+<li>Independence makes integrals split and expectations multiply; it is not needed for linearity of expectation, and it is required for variances to add.</li>
+</ol>
+</div>
+
+<p style="margin-top:20px;color:var(--ink2);font-size:14px"><b>Next:</b> conditional distributions. Given a joint distribution, learn that <span class="fx">Y</span> took the value <span class="fx">y</span> — what do you now believe about <span class="fx">X</span>? The answer is one slice of the joint, rescaled to sum to one, and the division is by the marginal you learned to compute here. The joint density of this lecture is the object that conditional density is cut from.</p>
+</section>
+
+<footer>
+  <div>MATH2010 · Probability &amp; Statistics · Lecture 14 — Jointly Distributed Random Variables · Zengchang Qin (PhD), VinUniversity.</div>
+  <div style="margin-top:6px">Interactive note: the notes and all nine demos in a single self-contained file. Companion to the Lecture 13 note on functions of a random variable.</div>
+</footer>
+
+</div><!-- /wrap -->
+
+
+<script>
+/* ---------- shared helpers ---------- */
+const NS='http://www.w3.org/2000/svg';
+const TAU=Math.PI*2;
+function setup(cv){const dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();
+  const w=Math.max(240,r.width),h=Math.max(120,r.height);cv.width=w*dpr;cv.height=h*dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);return {g,w,h};}
+function fmt(v,d){d=(d===undefined)?4:d;if(!isFinite(v))return '—';
+  if(Math.abs(v)>=1e5||(Math.abs(v)>0&&Math.abs(v)<1e-4))return v.toExponential(2);return v.toFixed(d);}
+function fmt3(v){return (Math.round(v*1000)/1000).toFixed(3);}
+function rr(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);
+  g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+const INK='#0f1b2d', INK2='#39485c', GRID='#e6ebf3';
+const BLUE='#2563eb', AMBER='#c26a06', PURPLE='#6d28d9', TEAL='#0f766e', ROSE='#be123c', GREEN='#15803d';
+function line(g,x1,y1,x2,y2,col,w,dash){g.save();if(dash)g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=w||1;
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.restore();}
+function tag(g,x,y,txt,col,align){g.save();g.font='600 11px ui-sans-serif,system-ui,sans-serif';g.fillStyle=col;
+  g.textAlign=align||'center';g.textBaseline='middle';g.fillText(txt,x,y);g.restore();}
+function axis(g,p,pad,xl,yl){g.save();g.strokeStyle=GRID;g.lineWidth=1;
+  line(g,p.l,p.t+pad.t,p.l,p.b,'rgba(0,0,0,0)',1);g.restore();}
+function tickfmt(v){const a=Math.abs(v);if(a>=1000)return (v/1000).toFixed(a>=10000?0:1)+'k';
+  if(a===0)return '0';if(a<0.01)return v.toExponential(0);return (Math.round(v*100)/100).toString();}
+/* map a numeric range onto a plot box */
+function mk(px,py,pw,ph,x0,x1,y0,y1){
+  return {px:px,py:py,pw:pw,ph:ph,x0:x0,x1:x1,y0:y0,y1:y1,
+    X:function(v){return px+(v-x0)/(x1-x0)*pw;},
+    Y:function(v){return py+ph-(v-y0)/(y1-y0)*ph;},
+    iX:function(s){return x0+(s-px)/pw*(x1-x0);}};
+}
+function axes(g,m,xlab,ylab,opts){opts=opts||{};
+  const nx=opts.nx||5,ny=opts.ny||4;
+  g.save();g.strokeStyle=GRID;g.lineWidth=1;
+  for(let i=0;i<=nx;i++){const v=m.x0+(m.x1-m.x0)*i/nx;const x=m.X(v);
+    line(g,x,m.py,x,m.py+m.ph,'rgba(15,27,45,.14)',1);
+    tag(g,x,m.py+m.ph+13,tickfmt(v),opts.tickCol||INK2);}
+  for(let i=0;i<=ny;i++){const v=m.y0+(m.y1-m.y0)*i/ny;const y=m.Y(v);
+    line(g,m.px,y,m.px+m.pw,y,'rgba(15,27,45,.14)',1);
+    tag(g,m.px-8,y,tickfmt(v),opts.tickCol||INK2,'right');}
+  g.strokeStyle='rgba(15,27,45,.4)';g.lineWidth=1;
+  g.beginPath();g.moveTo(m.px,m.py);g.lineTo(m.px,m.py+m.ph);g.lineTo(m.px+m.pw,m.py+m.ph);g.stroke();
+  if(xlab)tag(g,m.px+m.pw/2,m.py+m.ph+30,xlab,INK2);
+  if(ylab){g.save();g.translate(m.px-40,m.py+m.ph/2);g.rotate(-Math.PI/2);tag(g,0,0,ylab,INK2);g.restore();}
+  g.restore();}
+function heat(g,m,fn,shades,opts){
+  opts=opts||{};const step=4,gam=(opts.gamma===undefined)?0.55:opts.gamma;
+  const nlev=opts.bands||0;
+  const x0=Math.round(m.px),y0=Math.round(m.py);
+  const nx=Math.floor(m.pw/step),ny=Math.floor(m.ph/step);
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
+    const x=m.iX(x0+i*step+step/2);
+    const y=m.y0+(m.y1-m.y0)*(1-((j*step+step/2)/m.ph));
+    const v=fn(x,y);if(!(v>0))continue;
+    let t=Math.min(1,v/shades);t=Math.pow(t,gam);
+    if(nlev)t=Math.floor(t*nlev)/Math.max(1,nlev-1);
+    const a=(0.04+0.80*Math.min(1,t)).toFixed(3);
+    g.fillStyle='rgba(37,99,235,'+a+')';
+    g.fillRect(x0+i*step,y0+j*step,step,step);
+  }
+  if(opts.edges){g.strokeStyle='rgba(15,27,45,.10)';g.lineWidth=1;
+    g.strokeRect(Math.round(m.px)+0.5,Math.round(m.py)+0.5,m.pw-1,m.ph-1);}
+}
+function sq(w,h,pl,pt,pr,pb){
+  const size=Math.max(140,Math.min(w-pl-pr,h-pt-pb));
+  return {size:size,ox:pl+(w-pl-pr-size)/2,oy:pt};
+}
+function render(cv,draw){if(!cv)return null;const s=setup(cv);draw(s.g,s.w,s.h);return s;}
+/* grid of canvases that redraw on resize */
+const REG=[];
+function reg(cv,draw){REG.push({cv:cv,draw:draw});return {redraw:function(){render(cv,draw);}};}
+let rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){
+  REG.forEach(function(o){render(o.cv,o.draw);});},140);});
+
+/* =====================================================================
+   DEMO 1 — reading a joint table
+   ===================================================================== */
+(function(){
+  const c1=document.getElementById('c1');if(!c1)return;
+  const TABLES={
+    tosses:{rows:[0,1,2],cols:[0,1,2],name:'two tosses: X = heads, Y = tails',
+      p:[[0,0,0.25],[0,0.5,0],[0.25,0,0]]},
+    absdiff:{rows:[0,2],cols:[0,1,2],name:'two tosses: X = |heads − tails|, Y = tails',
+      p:[[0,0.5,0],[0.25,0,0.25]]}
+  };
+  let mode='tosses', sel=null;
+  const box=document.getElementById('d1mode');
+  box.innerHTML='<button data-m="tosses" aria-pressed="true">Example 1</button>'+
+                '<button data-m="absdiff" aria-pressed="false">Example 2</button>';
+  box.addEventListener('click',function(e){
+    const b=e.target.closest('button');if(!b)return;
+    mode=b.dataset.m;sel=null;
+    [].forEach.call(box.children,function(c){c.setAttribute('aria-pressed',c===b);});
+    draw();describe();
+  });
+  const showBox=document.getElementById('d1sums');
+  showBox.addEventListener('change',draw);
+
+  function geom(w,h){
+    const T=TABLES[mode],nr=T.rows.length,nc=T.cols.length;
+    const padL=76,padT=52,padR=88,padB=76;
+    const cw=Math.min(122,(w-padL-padR)/nc),ch=Math.min(80,(h-padT-padB-26)/nr);
+    return {T:T,nr:nr,nc:nc,padL:padL,padT:padT,cw:cw,ch:ch,
+      x0:padL+(w-padL-padR-nc*cw)/2,y0:padT};
+  }
+  function cellAt(G,mx,my){
+    const ci=Math.floor((mx-G.x0)/G.cw),ri=Math.floor((my-G.y0)/G.ch);
+    if(ri<0||ci<0||ri>=G.nr||ci>=G.nc)return null;return {r:ri,c:ci};
+  }
+  function draw(){
+    render(c1,function(g,w,h){
+      const G=geom(w,h),T=G.T;
+      // margins
+      const rowS=T.rows.map(function(_,i){return T.p[i].reduce(function(a,b){return a+b;},0);});
+      const colS=T.cols.map(function(_,j){return T.p.reduce(function(a,r){return a+r[j];},0);});
+      // header
+      tag(g,G.x0+G.nc*G.cw/2,G.y0-34,'Y  →',INK2);
+      tag(g,G.x0-34,G.y0-34,'X ↓',INK2);
+      for(let j=0;j<G.nc;j++)tag(g,G.x0+j*G.cw+G.cw/2,G.y0-4,'y = '+T.cols[j],AMBER);
+      for(let i=0;i<G.nr;i++)tag(g,G.x0-14,G.y0+i*G.ch+G.ch/2,'x = '+T.rows[i],AMBER,'right');
+      // cells
+      for(let i=0;i<G.nr;i++)for(let j=0;j<G.nc;j++){
+        const v=T.p[i][j];
+        const x=G.x0+j*G.cw,y=G.y0+i*G.ch;
+        const isSel=sel&&sel.r===i&&sel.c===j;
+        const inRow=sel&&sel.r===i,inCol=sel&&sel.c===j;
+        g.fillStyle=v>0?'rgba(37,99,235,'+(0.10+0.55*Math.min(1,v*1.6)).toFixed(3)+')':'rgba(15,27,45,.035)';
+        rr(g,x+2,y+2,G.cw-4,G.ch-4,5);g.fill();
+        g.strokeStyle=isSel?'#fff':(inRow||inCol?'rgba(194,106,6,.85)':'rgba(15,27,45,.22)');
+        g.lineWidth=isSel?2:(inRow||inCol?1.4:1);
+        rr(g,x+2,y+2,G.cw-4,G.ch-4,5);g.stroke();
+        g.fillStyle=v>0?INK:'rgba(107,122,141,.42)';
+        g.font=(isSel?'700 ':'600 ')+'14px ui-sans-serif,system-ui,sans-serif';
+        g.textAlign='center';g.textBaseline='middle';
+        g.fillText(v===0?'0':v.toFixed(2).replace(/0+$/,'').replace(/\.$/,''),x+G.cw/2,y+G.ch/2);
+      }
+      // row sums to the right
+      for(let i=0;i<G.nr;i++){
+        const x=G.x0+G.nc*G.cw+10,y=G.y0+i*G.ch;
+        const inRow=sel&&sel.r===i;
+        g.fillStyle=inRow?'rgba(194,106,6,.20)':'rgba(15,27,45,.035)';
+        rr(g,x,y+2,G.cw*0.78,G.ch-4,5);g.fill();
+        if(inRow){g.strokeStyle=AMBER;g.lineWidth=1.3;rr(g,x,y+2,G.cw*0.78,G.ch-4,5);g.stroke();}
+        tag(g,x+G.cw*0.39,y+G.ch/2,rowS[i].toFixed(2),inRow?AMBER:INK2);
+      }
+      tag(g,G.x0+G.nc*G.cw+10+G.cw*0.39,G.y0-4,'p_X(x)',AMBER);
+      // column sums below
+      for(let j=0;j<G.nc;j++){
+        const x=G.x0+j*G.cw,y=G.y0+G.nr*G.ch+8;
+        const inCol=sel&&sel.c===j;
+        g.fillStyle=inCol?'rgba(194,106,6,.20)':'rgba(15,27,45,.035)';
+        rr(g,x+2,y,G.cw-4,G.ch*0.62,5);g.fill();
+        if(inCol){g.strokeStyle=AMBER;g.lineWidth=1.3;rr(g,x+2,y,G.cw-4,G.ch*0.62,5);g.stroke();}
+        tag(g,x+G.cw/2,y+G.ch*0.31,colS[j].toFixed(2),inCol?AMBER:INK2);
+      }
+      tag(g,G.x0+G.nc*G.cw/2,G.y0+G.nr*G.ch+G.ch*0.62+14,'p_Y(y)',AMBER);
+      // total
+      const tot=rowS.reduce(function(a,b){return a+b;},0);
+      if(showBox.checked){
+        tag(g,w-8,h-10,'total '+(Math.round(tot*1000)/1000).toFixed(3),tot>0.999&&tot<1.001?GREEN:ROSE,'right');
+      }
+    });
+  }
+  function describe(){
+    const T=TABLES[mode];
+    const eq=document.getElementById('d1eq'),chk=document.getElementById('d1chk');
+    const rowS=T.rows.map(function(_,i){return T.p[i].reduce(function(a,b){return a+b;},0);});
+    const colS=T.cols.map(function(_,j){return T.p.reduce(function(a,r){return a+r[j];},0);});
+    if(!sel){
+      eq.textContent='click a cell to see its row and column sums';
+      chk.innerHTML='This table holds '+rowS.length+'×'+colS.length+'='+(rowS.length*colS.length)+
+        ' possible pairs, of which '+T.p.flat().filter(function(v){return v>0;}).length+' carry any mass.';
+      return;
+    }
+    const v=T.p[sel.r][sel.c];
+    const terms=T.p[sel.r].map(function(t){return t===0?'0':t.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');}).join(' + ');
+    const cterms=T.p.map(function(r){return r[sel.c]===0?'0':r[sel.c].toFixed(2).replace(/0+$/,'').replace(/\.$/,'');}).join(' + ');
+    eq.innerHTML='<span class="mono">p('+T.rows[sel.r]+','+T.cols[sel.c]+') = '+v.toFixed(2)+'</span>';
+    if(showBox.checked){
+      chk.innerHTML='<b style="color:var(--amber)">row sum</b> &nbsp;p<sub>X</sub>('+T.rows[sel.r]+') = '+terms+
+        ' = <b>'+rowS[sel.r].toFixed(2)+'</b> &nbsp;&nbsp;·&nbsp;&nbsp; <b style="color:var(--amber)">column sum</b> &nbsp;p<sub>Y</sub>('+T.cols[sel.c]+') = '+cterms+
+        ' = <b>'+colS[sel.c].toFixed(2)+'</b>';
+    } else {
+      chk.innerHTML='row sum '+rowS[sel.r].toFixed(2)+' &nbsp;·&nbsp; column sum '+colS[sel.c].toFixed(2);
+    }
+  }
+  c1.addEventListener('click',function(e){
+    const r=c1.getBoundingClientRect();const G=geom(r.width,r.height);
+    const hit=cellAt(G,e.clientX-r.left,e.clientY-r.top);
+    sel=hit;draw();describe();
+  });
+  REG.push({cv:c1,draw:draw});
+  draw();describe();
+})();
+
+/* =====================================================================
+   DEMO 2 — same marginals, different joints
+   ===================================================================== */
+(function(){
+  const a=document.getElementById('c2a'),b=document.getElementById('c2b');if(!a)return;
+  const M=[0.4,0.4,0.2];
+  const slider=document.getElementById('d2t'),tv=document.getElementById('d2tv');
+  const vv=document.getElementById('d2v'),pv=document.getElementById('d2p');
+  function table(t){
+    const at=Math.abs(t)/100;
+    const ind=M.map(function(pi){return M.map(function(pj){return pi*pj;});});
+    let ext;
+    if(t>=0){ext=M.map(function(pi,i){return M.map(function(_,j){return i===j?pi:0;});});}
+    else{ext=M.map(function(pi,i){return M.map(function(_,j){return j===2-i?pi:0;});});}
+    if(at===0)return ind;
+    return M.map(function(_,i){return M.map(function(_,j){return (1-at)*ind[i][j]+at*ext[i][j];});});
+  }
+  function moments(P){
+    const ex=M.reduce(function(s,p,i){return s+p*i;},0),ey=ex;
+    let exy=0;P.forEach(function(r,i){r.forEach(function(v,j){exy+=v*i*j;});});
+    let vx=0;M.forEach(function(p,i){vx+=p*(i-ex)*(i-ex);});
+    return {r:(exy-ex*ey)/vx};
+  }
+  function drawA(g,w,h){
+    const P=table(+slider.value);
+    const padL=56,padT=34,cw=Math.min(56,(w-padL-58)/3),ch=Math.min(46,(h-padT-52)/3);
+    const x0=padL,y0=padT;
+    for(let j=0;j<3;j++)tag(g,x0+j*cw+cw/2,y0-4,'y='+j,AMBER);
+    for(let i=0;i<3;i++)tag(g,x0-12,y0+i*ch+ch/2,'x='+i,AMBER,'right');
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+      const v=P[i][j],x=x0+j*cw,y=y0+i*ch;
+      g.fillStyle='rgba(109,40,217,'+(0.05+0.62*Math.min(1,v/0.4)).toFixed(3)+')';
+      rr(g,x+2,y+2,cw-4,ch-4,4);g.fill();
+      g.strokeStyle='rgba(15,27,45,.2)';g.lineWidth=1;rr(g,x+2,y+2,cw-4,ch-4,4);g.stroke();
+      if(v>0.004){tag(g,x+cw/2,y+ch/2,v.toFixed(2),INK);}
+    }
+    for(let i=0;i<3;i++){ // row sums
+      const x=x0+3*cw+9,y=y0+i*ch;
+      g.fillStyle='rgba(194,106,6,.20)';rr(g,x,y+2,cw*0.72,ch-4,4);g.fill();
+      tag(g,x+cw*0.36,y+ch/2,M[i].toFixed(1),AMBER);
+    }
+    for(let j=0;j<3;j++){
+      const x=x0+j*cw,y=y0+3*ch+7;
+      g.fillStyle='rgba(194,106,6,.20)';rr(g,x+2,y,cw-4,ch*0.52,4);g.fill();
+      tag(g,x+cw/2,y+ch*0.26,M[j].toFixed(1),AMBER);
+    }
+    tag(g,x0+3*cw+9+cw*0.36,y0-4,'p_X',AMBER);
+    tag(g,x0+1.5*cw,y0+3*ch+ch*0.52+13,'p_Y (fixed)',AMBER);
+  }
+  function drawB(g,w,h){
+    const P=table(+slider.value);
+    const m=mk(54,24,w-92,h-62,-0.45,2.45,-0.45,2.45);
+    // custom ticks at 0,1,2 only
+    for(let k=0;k<3;k++){
+      line(g,m.X(k),m.py,m.X(k),m.py+m.ph,'rgba(15,27,45,.10)',1);
+      line(g,m.px,m.Y(k),m.px+m.pw,m.Y(k),'rgba(15,27,45,.10)',1);
+      tag(g,m.X(k),m.py+m.ph+14,''+k,INK2);
+      tag(g,m.px-9,m.Y(k),''+k,INK2,'right');
+    }
+    g.strokeStyle='rgba(15,27,45,.28)';g.lineWidth=1;
+    g.beginPath();g.moveTo(m.px,m.Y(0));g.lineTo(m.px+m.pw,m.Y(0));g.stroke();
+    g.beginPath();g.moveTo(m.px,m.py+m.ph);g.lineTo(m.px,m.py);g.stroke();
+    tag(g,m.px+m.pw/2,m.py+m.ph+30,'X',INK2);
+    g.save();g.translate(m.px-32,m.py+m.ph/2);g.rotate(-Math.PI/2);tag(g,0,0,'Y',INK2);g.restore();
+    line(g,m.X(0),m.Y(0),m.X(2),m.Y(2),'rgba(21,128,61,.30)',1,[4,4]);
+    line(g,m.X(0),m.Y(2),m.X(2),m.Y(0),'rgba(190,18,60,.30)',1,[4,4]);
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+      const v=P[i][j];if(v<=0.001)continue;
+      const r=Math.min(m.pw*0.115,Math.sqrt(v/0.32)*m.pw*0.115);
+      g.fillStyle='rgba(109,40,217,.42)';g.beginPath();g.arc(m.X(i),m.Y(j),r,0,TAU);g.fill();
+      g.strokeStyle='rgba(109,40,217,.90)';g.lineWidth=1.2;g.stroke();
+    }
+    const mu=moments(P);
+    tag(g,m.px+10,m.py+14,'ρ = '+mu.r.toFixed(3),Math.abs(mu.r)<0.01?TEAL:(mu.r>0?GREEN:ROSE),'left');
+  }
+  function upd(){
+    const t=+slider.value;tv.textContent=(t/100).toFixed(2);
+    const P=table(t),mu=moments(P);
+    vv.textContent='ρ = '+mu.r.toFixed(3)+'   ·   the two marginals have not moved';
+    let lab,pill;
+    if(Math.abs(mu.r)<0.02){lab='independent';pill='ok';}
+    else if(mu.r>0.9){lab='perfectly aligned';pill='warn';}
+    else if(mu.r<-0.9){lab='perfectly opposed';pill='warn';}
+    else {lab='partially '+(mu.r>0?'aligned':'opposed');pill='info';}
+    pv.textContent=lab;pv.className='pill '+pill;
+    REG.forEach(function(o){if(o.cv===a||o.cv===b)render(o.cv,o.draw);});
+  }
+  REG.push({cv:a,draw:drawA});REG.push({cv:b,draw:drawB});
+  slider.addEventListener('input',upd);
+  const jump=document.getElementById('d2jump');
+  jump.addEventListener('click',function(e){const b2=e.target.closest('button');if(!b2)return;
+    slider.value=b2.dataset.t;upd();});
+  render(a,drawA);render(b,drawB);upd();
+})();
+
+/* =====================================================================
+   DEMO 3 — the joint c.d.f. quadrant
+   ===================================================================== */
+(function(){
+  const cv=document.getElementById('c3');if(!cv)return;
+  const sa=document.getElementById('d3a'),sb=document.getElementById('d3b');
+  const ar=document.getElementById('d3ar'),br=document.getElementById('d3br');
+  const Fv=document.getElementById('d3F'),Iv=document.getElementById('d3I'),ok=document.getElementById('d3ok');
+  const av=document.getElementById('d3av'),bv=document.getElementById('d3bv');
+  const LIM=3.0;
+  const f=function(x,y){return 2*Math.exp(-x)*Math.exp(-2*y);};
+  let D;
+  function draw(g,w,h){
+    const S=sq(w,h,62,26,92,72);const m=mk(S.ox,S.oy,S.size,S.size,0,LIM,0,LIM);
+    D={m:m};
+    heat(g,m,f,2.0,{edges:true});
+    const a=LIM*(+sa.value)/300,b=LIM*(+sb.value)/300;
+    g.save();g.beginPath();g.rect(m.px,m.Y(b),m.X(a)-m.px,m.py+m.ph-m.Y(b));g.clip();
+    g.fillStyle='rgba(194,106,6,.26)';
+    g.fillRect(m.px,m.Y(b),m.X(a)-m.px,m.py+m.ph-m.Y(b));
+    g.restore();
+    axes(g,m,'X','Y',{nx:3,ny:3});
+    line(g,m.X(a),m.py,m.X(a),m.py+m.ph,AMBER,1.6,[5,4]);
+    line(g,m.px,m.Y(b),m.px+m.pw,m.Y(b),AMBER,1.6,[5,4]);
+    g.fillStyle=AMBER;g.beginPath();g.arc(m.X(a),m.Y(b),4.5,0,TAU);g.fill();
+    tag(g,m.X(a)+8,m.Y(b)-10,'(a, b)',AMBER,'left');
+    tag(g,w-14,18,'shaded = F(a,b)',AMBER,'right');
+  }
+  function upd(){
+    const a=LIM*(+sa.value)/300,b=LIM*(+sb.value)/300;
+    const F=(1-Math.exp(-a))*(1-Math.exp(-2*b));
+    ar.textContent=a.toFixed(2);br.textContent=b.toFixed(2);
+    av.textContent=a.toFixed(2);bv.textContent=b.toFixed(2);
+    Fv.textContent=F.toFixed(3);Iv.textContent=F.toFixed(3);
+    render(cv,draw);
+  }
+  REG.push({cv:cv,draw:draw});
+  sa.addEventListener('input',upd);sb.addEventListener('input',upd);
+  let drag=false;
+  function setFromEvent(e){const r=cv.getBoundingClientRect();
+    const m=D.m;const px=e.clientX-r.left,py=e.clientY-r.top;
+    const a=Math.max(0.02,Math.min(LIM,m.iX(px)));
+    const b=Math.max(0.02,Math.min(LIM,m.y0+(m.y1-m.y0)*(1-(py-m.py)/m.ph)));
+    sa.value=Math.round(a/LIM*300);sb.value=Math.round(b/LIM*300);upd();}
+  cv.addEventListener('pointerdown',function(e){drag=true;cv.setPointerCapture(e.pointerId);setFromEvent(e);});
+  cv.addEventListener('pointermove',function(e){if(drag)setFromEvent(e);});
+  cv.addEventListener('pointerup',function(){drag=false;});
+  upd();
+})();
+</script>
+
+
+<script>
+/* =====================================================================
+   DEMO 4 — the joint density as a surface, and a slab of probability
+   ===================================================================== */
+(function(){
+  const ca=document.getElementById('c4a'),cb=document.getElementById('c4b');if(!ca)return;
+  const sx=document.getElementById('d4x'),sy=document.getElementById('d4y');
+  const xv=document.getElementById('d4xv'),yv=document.getElementById('d4yv');
+  const xr=document.getElementById('d4xr'),yr=document.getElementById('d4yr');
+  const fv=document.getElementById('d4f'),Av=document.getElementById('d4A'),Pv=document.getElementById('d4P');
+  const cont=document.getElementById('d4cont');
+  const L=2.2, ZMAX=2.0;
+  const f=function(x,y){return 2*Math.exp(-x)*Math.exp(-2*y);};
+  function view(w,h){
+    const S=Math.min(w*0.36,h*0.335),Sz=Math.min(h*0.30,120);
+    return {ox:w*0.44,oy:h*0.75,S:S,Sz:Sz,
+      P:function(x,y,z){return {x:this.ox+(x-y)*0.72*this.S,
+                                y:this.oy+(x+y)*0.40*this.S-z*this.Sz};}};
+  }
+  function draw3(g,w,h){
+    const V=view(w,h),N=15;
+    // floor
+    const c0=V.P(0,0,0),c1=V.P(L,0,0),c2=V.P(L,L,0),c3=V.P(0,L,0);
+    g.beginPath();g.moveTo(c0.x,c0.y);g.lineTo(c1.x,c1.y);g.lineTo(c2.x,c2.y);g.lineTo(c3.x,c3.y);g.closePath();
+    g.fillStyle='rgba(243,246,251,.96)';g.fill();g.strokeStyle='rgba(15,27,45,.30)';g.lineWidth=1;g.stroke();
+    for(let i=1;i<N;i++){
+      const t=L*i/N;
+      let p=V.P(t,0,0),q=V.P(t,L,0);line(g,p.x,p.y,q.x,q.y,'rgba(15,27,45,.13)',1);
+      p=V.P(0,t,0);q=V.P(L,t,0);line(g,p.x,p.y,q.x,q.y,'rgba(15,27,45,.13)',1);
+    }
+    // surface, painted back-to-front
+    for(let i=N-1;i>=0;i--)for(let j=N-1;j>=0;j--){
+      const x0=L*i/N,x1=L*(i+1)/N,y0=L*j/N,y1=L*(j+1)/N;
+      const z00=f(x0,y0),z10=f(x1,y0),z11=f(x1,y1),z01=f(x0,y1);
+      const p1=V.P(x0,y0,z00),p2=V.P(x1,y0,z10),p3=V.P(x1,y1,z11),p4=V.P(x0,y1,z01);
+      const zt=(z00+z10+z11+z01)/4;
+      g.beginPath();g.moveTo(p1.x,p1.y);g.lineTo(p2.x,p2.y);g.lineTo(p3.x,p3.y);g.lineTo(p4.x,p4.y);g.closePath();
+      g.fillStyle='rgba(37,99,235,'+(0.10+0.62*Math.min(1,zt/ZMAX)).toFixed(3)+')';g.fill();
+      g.strokeStyle='rgba(15,27,45,.10)';g.lineWidth=0.6;g.stroke();
+    }
+    // the slab at (x,y)
+    const x=L*(+sx.value)/280,y=L*(+sy.value)/280,z=f(x,y);
+    const dz=0.10;
+    const pts=[V.P(x,y,0),V.P(x+dz,y,0),V.P(x+dz,y+dz,0),V.P(x,y+dz,0)];
+    g.beginPath();g.moveTo(pts[0].x,pts[0].y);pts.slice(1).forEach(function(p){g.lineTo(p.x,p.y);});g.closePath();
+    g.fillStyle='rgba(194,106,6,.35)';g.fill();
+    const top=pts.map(function(p){return {x:p.x,y:p.y};});
+    const tp=[V.P(x,y,z),V.P(x+dz,y,f(x+dz,y)),V.P(x+dz,y+dz,f(x+dz,y+dz)),V.P(x,y+dz,f(x,y+dz))];
+    g.beginPath();g.moveTo(tp[0].x,tp[0].y);tp.slice(1).forEach(function(p){g.lineTo(p.x,p.y);});g.closePath();
+    g.fillStyle='rgba(194,106,6,.85)';g.fill();
+    for(let k=0;k<4;k++){line(g,pts[k].x,pts[k].y,tp[k].x,tp[k].y,'rgba(194,106,6,.75)',1.2);}
+    const pp=V.P(x,y,z);
+    line(g,pp.x,pp.y,pp.x,pp.y+ (pp.y-V.P(x,y,0).y)*-1*0,'rgba(0,0,0,0)',1);
+    tag(g,pp.x,pp.y-12,'f = '+z.toFixed(2),AMBER);
+    // axes labels
+    const pa=V.P(L,0,0),pb=V.P(0,L,0),pc=V.P(0,0,ZMAX);
+    tag(g,Math.min(w-14,pa.x+11),Math.min(h-8,pa.y+13),'x',INK2,'left');
+    tag(g,Math.max(14,pb.x-11),Math.min(h-8,pb.y+11),'y',INK2,'right');
+    tag(g,Math.max(12,pc.x-8),Math.max(12,pc.y-2),'f',INK2,'right');
+    line(g,V.P(0,0,0).x,V.P(0,0,0).y,V.P(0,0,ZMAX).x,V.P(0,0,ZMAX).y,'rgba(15,27,45,.45)',1.3);
+  }
+  function drawTop(g,w,h){
+    const m=mk(52,24,w-76,h-66,0,L,0,L);
+    heat(g,m,f,ZMAX,{edges:true,bands:cont.checked?5:0});
+    if(cont.checked){
+      tag(g,m.px+8,m.py+14,'5 bands — darker = higher density',INK2,'left');
+    }
+    axes(g,m,'X','Y');
+    const x=L*(+sx.value)/280,y=L*(+sy.value)/280;
+    const d=0.10;
+    g.fillStyle='rgba(194,106,6,.42)';
+    g.fillRect(m.X(x),m.Y(y+d),m.X(x+d)-m.X(x),m.Y(y)-m.Y(y+d));
+    g.strokeStyle=AMBER;g.lineWidth=1.6;g.strokeRect(m.X(x),m.Y(y+d),m.X(x+d)-m.X(x),m.Y(y)-m.Y(y+d));
+    g.fillStyle=AMBER;g.beginPath();g.arc(m.X(x),m.Y(y),3.4,0,TAU);g.fill();
+  }
+  function upd(){
+    const x=L*(+sx.value)/280,y=L*(+sy.value)/280;
+    const z=f(x,y),d=0.10,area=d*d;
+    xv.textContent=x.toFixed(2);yv.textContent=y.toFixed(2);
+    xr.textContent=x.toFixed(2);yr.textContent=y.toFixed(2);
+    fv.textContent=z.toFixed(3);Av.textContent=area.toFixed(4);Pv.textContent=(z*area).toFixed(4);
+    render(ca,draw3);render(cb,drawTop);
+  }
+  REG.push({cv:ca,draw:draw3});REG.push({cv:cb,draw:drawTop});
+  sx.addEventListener('input',upd);sy.addEventListener('input',upd);
+  cont.addEventListener('change',upd);
+  upd();
+})();
+
+/* =====================================================================
+   DEMO 5 — the rectangle: four corners with alternating signs
+   ===================================================================== */
+(function(){
+  const ca=document.getElementById('c5a'),cb=document.getElementById('c5b');if(!ca)return;
+  const ids=['d5a','d5b','d5c','d5d'];
+  const S=ids.map(function(i){return document.getElementById(i);});
+  const LBL=['d5av','d5bv','d5cv','d5dv'].map(function(i){return document.getElementById(i);});
+  const bad=document.getElementById('d5bad');
+  const eqv=document.getElementById('d5eq'),nums=document.getElementById('d5nums'),verdict=document.getElementById('d5verdict');
+  const LIM=3.0;
+  function vals(){
+    const a=LIM*(+S[0].value)/280,b=LIM*(+S[1].value)/280,
+          c=LIM*(+S[2].value)/280,d=LIM*(+S[3].value)/280;
+    return {a:Math.min(a,b-0.15),b:Math.max(b,a+0.15),c:Math.min(c,d-0.15),d:Math.max(d,c+0.15)};
+  }
+  const F=function(a,b){return (1-Math.exp(-a))*(1-Math.exp(-2*b));};
+  function drawQuad(g,w,h){
+    const v=vals();
+    const m=mk(50,26,w-72,h-64,0,LIM,0,LIM);
+    axes(g,m,'X','Y');
+    // F(b,d) big
+    g.fillStyle='rgba(21,128,61,.16)';
+    g.fillRect(m.px,m.Y(v.d),m.X(v.b)-m.px,m.py+m.ph-m.Y(v.d));
+    // the two subtracted strips
+    g.fillStyle='rgba(190,18,60,.20)';
+    g.fillRect(m.px,m.Y(v.d),m.X(v.a)-m.px,m.py+m.ph-m.Y(v.d));           // left of a, below d
+    g.fillRect(m.px,m.Y(v.c),m.X(v.b)-m.px,m.Y(v.d)-m.Y(v.c));            // below c, up to b
+    // the corner added back
+    g.fillStyle='rgba(21,128,61,.42)';
+    g.fillRect(m.px,m.Y(v.c),m.X(v.a)-m.px,m.py+m.ph-m.Y(v.c));
+    // the answer
+    g.strokeStyle=AMBER;g.lineWidth=2;
+    g.strokeRect(m.X(v.a),m.Y(v.d),m.X(v.b)-m.X(v.a),m.Y(v.d)-m.Y(v.c));
+    g.fillStyle='rgba(194,106,6,.22)';
+    g.fillRect(m.X(v.a),m.Y(v.d),m.X(v.b)-m.X(v.a),m.Y(v.d)-m.Y(v.c));
+    line(g,m.X(v.a),m.py,m.X(v.a),m.py+m.ph,'rgba(194,106,6,.5)',1,[4,4]);
+    line(g,m.X(v.b),m.py,m.X(v.b),m.py+m.ph,'rgba(194,106,6,.5)',1,[4,4]);
+    line(g,m.px,m.Y(v.c),m.px+m.pw,m.Y(v.c),'rgba(194,106,6,.5)',1,[4,4]);
+    line(g,m.px,m.Y(v.d),m.px+m.pw,m.Y(v.d),'rgba(194,106,6,.5)',1,[4,4]);
+    tag(g,m.X(v.b)+6,m.Y(v.d)-9,'F(b,d) +',GREEN,'left');
+    tag(g,m.X(v.a)-6,m.Y(v.d)-9,'−F(a,d)',ROSE,'right');
+    tag(g,m.X(v.b)+6,m.Y(v.c)+9,'−F(b,c)',ROSE,'left');
+    tag(g,m.X(v.a)-6,m.Y(v.c)+9,'+F(a,c)',GREEN,'right');
+  }
+  function drawRegion(g,w,h){
+    const v=vals();
+    const m=mk(50,26,w-72,h-64,0,LIM,0,LIM);
+    axes(g,m,'X','Y');
+    if(bad.checked){
+      // F(b,d) minus F(a,c): an L-shape
+      g.fillStyle='rgba(190,18,60,.26)';
+      g.fillRect(m.px,m.Y(v.d),m.X(v.b)-m.px,m.py+m.ph-m.Y(v.d));   // full block
+      g.save();g.globalCompositeOperation='destination-out';
+      g.fillRect(m.px,m.Y(v.c),m.X(v.a)-m.px,m.py+m.ph-m.Y(v.c));   // carve out the small corner
+      g.restore();
+      g.fillStyle='rgba(190,18,60,.26)';
+      g.fillRect(m.px,m.Y(v.d),m.X(v.b)-m.px,m.py+m.ph-m.Y(v.d));
+      g.clearRect(m.px+0.5,m.Y(v.c)+0.5,Math.max(0,m.X(v.a)-m.px-1),m.py+m.ph-m.Y(v.c)-1);
+      tag(g,m.px+m.pw/2,m.py+16,'the L-shape — not the rectangle',ROSE);
+    } else {
+      g.fillStyle='rgba(194,106,6,.30)';
+      g.fillRect(m.X(v.a),m.Y(v.d),m.X(v.b)-m.X(v.a),m.Y(v.d)-m.Y(v.c));
+      g.strokeStyle=AMBER;g.lineWidth=1.8;
+      g.strokeRect(m.X(v.a),m.Y(v.d),m.X(v.b)-m.X(v.a),m.Y(v.d)-m.Y(v.c));
+      tag(g,m.px+m.pw/2,m.py+16,'the rectangle the question asked for',AMBER);
+    }
+  }
+  function upd(){
+    const v=vals();
+    const f1=F(v.b,v.d),f2=F(v.a,v.d),f3=F(v.b,v.c),f4=F(v.a,v.c);
+    const ans=f1-f2-f3+f4;
+    const direct=(Math.exp(-v.a)-Math.exp(-v.b))*(Math.exp(-2*v.c)-Math.exp(-2*v.d));
+    LBL[0].textContent=v.a.toFixed(2);LBL[1].textContent=v.b.toFixed(2);
+    LBL[2].textContent=v.c.toFixed(2);LBL[3].textContent=v.d.toFixed(2);
+    eqv.textContent='F(b,d) − F(a,d) − F(b,c) + F(a,c)';
+    nums.innerHTML='<span class="mono">'+f1.toFixed(4)+' − '+f2.toFixed(4)+' − '+f3.toFixed(4)+' + '+f4.toFixed(4)+
+      ' = <b>'+ans.toFixed(5)+'</b></span>';
+    if(bad.checked){
+      const wrong=f1-f4;
+      verdict.innerHTML='two corners gives <b style="color:var(--rose)">'+wrong.toFixed(5)+'</b> — that is the L-shape, '+
+        'and it is '+(wrong/ans).toFixed(2)+'× too large. The correct answer, checked by direct integration, is '+
+        '<b>'+direct.toFixed(5)+'</b>.';
+    } else {
+      verdict.innerHTML='direct double integral of the same density over the same rectangle: <b>'+direct.toFixed(5)+
+        '</b> — agreement to every digit shown, which is what "the formula is not a trick" means.';
+    }
+    render(ca,drawQuad);render(cb,drawRegion);
+  }
+  REG.push({cv:ca,draw:drawQuad});REG.push({cv:cb,draw:drawRegion});
+  S.forEach(function(s){s.addEventListener('input',upd);});
+  bad.addEventListener('change',upd);
+  upd();
+})();
+</script>
+
+
+<script>
+/* =====================================================================
+   DEMO 6 — set up the limits: the region {x < y}
+   ===================================================================== */
+(function(){
+  const ca=document.getElementById('c6a'),cb=document.getElementById('c6b');if(!ca)return;
+  const sl=document.getElementById('d6t'),tv=document.getElementById('d6tv');
+  const ord=document.getElementById('d6order');
+  const limv=document.getElementById('d6lim'),acc=document.getElementById('d6acc'),full=document.getElementById('d6full');
+  const okp=document.getElementById('d6ok');
+  const TMAX=3.0;
+  let order='xfirst';
+  const f=function(x,y){return 2*Math.exp(-x)*Math.exp(-2*y);};
+  function cut(){return TMAX*(+sl.value)/250;}
+  function drawRegion(g,w,h){
+    const T=Math.min(cut(),TMAX);
+    const m=mk(56,26,w-80,h-70,0,TMAX,0,TMAX);
+    heat(g,m,f,2.0,{edges:true});
+    // the triangle {x < y} inside [0,T]^2: vertices (0,0), (0,T), (T,T)
+    g.save();
+    g.beginPath();
+    g.moveTo(m.X(0),m.Y(0));
+    g.lineTo(m.X(0),m.Y(T));
+    g.lineTo(m.X(T),m.Y(T));
+    g.closePath();
+    g.fillStyle='rgba(194,106,6,.30)';
+    g.fill();
+    g.strokeStyle=AMBER;g.lineWidth=2;g.stroke();
+    g.restore();
+    // the cut-off edges
+    line(g,m.X(T),m.py,m.X(T),m.py+m.ph,'rgba(194,106,6,.45)',1.4,[4,4]);
+    line(g,m.px,m.Y(T),m.px+m.pw,m.Y(T),'rgba(194,106,6,.45)',1.4,[4,4]);
+    axes(g,m,'X','Y',{nx:3,ny:3});
+    tag(g,m.X(T*0.30),m.Y(T*0.62),'x < y',AMBER);
+    tag(g,w-12,16,'cut-off y = '+T.toFixed(2),INK2,'right');
+  }
+  function drawInner(g,w,h){
+    const T=cut();
+    const m=mk(56,24,w-80,h-66,0,TMAX,0,order==='xfirst'?0.30:1.05);
+    axes(g,m,order==='xfirst'?'y (outer)':'x (outer)','inner integral');
+    const fn=order==='xfirst'
+      ? function(y){return 2*Math.exp(-2*y)*(1-Math.exp(-y));}
+      : function(x){return Math.exp(-3*x);};
+    // filled area up to T
+    g.save();g.beginPath();g.moveTo(m.X(0),m.Y(0));
+    for(let i=0;i<=200;i++){const t=T*i/200;g.lineTo(m.X(t),m.Y(fn(t)));}
+    g.lineTo(m.X(T),m.Y(0));g.closePath();
+    g.fillStyle='rgba(15,118,110,.22)';g.fill();g.restore();
+    g.beginPath();
+    for(let i=0;i<=300;i++){const t=TMAX*i/300;const y=fn(t);
+      if(i===0)g.moveTo(m.X(t),m.Y(y));else g.lineTo(m.X(t),m.Y(y));}
+    g.strokeStyle=TEAL;g.lineWidth=2.2;g.stroke();
+    // full area line
+    line(g,m.X(0),m.Y(1/3),m.X(TMAX),m.Y(1/3),'rgba(107,122,141,.5)',1,[5,4]);
+    tag(g,m.X(TMAX)-6,m.Y(1/3)-11,'total = ⅓',INK2,'right');
+    line(g,m.X(T),m.py,m.X(T),m.py+m.ph,AMBER,1.6,[4,4]);
+  }
+  function acc_(T){
+    if(order==='xfirst'){
+      // ∫0^T 2e^-2y(1-e^-y) dy
+      return 1-Math.exp(-2*T)-(2/3)*(1-Math.exp(-3*T));
+    }
+    return (1-Math.exp(-3*T))/3;
+  }
+  function upd(){
+    const T=cut();
+    tv.textContent=T.toFixed(1);
+    limv.textContent=order==='xfirst'
+      ? '∫₀^y 2e^(−x)e^(−2y) dx = 2e^(−2y)(1 − e^(−y))'
+      : '∫ₓ^∞ 2e^(−x)e^(−2y) dy = e^(−3x)';
+    acc.textContent=acc_(T).toFixed(4);
+    full.textContent='0.3333';
+    okp.textContent='→ ⅓ as the cut-off grows';
+    render(ca,drawRegion);render(cb,drawInner);
+  }
+  REG.push({cv:ca,draw:drawRegion});REG.push({cv:cb,draw:drawInner});
+  sl.addEventListener('input',upd);
+  ord.addEventListener('click',function(e){
+    const b=e.target.closest('button');if(!b)return;
+    order=b.dataset.o;
+    [].forEach.call(ord.children,function(c){c.setAttribute('aria-pressed',c===b);});
+    upd();
+  });
+  upd();
+})();
+
+/* =====================================================================
+   DEMO 7 — the factorisation test, with the gap measured
+   ===================================================================== */
+(function(){
+  const ca=document.getElementById('c7a'),cb=document.getElementById('c7b');if(!ca)return;
+  const pick=document.getElementById('d7pick'),sl=document.getElementById('d7s'),sv=document.getElementById('d7sv');
+  const mv=document.getElementById('d7m'),vv=document.getElementById('d7v'),gapv=document.getElementById('d7gap'),why=document.getElementById('d7why');
+  const CASES={
+    exp:{label:'6e^(−2x)e^(−3y)',dom:[0,2.2,0,2.2],
+      f:function(x,y){return 6*Math.exp(-2*x)*Math.exp(-3*y);},
+      fx:function(x){return 2*Math.exp(-2*x);},fy:function(y){return 3*Math.exp(-3*y);},
+      txt:'f_X(x) = 2e^(−2x) &nbsp;·&nbsp; f_Y(y) = 3e^(−3y)'},
+    sum:{label:'x + y  on the unit square',dom:[0,1,0,1],
+      f:function(x,y){return x+y;},fx:function(x){return x+0.5;},fy:function(y){return y+0.5;},
+      txt:'f_X(x) = x + ½ &nbsp;·&nbsp; f_Y(y) = y + ½'},
+    tri:{label:'2 on the triangle 0 &lt; y &lt; x &lt; 1',dom:[0,1,0,1],
+      f:function(x,y){return (y<x)?2:0;},
+      fx:function(x){return 2*x;},fy:function(y){return 2*(1-y);},
+      txt:'f_X(x) = 2x &nbsp;·&nbsp; f_Y(y) = 2(1 − y)'}
+  };
+  let key='exp';
+  const keys=Object.keys(CASES);
+  pick.innerHTML=keys.map(function(k,i){
+    return '<button data-k="'+k+'" aria-pressed="'+(i===0)+'">'+CASES[k].label+'</button>';}).join('');
+  function drawJoint(g,w,h){
+    const C=CASES[key],d=C.dom;
+    const m=mk(52,22,w-76,h-62,d[0],d[1],d[2],d[3]);
+    const peak=Math.max(0.01,(function(){let mx=0;
+      for(let i=0;i<=40;i++)for(let j=0;j<=40;j++){
+        const x=d[0]+(d[1]-d[0])*i/40,y=d[2]+(d[3]-d[2])*j/40;mx=Math.max(mx,C.f(x,y));}
+      return mx;})());
+    heat(g,m,C.f,peak);
+    axes(g,m,'X','Y');
+    const y0=d[2]+(d[3]-d[2])*(+sl.value)/100;
+    line(g,m.px,m.Y(y0),m.px+m.pw,m.Y(y0),AMBER,1.8,[5,4]);
+    tag(g,m.px+8,m.Y(y0)-10,'scan at y = '+y0.toFixed(2),AMBER,'left');
+  }
+  function drawScan(g,w,h){
+    const C=CASES[key],d=C.dom;
+    const y0=d[2]+(d[3]-d[2])*(+sl.value)/100;
+    let peak=0.01;
+    for(let i=0;i<=200;i++){const x=d[0]+(d[1]-d[0])*i/200;
+      peak=Math.max(peak,C.f(x,y0),C.fx(x)*C.fy(y0));}
+    const m=mk(56,22,w-80,h-64,d[0],d[1],0,peak*1.12);
+    axes(g,m,'x',null);
+    // product curve
+    g.beginPath();
+    for(let i=0;i<=240;i++){const x=d[0]+(d[1]-d[0])*i/240;const v=C.fx(x)*C.fy(y0);
+      if(i===0)g.moveTo(m.X(x),m.Y(v));else g.lineTo(m.X(x),m.Y(v));}
+    g.strokeStyle=PURPLE;g.lineWidth=2;g.setLineDash([6,4]);g.stroke();g.setLineDash([]);
+    // joint curve
+    g.beginPath();
+    for(let i=0;i<=240;i++){const x=d[0]+(d[1]-d[0])*i/240;const v=C.f(x,y0);
+      if(i===0)g.moveTo(m.X(x),m.Y(v));else g.lineTo(m.X(x),m.Y(v));}
+    g.strokeStyle=BLUE;g.lineWidth=2.4;g.stroke();
+    tag(g,m.px+10,m.py+14,'— f(x, y)',BLUE,'left');
+    tag(g,m.px+10,m.py+30,'– – f_X(x)·f_Y(y)',PURPLE,'left');
+  }
+  function analyse(){
+    const C=CASES[key],d=C.dom;
+    let gap=0,worst=null;
+    for(let i=0;i<=60;i++)for(let j=0;j<=60;j++){
+      const x=d[0]+(d[1]-d[0])*i/60,y=d[2]+(d[3]-d[2])*j/60;
+      const prod=C.fx(x)*C.fy(y),g0=Math.abs(C.f(x,y)-prod)/Math.max(0.15,prod,Math.abs(C.f(x,y)));
+      if(g0>gap){gap=g0;worst={x:x,y:y};}
+    }
+    return {gap:Math.min(1,gap),worst:worst};
+  }
+  function upd(){
+    const C=CASES[key],d=C.dom;
+    const y0=d[2]+(d[3]-d[2])*(+sl.value)/100;
+    sv.textContent='y = '+y0.toFixed(2);
+    mv.innerHTML=C.txt;
+    const a=analyse();
+    gapv.textContent=a.gap.toFixed(4);
+    if(key==='exp'){
+      vv.textContent='independent';vv.className='pill ok';
+      why.innerHTML='The two curves lie on top of each other at every scan line — that is what <span class="fx">f = f<sub>X</sub>f<sub>Y</sub></span> for all <span class="fx">x</span>,<span class="fx">y</span> looks like. The support (0,∞)² is a product set, so both conditions hold.';
+    } else if(key==='sum'){
+      vv.textContent='dependent';vv.className='pill warn';
+      why.innerHTML='The support is a perfect rectangle, so condition 2 is satisfied — and the curves still separate, so condition 1 fails. This is the case that catches students who only look at the support.';
+    } else {
+      vv.textContent='dependent';vv.className='pill warn';
+      why.innerHTML='The support is a triangle, so condition 2 fails before any algebra. Note the gap is largest near the boundary, where <span class="fx">f<sub>X</sub>f<sub>Y</sub></span> is positive but <span class="fx">f</span> is zero — the product spreads mass into a region the joint forbids.';
+    }
+    render(ca,drawJoint);render(cb,drawScan);
+  }
+  REG.push({cv:ca,draw:drawJoint});REG.push({cv:cb,draw:drawScan});
+  pick.addEventListener('click',function(e){const b=e.target.closest('button');if(!b)return;
+    key=b.dataset.k;[].forEach.call(pick.children,function(c){c.setAttribute('aria-pressed',c===b);});upd();});
+  sl.addEventListener('input',upd);
+  upd();
+})();
+
+/* =====================================================================
+   DEMO 8 — support shape, factorisation, and the verdict
+   ===================================================================== */
+(function(){
+  const ca=document.getElementById('c8a'),cb=document.getElementById('c8b');if(!ca)return;
+  const shp=document.getElementById('d8shape'),dns=document.getElementById('d8dens');
+  const vv=document.getElementById('d8v'),why=document.getElementById('d8why');
+  let shape='tri',dens='const';
+  const inShape={
+    tri:function(x,y){return y>0&&y<x&&x<1;},
+    rect:function(x,y){return x>0&&x<1&&y>0&&y<1;},
+    lshape:function(x,y){return x>0&&x<1&&y>0&&y<1&&!(x>0.5&&y>0.5);}
+  };
+  const form={const:function(x,y){return 1;},sum:function(x,y){return x+y;},prod:function(x,y){return (x+0.1)*(y+0.1);}};
+  const N=140;
+  const SHAPENAME={tri:'triangle support',rect:'rectangle support',lshape:'L-shaped support'};
+  let cache=null,ckey='';
+  function build(){
+    const k=shape+'|'+dens;if(ckey===k&&cache)return cache;
+    const S=inShape[shape],F=form[dens];
+    const dx=1/N, cells=[];let tot=0;
+    for(let i=0;i<N;i++){cells.push([]);for(let j=0;j<N;j++){
+      const x=(i+0.5)*dx,y=(j+0.5)*dx;
+      const w=S(x,y)?F(x,y):0;cells[i].push(w);tot+=w*dx*dx;}}
+    const c=1/tot;
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++)cells[i][j]*=c;
+    const fX=[],fY=[];
+    for(let i=0;i<N;i++){let s=0;for(let j=0;j<N;j++)s+=cells[i][j]*dx;fX.push(s);}
+    for(let j=0;j<N;j++){let s=0;for(let i=0;i<N;i++)s+=cells[i][j]*dx;fY.push(s);}
+    // support-product test: area of support vs area of its bounding box
+    let supArea=0,minx=1,maxx=0,miny=1,maxy=0;
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=(i+0.5)*dx,y=(j+0.5)*dx;
+      if(S(x,y)){supArea+=dx*dx;minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y);}}
+    const bbox=(maxx-minx)*(maxy-miny);
+    const isProduct=Math.abs(supArea-bbox)<0.02*Math.max(0.01,bbox);
+    // factorisation gap
+    let gap=0;
+    for(let i=0;i<N;i+=2)for(let j=0;j<N;j+=2){
+      const p=fX[i]*fY[j];gap=Math.max(gap,Math.abs(cells[i][j]-p));}
+    cache={c:c,fX:fX,fY:fY,gap:gap,isProduct:isProduct,supArea:supArea};ckey=k;
+    return cache;
+  }
+  function drawRegion(g,w,h){
+    const B=build(),S=inShape[shape],dx=1/N;
+    const m=mk(52,22,w-84,h-104,0,1,0,1);
+    // the support, as flat cells
+    for(let i=0;i<N;i+=2)for(let j=0;j<N;j+=2){
+      if(!S((i+0.5)*dx,(j+0.5)*dx))continue;
+      g.fillStyle='rgba(109,40,217,.13)';
+      g.fillRect(m.X(i*dx),m.Y((j+2)*dx),m.X(2*dx)-m.X(0)+0.5,m.Y(0)-m.Y(2*dx)+0.5);
+    }
+    // the support boundary
+    g.save();g.strokeStyle=PURPLE;g.lineWidth=2.2;g.beginPath();
+    if(shape==='tri'){
+      g.moveTo(m.X(0),m.Y(0));g.lineTo(m.X(1),m.Y(0));g.lineTo(m.X(1),m.Y(1));g.closePath();
+    } else if(shape==='rect'){
+      g.rect(m.X(0),m.Y(1),m.X(1)-m.X(0),m.Y(0)-m.Y(1));
+    } else {
+      g.moveTo(m.X(0.5),m.Y(0));g.lineTo(m.X(1),m.Y(0));g.lineTo(m.X(1),m.Y(0.5));
+      g.lineTo(m.X(0.5),m.Y(0.5));g.lineTo(m.X(0.5),m.Y(1));g.lineTo(m.X(0),m.Y(1));
+      g.lineTo(m.X(0),m.Y(0));g.closePath();
+    }
+    g.stroke();g.restore();
+    axes(g,m,'X','Y',{nx:2,ny:2,tickCol:INK2});
+    // marginals drawn inside the plot: f_X along the bottom edge, f_Y up the left edge
+    const mfx=Math.max.apply(null,B.fX),mfy=Math.max.apply(null,B.fY);
+    const amp=Math.min(52,m.ph*0.24);
+    g.save();
+    g.beginPath();
+    for(let i=0;i<N;i++){
+      const sx=m.X(i*dx),sy=m.Y(0)-(B.fX[i]/Math.max(1e-9,mfx))*amp;
+      if(i===0)g.moveTo(m.px,sy);else g.lineTo(sx,sy);
+    }
+    g.lineTo(m.X(1),m.Y(0));g.lineTo(m.px,m.Y(0));g.closePath();
+    g.fillStyle='rgba(194,106,6,.16)';g.fill();
+    g.beginPath();
+    for(let i=0;i<N;i++){
+      const sx=m.X(i*dx),sy=m.Y(0)-(B.fX[i]/Math.max(1e-9,mfx))*amp;
+      if(i===0)g.moveTo(m.px,sy);else g.lineTo(sx,sy);
+    }
+    g.strokeStyle=AMBER;g.lineWidth=2;g.stroke();
+    g.beginPath();
+    for(let j=0;j<N;j++){
+      const sy=m.Y(j*dx),sx=m.px+(B.fY[j]/Math.max(1e-9,mfy))*amp;
+      if(j===0)g.moveTo(sx,sy);else g.lineTo(sx,sy);
+    }
+    g.strokeStyle=TEAL;g.lineWidth=2;g.stroke();
+    g.restore();
+    // small legend, top-right inside the plot
+    const lx=m.px+m.pw-58,ly=m.py+14;
+    line(g,lx,ly,lx+14,ly,AMBER,2.4);
+    tag(g,lx+18,ly,'f_X',AMBER,'left');
+    line(g,lx,ly+15,lx+14,ly+15,TEAL,2.4);
+    tag(g,lx+18,ly+15,'f_Y',TEAL,'left');
+  }
+  function drawChecks(g,w,h){
+    const B=build();
+    g.save();g.font='600 12px ui-sans-serif,system-ui,sans-serif';g.textBaseline='middle';
+    const rows=[
+      {t:'condition 1 — f factorises',ok:B.gap<0.02,
+       d:B.gap<0.02?'f = f_X·f_Y to within '+B.gap.toFixed(3):'gap up to '+B.gap.toFixed(2)},
+      {t:'condition 2 — product support',ok:B.isProduct,
+       d:B.isProduct?'the region is a rectangle':'the region is a '+({tri:'triangle',rect:'rectangle',lshape:'L-shape'}[shape])+', not a rectangle'}
+    ];
+    rows.forEach(function(r,i){
+      const y=34+i*70;
+      g.fillStyle='rgba(15,27,45,.04)';rr(g,14,y-24,w-28,54,8);g.fill();
+      g.strokeStyle=r.ok?'rgba(21,128,61,.55)':'rgba(190,18,60,.55)';g.lineWidth=1.2;
+      rr(g,14,y-24,w-28,54,8);g.stroke();
+      g.fillStyle=r.ok?GREEN:ROSE;g.font='700 16px ui-sans-serif,system-ui,sans-serif';
+      g.fillText(r.ok?'✓':'✗',26,y);
+      g.fillStyle=INK;g.font='600 12px ui-sans-serif,system-ui,sans-serif';
+      g.fillText(r.t,48,y-8);
+      g.fillStyle=INK2;g.font='400 11px ui-sans-serif,system-ui,sans-serif';
+      g.fillText(r.d,48,y+10);
+    });
+    const verdict=B.gap<0.02&&B.isProduct;
+    const y=190;
+    g.fillStyle=verdict?'rgba(21,128,61,.14)':'rgba(190,18,60,.14)';
+    rr(g,14,y-26,w-28,56,8);g.fill();
+    g.fillStyle=verdict?GREEN:ROSE;g.font='700 15px ui-sans-serif,system-ui,sans-serif';
+    g.fillText(verdict?'INDEPENDENT':'NOT INDEPENDENT',30,y-4);
+    g.fillStyle=INK2;g.font='400 11px ui-sans-serif,system-ui,sans-serif';
+    g.fillText(verdict?'both conditions hold':'either failure is enough',30,y+16);
+    g.restore();
+  }
+  function upd(){
+    const B=build();
+    const verdict=B.gap<0.02&&B.isProduct;
+    vv.textContent=verdict?'independent':'not independent';
+    vv.className='pill '+(verdict?'ok':'warn');
+    let t='';
+    if(!B.isProduct&&dens==='const') t='The density is <b>constant</b> on this support and the variables are still dependent — the shape, not the height, carries the information. This is Example 4.';
+    else if(!B.isProduct) t='The support is not a product of intervals, so independence fails on condition 2 regardless of the algebra.';
+    else if(B.gap>=0.02) t='The support is a rectangle, so condition 2 holds — but the density does not factorise into a function of <span class="fx">x</span> times a function of <span class="fx">y</span>.';
+    else t='Both conditions hold: the density separates and the support is a rectangle. Note this is the <em>only</em> combination that gives independence.';
+    why.innerHTML=t;
+    render(ca,drawRegion);render(cb,drawChecks);
+  }
+  REG.push({cv:ca,draw:drawRegion});REG.push({cv:cb,draw:drawChecks});
+  shp.addEventListener('click',function(e){const b=e.target.closest('button');if(!b)return;
+    shape=b.dataset.s;[].forEach.call(shp.children,function(c){c.setAttribute('aria-pressed',c===b);});upd();});
+  dns.addEventListener('click',function(e){const b=e.target.closest('button');if(!b)return;
+    dens=b.dataset.d;[].forEach.call(dns.children,function(c){c.setAttribute('aria-pressed',c===b);});upd();});
+  upd();
+})();
+
+/* =====================================================================
+   DEMO 9 — the cube, sliced, and checked by simulation
+   ===================================================================== */
+(function(){
+  const ca=document.getElementById('c9a'),cb=document.getElementById('c9b');if(!ca)return;
+  const sl=document.getElementById('d9n'),nv=document.getElementById('d9nv');
+  const est=document.getElementById('d9est'),se=document.getElementById('d9se');
+  const btn=document.getElementById('d9new');
+  function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+  let seed=12345,series=[];
+  function simulate(n){
+    const rnd=mulberry(seed);let hit=0;series=[];
+    const step=Math.max(1,Math.floor(n/260));
+    for(let i=1;i<=n;i++){
+      const x=rnd(),y=rnd(),z=rnd();
+      if(x>=y*z)hit++;
+      if(i%step===0)series.push({n:i,p:hit/i});
+    }
+    return hit/n;
+  }
+  function drawSlice(g,w,h){
+    const N=64,dx=1/N;
+    const S=sq(w,h,56,24,80,60);
+    const m=mk(S.ox,S.oy,S.size,S.size,0,1,0,1);
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+      const y=(i+0.5)*dx,z=(j+0.5)*dx;
+      const v=1-y*z;
+      g.fillStyle='rgba(194,106,6,'+(0.04+0.92*Math.pow(v,0.45)).toFixed(3)+')';
+      g.fillRect(m.X(i*dx),m.Y((j+1)*dx),m.X(dx)-m.X(0)+0.7,m.Y(0)-m.Y(dx)+0.7);
+    }
+    axes(g,m,'y','z',{nx:2,ny:2});
+    g.strokeStyle='rgba(15,27,45,.16)';g.lineWidth=1;
+    g.strokeRect(Math.round(m.px)+0.5,Math.round(m.py)+0.5,m.pw-1,m.ph-1);
+    tag(g,m.px+m.pw-8,m.py+16,'height = 1 − yz',AMBER,'right');
+    tag(g,m.px+m.pw-8,m.py+33,'volume = ¾',AMBER,'right');
+  }
+  function drawConv(g,w,h){
+    const m=mk(56,22,w-80,h-64,0,1,0,1);
+    axes(g,m,'fraction of samples','running estimate');
+    line(g,m.px,m.Y(0.75),m.px+m.pw,m.Y(0.75),'rgba(21,128,61,.75)',1.6,[6,4]);
+    tag(g,m.px+8,m.Y(0.75)-11,'exact 0.7500',GREEN,'left');
+    if(series.length>1){
+      g.beginPath();
+      series.forEach(function(p,i){
+        const sx=m.px+m.pw*(i/(series.length-1)),sy=m.Y(Math.max(0,Math.min(1,p.p)));
+        if(i===0)g.moveTo(sx,sy);else g.lineTo(sx,sy);});
+      g.strokeStyle=BLUE;g.lineWidth=1.9;g.stroke();
+    }
+  }
+  function upd(){
+    const n=+sl.value;nv.textContent=n;
+    const p=simulate(n);
+    est.textContent=p.toFixed(4);
+    const s=Math.sqrt(0.75*0.25/n);
+    se.textContent=s.toFixed(4);
+    render(ca,drawSlice);render(cb,drawConv);
+  }
+  REG.push({cv:ca,draw:drawSlice});REG.push({cv:cb,draw:drawConv});
+  sl.addEventListener('input',upd);
+  btn.addEventListener('click',function(){seed=Math.floor(Math.random()*1e9);upd();});
+  upd();
+})();
+</script>
+
+
+</body>
+</html>

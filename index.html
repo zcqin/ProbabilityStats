@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability &amp; Statistics — MATH2010 · Interactive Lecture Notes</title>
+<meta name="description" content="MATH2010 Probability and Statistics as an open course: 24 self-contained interactive lecture pages covering 26 numbered lectures, each with notes, worked examples, exercises and live demonstrations.">
+<meta name="author" content="Chu Thi Mai Hong, Zengchang Qin (PhD)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17202a; --ink-soft:#4c5866; --ink-faint:#7c8794;
+  --paper:#fbfaf6; --card:#ffffff; --line:#e4e0d6; --line-soft:#eeeae1;
+  --accent:#2450c8; --accent-soft:#eef2ff; --gold:#a4761a; --gold-soft:#fdf6e3;
+  --teal:#0d6f78;
+  --serif:"Newsreader","Iowan Old Style",Georgia,"Times New Roman",serif;
+  --display:"Fraunces","Newsreader",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.68;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.measure{max-width:760px}
+
+/* hero */
+.hero{position:relative;padding:64px 0 44px;border-bottom:1px solid var(--line);overflow:hidden;
+  background:
+    radial-gradient(900px 320px at 8% -30%,#e9eefc 0%,rgba(233,238,252,0) 62%),
+    radial-gradient(760px 300px at 92% -20%,#fbf1d8 0%,rgba(251,241,216,0) 58%),
+    linear-gradient(180deg,#fffefb 0%,var(--paper) 100%);}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.eyebrow .dot{width:4px;height:4px;border-radius:50%;background:var(--gold)}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(38px,6vw,64px);line-height:1.04;letter-spacing:-.015em;margin:18px 0 14px}
+h1 .q{font-style:italic;color:var(--accent)}
+.lede{font-size:clamp(18px,2.1vw,21px);color:var(--ink-soft);max-width:660px;margin:0 0 26px}
+.lede b{color:var(--ink);font-weight:600}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{font-family:var(--mono);font-size:12.5px;text-decoration:none;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:rgba(255,255,255,.65);transition:border-color .15s,color .15s,background .15s}
+.jump a:hover{border-color:var(--accent);color:var(--accent);background:#fff}
+.hero-mark{position:absolute;right:24px;top:56px;width:300px;opacity:.9;pointer-events:none}
+@media(max-width:900px){.hero-mark{display:none}}
+@media(max-width:560px){.sec-head{flex-direction:column;gap:6px;align-items:flex-start}}
+
+/* sections */
+main{padding:8px 0 10px}
+.section{padding:46px 0 6px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:22px}
+.sec-no{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.sec-head h2{font-family:var(--display);font-weight:500;font-size:clamp(23px,2.6vw,30px);margin:0;letter-spacing:-.01em}
+.intro{color:var(--ink-soft);max-width:720px;margin:0 0 26px}
+
+/* cards */
+.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.chapters{grid-template-columns:1fr}}
+.ch{position:relative;display:flex;flex-direction:column;gap:8px;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px 16px;box-shadow:0 1px 2px rgba(23,32,42,.04),0 12px 30px -24px rgba(23,32,42,.55);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.ch:hover{transform:translateY(-2px);border-color:#c9cfdf;box-shadow:0 2px 4px rgba(23,32,42,.05),0 20px 40px -26px rgba(23,32,42,.6)}
+.ch .no{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.ch h3{font-family:var(--display);font-weight:500;font-size:22px;line-height:1.22;margin:0;letter-spacing:-.005em}
+.ch p{margin:0;color:var(--ink-soft);font-size:16.5px;line-height:1.6}
+.ch .meta{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--ink-faint)}
+.ch .go{color:var(--accent);opacity:0;transition:opacity .16s}
+.ch:hover .go{opacity:1}
+.ch.gap{background:transparent;border-style:dashed;box-shadow:none;cursor:default}
+.ch.gap:hover{transform:none;border-color:var(--line)}
+.ch.gap .no{color:var(--ink-faint)}
+.ch.gap h3{color:var(--ink-soft)}
+
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:54px;padding:28px 0 46px;color:var(--ink-faint);font-size:15px}
+footer .row{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:baseline}
+footer b{color:var(--ink-soft);font-weight:600}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">One course <span class="dot"></span> 26 lectures <span class="dot"></span> interactive <span class="dot"></span> open source</div>
+    <h1>Probability <span class="q">&amp;</span> Statistics</h1>
+    <p class="lede">MATH2010 from counting to hypothesis tests: <b>twenty-four self-contained lecture pages covering twenty-six numbered lectures</b>, each carrying the notes, the worked examples, a set of exercises and live demonstrations you can drag — every figure drawn in the browser, nothing to install.</p>
+    <nav class="jump" aria-label="Parts">
+      <a href="#part1">Part I · Foundations</a>
+      <a href="#part2">Part II · Random variables</a>
+      <a href="#part3">Part III · Joint distributions</a>
+      <a href="#part4">Part IV · Expectation &amp; limits</a>
+      <a href="#part5">Part V · Inference</a>
+    </nav>
+  </div>
+  <div class="hero-mark" aria-hidden="true">
+    <svg viewBox="0 0 320 160" fill="none">
+      <path d="M14 132 H306 M168 138 V12" stroke="#c7c0b2" stroke-width="1.2"/>
+      <path d="M24 132 C70 132 96 124 116 92 C136 60 150 34 168 34 C186 34 200 60 220 92 C240 124 266 132 312 132" stroke="#2450c8" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M24 132 C70 132 96 124 116 92 C136 60 150 34 168 34 L168 132 Z" fill="#2450c8" fill-opacity=".09"/>
+      <path d="M168 34 V132" stroke="#a4761a" stroke-width="1.4" stroke-dasharray="5 5"/>
+      <path d="M116 92 H220" stroke="#0d6f78" stroke-width="1.2" stroke-dasharray="4 5"/>
+      <text x="176" y="26" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="15" fill="#a4761a">&#956;</text>
+      <text x="226" y="88" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="15" fill="#0d6f78">&#963;</text>
+    </svg>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="section" id="part1">
+  <div class="sec-head"><span class="sec-no">Part I</span><h2>Foundations: counting, sets and axioms</h2></div>
+  <p class="intro">Where a probability comes from: a denominator you have to count, a language of events, and three axioms that turn counting into a measure.</p>
+  <div class="chapters">
+    <a class="ch" href="lecture01-02-counting-sets-axioms.html">
+      <span class="no">Lecture 1–2</span>
+      <h3>Counting, Sets, and the Axioms of Chance</h3>
+      <p>What counts as a probability: the three counting rules derived from one question, the algebra of events and set notation, and the axioms as the definition of a measure.</p>
+      <span class="meta"><span>12 sections · 7 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture03-04-counting-to-belief.html">
+      <span class="no">Lecture 3–4</span>
+      <h3>From Counting to Belief: Probability, Data and Bayes' Rule</h3>
+      <p>Conditional probability, independence, the law of total probability and Bayes in three forms, then the bridge into sampling and data — closed by the Steve the Librarian puzzle.</p>
+      <span class="meta"><span>17 sections · 8 demos</span><span class="go">Open →</span></span>
+    </a>
+  </div>
+</section>
+
+<section class="section" id="part2">
+  <div class="sec-head"><span class="sec-no">Part II</span><h2>Random variables and their distributions</h2></div>
+  <p class="intro">A random variable turns an outcome into a number. From there: the p.m.f., expectation, variance, the standard discrete families, and the move from counting to measuring.</p>
+  <div class="chapters">
+    <a class="ch" href="lecture05-descriptive-statistics.html">
+      <span class="no">Lecture 5</span>
+      <h3>Descriptive Statistics: Presenting and Summarising Data</h3>
+      <p>Twenty numbers in a table: which chart makes which claim, then mean, median, mode, quartiles, variance and standard deviation — with a correction to the slide's own arithmetic.</p>
+      <span class="meta"><span>11 sections · 6 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture06-random-variables-expectation-variance.html">
+      <span class="no">Lecture 6</span>
+      <h3>Random Variables, Expectation and Variance</h3>
+      <p>A random variable is a function; its p.m.f. is a record of which outcomes share a value. Expectation as centre of mass, E[g(X)] proved in five steps, and variance derived line by line.</p>
+      <span class="meta"><span>12 sections · 7 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture07-bernoulli-and-binomial.html">
+      <span class="no">Lecture 7</span>
+      <h3>The Bernoulli and Binomial Random Variables</h3>
+      <p>The two most useful discrete variables, built pattern by pattern: the n = 3 p.m.f. read for structure, and both proofs that E[X] = nλ — only the variance needs independence.</p>
+      <span class="meta"><span>11 sections · 5 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture08-binomial-to-poisson.html">
+      <span class="no">Lecture 8</span>
+      <h3>The Binomial and Poisson Random Variables</h3>
+      <p>One limit joins them: hold λ = np fixed and let n grow. Rescaling rates, the Poisson process as arrivals on a timeline, memorylessness, and with or without replacement.</p>
+      <span class="meta"><span>10 sections · 6 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture09-notes-and-interactive-demos.html">
+      <span class="no">Lecture 9</span>
+      <h3>Expectation, Variance and the Distribution Function</h3>
+      <p>The rules for aX + b proved both ways, then the representational shift: the c.d.f. as a staircase whose jumps are the p.m.f., and the Poisson ratio machine.</p>
+      <span class="meta"><span>14 sections · 6 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture10-continuous-random-variables.html">
+      <span class="no">Lecture 10</span>
+      <h3>Continuous Random Variables and Densities</h3>
+      <p>Why P(X = a) is always zero, what a density is when it is not a probability, the normalising constant found by integration, and the c.d.f. as accumulated area.</p>
+      <span class="meta"><span>12 sections · 6 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture11-normal-and-uniform.html">
+      <span class="no">Lecture 11</span>
+      <h3>The Normal Distribution</h3>
+      <p>The two dials behind the bell — μ and σ — standardisation, the empirical rule read as probabilities, and the costs of using a normal for a quantity that is not one.</p>
+      <span class="meta"><span>12 sections · 6 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture12-continuous-random-variables.html">
+      <span class="no">Lecture 12</span>
+      <h3>Continuous Random Variables: Uniform, Exponential, Normal</h3>
+      <p>The three families the rest of the course is built on, with seven panels aimed at specific misreadings: a density above 1, memorylessness, and the shape a histogram only shows at high resolution.</p>
+      <span class="meta"><span>11 sections · 7 demos</span><span class="go">Open →</span></span>
+    </a>
+  </div>
+</section>
+
+<section class="section" id="part3">
+  <div class="sec-head"><span class="sec-no">Part III</span><h2>Functions of random variables and joint distributions</h2></div>
+  <p class="intro">What happens to a distribution when you measure the same outcomes on another axis — and when you measure two things at once.</p>
+  <div class="chapters">
+    <a class="ch" href="lecture13-functions-of-a-random-variable.html">
+      <span class="no">Lecture 13</span>
+      <h3>Functions of a Random Variable</h3>
+      <p>Y = g(X): grouping lumps in the discrete case, then the stretch factor |g′| in the continuous case — why the derivative is not decoration, and where the c.d.f. method replaces inversion.</p>
+      <span class="meta"><span>12 sections · 8 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture14-jointly-distributed-random-variables.html">
+      <span class="no">Lecture 14</span>
+      <h3>Jointly Distributed Random Variables</h3>
+      <p>Joint tables and densities, marginals by summing, the rectangle formula for the four corners, the triangle that is constant on its support and still dependent, and a test that measures the gap.</p>
+      <span class="meta"><span>15 sections · 9 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture15-sums-of-independent-random-variables.html">
+      <span class="no">Lecture 15</span>
+      <h3>Sums of Independent Random Variables</h3>
+      <p>One recipe — convolution — applied four times: diagonals for dice, the unit square for two uniforms, the normal family, and why two uniforms do not add to a uniform.</p>
+      <span class="meta"><span>12 sections · 7 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture16-conditional-distributions.html">
+      <span class="no">Lecture 16</span>
+      <h3>Conditional Distributions</h3>
+      <p>One operation in every setting: keep the slice where the condition holds, rescale it until it sums to one. Discrete, continuous, the multiplication rule, and a one-cell test for independence.</p>
+      <span class="meta"><span>10 sections · 6 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture17-change-of-variables-jacobian.html">
+      <span class="no">Lecture 17</span>
+      <h3>Joint Distributions of Functions of Random Variables: the Jacobian</h3>
+      <p>The bivariate change-of-variables formula: the determinant as area scale, why it enters as a reciprocal, and both worked examples — the parallelogram and the ellipse in two stages.</p>
+      <span class="meta"><span>11 sections · 9 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture18-notes-and-interactive-demos.html">
+      <span class="no">Lecture 18</span>
+      <h3>Expectation of Functions of Random Variables</h3>
+      <p>One formula, stated once for the discrete case and once for the continuous: E[g(X,Y)] is a double sum or double integral weighted by the joint distribution — including the distance on a square.</p>
+      <span class="meta"><span>11 sections · 6 demos</span><span class="go">Open →</span></span>
+    </a>
+  </div>
+</section>
+
+<section class="section" id="part4">
+  <div class="sec-head"><span class="sec-no">Part IV</span><h2>Covariance, conditional expectation, generating functions and limits</h2></div>
+  <p class="intro">Four tools from here on: how two variables move together, averaging inside a slice, encoding every moment in one function, and bounding what a mean alone can promise.</p>
+  <div class="chapters">
+    <a class="ch" href="lecture19-covariance.html">
+      <span class="no">Lecture 19</span>
+      <h3>Covariance</h3>
+      <p>The product of the two centred deviations, averaged: the identity Cov(X, Y) = E[XY] − E[X]E[Y] proved by linearity, why independence forces zero covariance while the converse fails, the rules for sums, and Var(X + Y) with its correction term.</p>
+      <span class="meta"><span>10 sections · 6 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture20-conditional-expectation.html">
+      <span class="no">Lecture 20</span>
+      <h3>Conditional Expectation</h3>
+      <p>How to average inside one slice of the sample space, the tower property proved line by line, and why averaging the slice-averages returns the whole average — with a card game worked three ways.</p>
+      <span class="meta"><span>11 sections · 5 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture21-moment-generating-functions.html">
+      <span class="no">Lecture 21</span>
+      <h3>Moment Generating Functions</h3>
+      <p>M(t) = E[e<sup>tX</sup>] carries every moment inside it and turns a sum into a product. The table for five families, uniqueness, and the domain restrictions that are part of the answer.</p>
+      <span class="meta"><span>12 sections · 7 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture22-markov-chebyshev-wll.html">
+      <span class="no">Lecture 22</span>
+      <h3>Markov, Chebyshev and the Weak Law of Large Numbers</h3>
+      <p>What survives when you know only a mean, or a mean and a variance: two bounds, the fact that Chebyshev is Markov applied to (X−μ)², and the law that makes averages settle down.</p>
+      <span class="meta"><span>10 sections · 7 demos</span><span class="go">Open →</span></span>
+    </a>
+  </div>
+</section>
+
+<section class="section" id="part5">
+  <div class="sec-head"><span class="sec-no">Part V</span><h2>Inference: confidence intervals and hypothesis tests</h2></div>
+  <p class="intro">The data no longer answer a question you invented — they answer a question you wrote down in advance. Four lectures: an interval for a proportion, an interval for a mean, and tests for one and for two samples.</p>
+  <div class="chapters">
+    <a class="ch" href="lecture23-confidence-interval-proportion.html">
+      <span class="no">Lecture 23</span>
+      <h3>A Confidence Interval for a Proportion</h3>
+      <p>Coding each person as 1 or 0 so that p̂ becomes an average, the CLT pivot with its honest conditions, the interval and its margin, and the sample size that buys a given width.</p>
+      <span class="meta"><span>11 sections · 7 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture24-confidence-intervals-means.html">
+      <span class="no">Lecture 24</span>
+      <h3>Confidence Intervals for Means</h3>
+      <p>Four juice companies claim the same average and only one is worth believing: the LLN, the CLT, the z-interval for a mean, and Student's t when σ is unknown — with critical values computed, not looked up.</p>
+      <span class="meta"><span>11 sections · 8 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture25-hypothesis-one-sample.html">
+      <span class="no">Lecture 25</span>
+      <h3>Hypothesis Tests with One Sample</h3>
+      <p>A claim is on the table before the data arrive: H₀ and the always-keep-the-equals rule, the test statistic against μ₀, rejection regions at three α for three tails, and the baker's-bread cases worked in full.</p>
+      <span class="meta"><span>11 sections · 6 demos</span><span class="go">Open →</span></span>
+    </a>
+    <a class="ch" href="lecture26-hypothesis-two-samples.html">
+      <span class="no">Lecture 26</span>
+      <h3>Hypothesis Testing with Two Samples</h3>
+      <p>The claim is now about a difference between two populations: variances add in the standard error, a nonzero difference stays in the numerator, and the floor-wax data give different answers at n = 20 and n = 100.</p>
+      <span class="meta"><span>10 sections · 5 demos</span><span class="go">Open →</span></span>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span>MATH2010 · Probability and Statistics · <b>Chu Thi Mai Hong &amp; Zengchang Qin (PhD)</b></span>
+    <span>24 pages · 160 interactive demonstrations · every page works offline</span>
+  </div>
+</footer>
+
+</body>
+</html>
+
+
+
+

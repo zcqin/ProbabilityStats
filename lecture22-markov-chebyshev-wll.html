@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lecture 22 — Markov, Chebyshev &amp; the Weak Law of Large Numbers | MATH2010</title>
+<style>
+/* ---------- design tokens ---------- */
+:root{
+  --ink:#17202a;
+  --ink-soft:#4c5866;
+  --ink-faint:#7c8794;
+  --paper:#fbfaf6;
+  --card:#ffffff;
+  --line:#e4e0d6;
+  --line-soft:#eeeae1;
+  --accent:#2450c8;
+  --accent-soft:#eef2ff;
+  --gold:#a4761a;
+  --gold-soft:#fdf6e3;
+  --teal:#0d6f78;
+  --teal-soft:#e6f4f4;
+  --green:#2c6e4f;
+  --green-soft:#eaf5ee;
+  --red:#b23c2e;
+  --red-soft:#fdeeeb;
+  --violet:#5b3fa8;
+  --violet-soft:#f2eefc;
+  --ui:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --math:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,Georgia,serif;
+  --shadow:0 1px 2px rgba(23,32,42,.05),0 10px 30px -22px rgba(23,32,42,.5);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--serif);font-size:17.5px;line-height:1.72;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:#ffe9a8}
+
+/* ---------- progress ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),#6f8ff0);z-index:60;transition:width .1s linear}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
+  radial-gradient(1200px 380px at 12% -30%,#e9eefc 0%,rgba(233,238,252,0) 60%),
+  radial-gradient(900px 340px at 92% -10%,#fbf1d8 0%,rgba(251,241,216,0) 55%),
+  linear-gradient(180deg,#fffefb 0%,var(--paper) 100%);}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(23,32,42,.055) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.5;
+  mask-image:linear-gradient(180deg,#000 0%,transparent 85%);}
+.hero-inner{max-width:960px;margin:0 auto;padding:52px 24px 30px;position:relative;z-index:1}
+.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:var(--ui);font-size:11.5px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:22px}
+.chip{background:var(--ink);color:#fff;padding:5px 10px;border-radius:999px;letter-spacing:.1em;font-weight:600}
+.dot{width:3px;height:3px;border-radius:50%;background:#c7c0b2}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,6vw,62px);line-height:1.02;
+  letter-spacing:-.022em;margin:0 0 14px;max-width:18ch}
+.hero-sub{font-size:19px;color:var(--ink-soft);max-width:56ch;margin:0;line-height:1.55}
+.hero-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;
+  margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+.byline{font-family:var(--ui);font-size:13px;color:var(--ink-faint);letter-spacing:.01em}
+.byline strong{color:var(--ink);font-weight:650}
+.hero-stats{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft)}
+.hero-stats span{border:1px solid var(--line);background:#fff;padding:5px 10px;border-radius:999px}
+
+/* ---------- layout ---------- */
+.page{max-width:960px;margin:0 auto;padding:0 24px 140px;display:grid;
+  grid-template-columns:200px minmax(0,1fr);gap:52px;align-items:start}
+@media (max-width:940px){.page{grid-template-columns:1fr;gap:0;padding:0 22px 100px}.toc{display:none}}
+
+.toc{position:sticky;top:26px;padding-top:46px;font-family:var(--ui);font-size:12.5px;line-height:1.45}
+.toc-title{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:12px}
+.toc a{display:block;color:var(--ink-soft);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line-soft);
+  transition:all .15s}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:650}
+.toc a span{color:#b6ae9d;margin-right:6px;font-variant-numeric:tabular-nums}
+.toc-foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:11.5px}
+
+main{padding-top:46px;min-width:0}
+section{margin-bottom:64px;scroll-margin-top:24px}
+.kicker{font-family:var(--ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);font-weight:650;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+.kicker::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#cfd8f5,transparent)}
+h2{font-weight:600;font-size:clamp(27px,3.3vw,35px);line-height:1.14;letter-spacing:-.018em;margin:0 0 18px}
+h3{font-weight:600;font-size:20.5px;line-height:1.3;letter-spacing:-.008em;margin:34px 0 10px}
+h4{font-family:var(--ui);font-weight:650;font-size:14.5px;margin:24px 0 8px;letter-spacing:.01em}
+p{margin:0 0 15px}
+a{color:var(--accent)}
+.lead{font-size:19px;color:#37424f;line-height:1.62}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin:0 0 8px}
+li::marker{color:#b3aa97}
+strong{font-weight:650}
+em{font-style:italic;color:#2b3644}
+hr{border:0;border-top:1px solid var(--line);margin:38px 0}
+
+/* ---------- inline math ---------- */
+.m{font-family:var(--math);font-style:italic;white-space:nowrap}
+.m .up{font-style:normal}
+.eq{display:block;text-align:center;font-family:var(--math);font-size:1.08em;margin:20px 0;line-height:2.1;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.eq.small{font-size:.98em;line-height:1.9}
+.eq .lbl{font-family:var(--ui);font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-left:12px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .22em;font-size:.94em;line-height:1.18}
+.frac>span:first-child{border-bottom:1.2px solid currentColor;padding:0 .32em .1em}
+.frac>span:last-child{padding:.12em .32em 0}
+.sm{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .16em;line-height:1}
+.sm .top{font-size:.56em;font-style:normal;line-height:1.1}
+.sm .sig{font-size:1.5em;line-height:1;font-style:normal}
+.sm .sig.int{font-size:1.85em;transform:translateY(1px)}
+.sm .bot{font-size:.56em;font-style:normal;line-height:1.1}
+.op{font-style:normal;padding:0 .12em}
+.opx{font-style:normal;padding:0 .12em;color:#8a7f68}
+.paren{font-style:normal}
+.note-inline{font-family:var(--ui);font-style:normal;font-size:13px;color:var(--ink-faint)}
+
+/* ---------- callouts ---------- */
+.box{border-radius:12px;padding:16px 18px;margin:22px 0;border:1px solid;position:relative;font-size:16.5px}
+.box p:last-child{margin-bottom:0}
+.box .bt{font-family:var(--ui);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  display:block;margin-bottom:7px}
+.insight{background:var(--accent-soft);border-color:#d5ddfb}
+.insight .bt{color:var(--accent)}
+.warn{background:var(--gold-soft);border-color:#f0e2bd}
+.warn .bt{color:var(--gold)}
+.check{background:var(--green-soft);border-color:#cfe6d7}
+.check .bt{color:var(--green)}
+.beyond{background:var(--violet-soft);border-color:#ddd4f6}
+.beyond .bt{color:var(--violet)}
+.def{background:#fff;border-color:var(--line);border-left:4px solid var(--accent);box-shadow:var(--shadow)}
+
+/* ---------- demo panels ---------- */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;margin:26px 0}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:13px 18px;border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg,#fdfdfb,#f8f7f2)}
+.badge{font-family:var(--ui);font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);background:#eaeffd;padding:6px 9px;border-radius:6px;white-space:nowrap}
+.demo-title{font-family:var(--ui);font-size:13.5px;font-weight:650;color:#26303c}
+.demo-body{padding:18px}
+.demo-cap{font-size:14.5px;color:var(--ink-soft);margin-top:12px;padding-left:12px;border-left:3px solid #e3c98b;line-height:1.55}
+.demo-cap strong{color:var(--ink)}
+.hint{font-family:var(--ui);font-size:11.5px;color:var(--ink-faint);letter-spacing:.01em}
+.sw-hint{display:none}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{font-family:var(--ui);font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:8px;
+  border:1px solid #d9d4c8;background:#fff;color:#26303c;cursor:pointer;transition:all .16s;letter-spacing:.01em}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px -8px rgba(23,32,42,.6);border-color:#c9c2b2}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1c41a8;border-color:#1c41a8}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink-faint)}
+.btn.ghost:hover{color:var(--ink);box-shadow:none;background:#f4f2ec}
+.btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:3px;background:#e0dbcf;flex:1 1 150px;min-width:120px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:var(--accent);border:2px solid #fff;box-shadow:0 1px 4px rgba(36,80,200,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--accent);
+  border:2px solid #fff;box-shadow:0 1px 4px rgba(36,80,200,.5);cursor:pointer}
+.slab{font-family:var(--ui);font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:9px;flex:1 1 220px}
+.slab b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;min-width:52px;display:inline-block}
+
+/* readouts */
+.readout{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stat{flex:1 1 108px;background:#fbfaf6;border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px}
+.stat .k{font-family:var(--ui);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:3px}
+.stat .v{font-family:var(--ui);font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;color:#1d2734}
+.stat .v small{font-size:12px;color:var(--ink-faint);font-weight:500}
+.stat.hi{background:#f4f7ff;border-color:#d8e0fb}
+.stat.ok{background:var(--green-soft);border-color:#cfe6d7}
+
+canvas{display:block;width:100%;height:auto;border-radius:8px}
+.chartbox{background:#fdfdfb;border:1px solid var(--line-soft);border-radius:10px;padding:8px;margin-top:14px}
+
+/* generic data table */
+.dt-wrap{overflow-x:auto;padding:2px 0}
+table.dt{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--ui);font-size:12.5px;
+  font-variant-numeric:tabular-nums;background:#fff;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden}
+table.dt th,table.dt td{padding:8px 11px;text-align:right;border-bottom:1px solid var(--line-soft)}
+table.dt th:first-child,table.dt td:first-child{text-align:left}
+table.dt thead th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:700;background:#faf9f4;border-bottom:1.5px solid var(--line)}
+table.dt tbody tr:last-child td{border-bottom:0}
+table.dt td.num{font-variant-numeric:tabular-nums}
+table.dt .good{color:var(--green);font-weight:650}
+table.dt .bad{color:var(--red);font-weight:650}
+
+/* legend */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft);margin-top:8px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:5px}
+.legend i.dash{height:0;border-top:2px dashed #26303c}
+
+/* lookup game */
+.game{margin-top:6px}
+.gitem{border-top:1px solid var(--line-soft);padding:13px 0}
+.gitem:first-child{border-top:0}
+.gitem .gq{font-family:var(--ui);font-size:13px;color:var(--ink-soft);margin-bottom:7px}
+.gitem .gq .gm{font-family:var(--math);font-size:15px;color:var(--ink);font-style:italic}
+.gopts{display:flex;gap:7px;flex-wrap:wrap}
+.gopt{font-family:var(--ui);font-size:12px;padding:6px 10px;border-radius:7px;border:1px solid var(--line);
+  background:#fff;cursor:pointer;transition:all .15s;color:#2b3644}
+.gopt:hover{border-color:#bcc9ee;background:#fafbff}
+.gopt.ok{border-color:#8ec6a5;background:#eef8f1;font-weight:650;color:#20573c}
+.gopt.no{border-color:#e3a99f;background:#fdf0ed;color:#8d2f22}
+.gwhy{font-family:var(--ui);font-size:11.5px;color:var(--ink-faint);margin-top:6px;display:none;line-height:1.5}
+.gwhy.show{display:block}
+
+/* quiz */
+.q{border-top:1px solid var(--line-soft);padding:16px 0}
+.q:first-of-type{border-top:0}
+.q .qt{font-weight:600;margin-bottom:9px;font-size:16px}
+.q .opt{display:block;font-family:var(--ui);font-size:13.5px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;
+  margin-bottom:6px;cursor:pointer;transition:all .15s;background:#fff}
+.q .opt:hover{border-color:#bcc9ee;background:#fafbff}
+.q .opt input{margin-right:8px}
+.q .opt.correct{border-color:#8ec6a5;background:#eef8f1}
+.q .opt.wrong{border-color:#e3a99f;background:#fdf0ed}
+.q .fb{font-size:13.5px;font-family:var(--ui);color:var(--ink-soft);margin-top:6px;display:none}
+.q .fb.show{display:block}
+.score{font-family:var(--ui);font-size:14px;font-weight:650;margin-top:12px}
+
+/* exercise */
+details.ex{border:1px solid var(--line);border-radius:11px;background:#fff;margin:12px 0;overflow:hidden;box-shadow:0 1px 2px rgba(23,32,42,.03)}
+details.ex>summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:16px;list-style:none;display:flex;gap:11px;align-items:baseline}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary::before{content:"▸";color:var(--accent);font-size:12px;transition:transform .2s;display:inline-block}
+details.ex[open]>summary::before{transform:rotate(90deg)}
+details.ex>summary .num{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-faint)}
+details.ex .sol{padding:2px 18px 16px;border-top:1px dashed var(--line-soft);margin-top:0;font-size:16px}
+details.ex .sol::before{content:"Solution";display:block;font-family:var(--ui);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--green);font-weight:700;margin:14px 0 6px}
+
+/* summary sheet */
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.sheet{grid-template-columns:1fr}}
+.sheet .cell{border:1px solid var(--line);border-radius:11px;padding:14px 16px;background:#fff}
+.sheet .cell .t{font-family:var(--ui);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:700;margin-bottom:8px}
+.sheet .cell .eq{margin:6px 0;font-size:.98em}
+.sheet .m{white-space:normal}
+
+/* derivation */
+.deriv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 20px;margin:22px 0}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:16px;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.drow:last-child{border-bottom:0}
+.deq{font-family:var(--math);font-size:1.03em;line-height:1.9;text-align:left;padding-left:6px;overflow-x:auto}
+.dnote{font-family:var(--ui);font-size:11px;line-height:1.45;letter-spacing:.01em;color:#9b9484;
+  text-align:right;font-weight:600}
+@media (max-width:700px){.drow{grid-template-columns:1fr;gap:2px}.dnote{text-align:left;padding-bottom:4px}}
+
+/* misc */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+.mini{font-size:14px;color:var(--ink-soft);font-family:var(--ui);line-height:1.55}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tag{font-family:var(--ui);font-size:11px;letter-spacing:.03em;color:var(--ink-soft);background:#f1eee6;border-radius:5px;padding:3px 8px}
+
+@media (max-width:640px){
+  .hero-meta{font-size:10.5px;letter-spacing:.07em}
+  .hero-meta .dot{display:none}
+  .hero-stats{font-size:10.5px}
+  .demo-head{flex-direction:column;align-items:flex-start;gap:9px}
+  .demo-body{padding:14px}
+  .demo-title{font-size:12.5px;line-height:1.35}
+  table.dt{font-size:11px;min-width:600px}
+  table.dt th,table.dt td{padding:6px 7px}
+  table.dt th:nth-child(3),table.dt td:nth-child(3){min-width:118px}
+  .dt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .sw-hint{display:block !important;margin:0 0 8px}
+  .stat{flex:1 1 44%}
+  .stat .v{font-size:17px}
+  .eq{font-size:1em}
+  .m{white-space:normal}
+  .eq .m,.eq .frac,.drow .m{white-space:nowrap}
+  .drow{padding:8px 0}
+  .slab{flex:1 1 100%}
+}
+footer{border-top:1px solid var(--line);padding:30px 0 0;margin-top:60px;font-family:var(--ui);font-size:12.5px;color:var(--ink-faint);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  .toc,#progress,.hero::after{display:none}
+  .page{display:block;max-width:none}
+  .demo{break-inside:avoid;box-shadow:none}
+  body{font-size:11pt;background:#fff}
+}
+.bar{text-decoration:overline;text-decoration-thickness:1px}
+</style>
+
+<style>
+/* lecture-22 additions */
+.cards5{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+@media (max-width:700px){.cards5{grid-template-columns:1fr}}
+.mini-card{border:1px solid var(--line);border-radius:11px;background:#fff;padding:13px 15px}
+.mini-card .n{font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin-bottom:6px}
+.mini-card .ttl{font-family:var(--ui);font-size:13.5px;font-weight:650;color:#26303c;margin-bottom:6px}
+.mini-card .eq{margin:4px 0;font-size:.94em;line-height:1.7;text-align:left}
+.mini-card p{font-size:13px;font-family:var(--ui);line-height:1.5;color:var(--ink-soft);margin:6px 0 0}
+.bigineq{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin:20px 0}
+.bigineq .bi{flex:1 1 240px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:15px 16px;box-shadow:var(--shadow)}
+.bigineq .bi .h{font-family:var(--ui);font-size:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;margin-bottom:9px}
+.bigineq .bi.mk .h{color:var(--gold)}
+.bigineq .bi.ch .h{color:var(--teal)}
+.bigineq .bi .e{font-family:var(--math);font-size:1.15em;text-align:center;line-height:2}
+.bigineq .bi p{font-family:var(--ui);font-size:12.5px;color:var(--ink-soft);margin:8px 0 0;line-height:1.5}
+table.kv{width:100%;border-collapse:separate;border-spacing:0;font-family:var(--ui);font-size:13px;
+  border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#fff;margin:14px 0}
+table.kv td,table.kv th{padding:8px 12px;border-bottom:1px solid var(--line-soft);text-align:right;font-variant-numeric:tabular-nums}
+table.kv th:first-child,table.kv td:first-child{text-align:left}
+table.kv thead th{background:#faf9f4;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}
+table.kv tbody tr:last-child td{border-bottom:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft);margin-top:8px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:5px}
+.legend i.dash{height:0;border-top:2px dashed #26303c}
+.slid{font-family:var(--ui);font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:9px;flex:1 1 250px;min-width:0}
+.slid input[type=range]{flex:1 1 70px;min-width:0}
+.slid b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;min-width:56px;display:inline-block}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-meta">
+      <span class="chip">MATH2010</span>
+      <span>Probability &amp; Statistics</span><span class="dot"></span>
+      <span>Fall 2026</span><span class="dot"></span>
+      <span>Lecture 22</span>
+    </div>
+    <h1>Markov, Chebyshev &amp; the Weak Law</h1>
+    <p class="hero-sub">What you can still say about a random variable when you know almost nothing about it &mdash; only its mean, or its mean and variance &mdash; and why that thin information is enough to make averages settle down.</p>
+    <div class="hero-foot">
+      <div class="byline"><strong>Zengchang Qin</strong> (PhD) &middot; VinUniversity</div>
+      <div class="hero-stats">
+        <span>4 source slides</span><span>7 interactive demos</span><span>8 exercises</span><span>~40 min</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+<nav class="toc" id="toc">
+  <div class="toc-title">Contents</div>
+  <a href="#s1"><span>01</span>Chapter 7 in five lines</a>
+  <a href="#s2"><span>02</span>The question that changes</a>
+  <a href="#s3"><span>03</span>Markov&rsquo;s inequality</a>
+  <a href="#s4"><span>04</span>Chebyshev&rsquo;s inequality</a>
+  <a href="#s5"><span>05</span>The Weak Law</a>
+  <a href="#s6"><span>06</span>The factory example</a>
+  <a href="#s7"><span>07</span>How loose is loose</a>
+  <a href="#s8"><span>08</span>Traps</a>
+  <a href="#s9"><span>09</span>One-page summary</a>
+  <a href="#s10"><span>10</span>Practice</a>
+  <div class="toc-foot">Play with every demo before reading the paragraph under it. The paragraph only names what you just saw.</div>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <p class="kicker">&sect;1 &middot; Where we are</p>
+  <h2>Five tools, and one thing they all have in common</h2>
+
+  <p class="lead">Chapter 7 gave you five ways of getting a number out of a pair of random variables. Every one of them is an <em>exact</em> computation: feed in the full distribution and out comes the exact answer.</p>
+
+  <div class="cards5">
+    <div class="mini-card">
+      <div class="n">Tool 1</div>
+      <div class="ttl">Expectation of a function</div>
+      <div class="eq"><span class="m">E[g(X,Y)] <span class="op">=</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">y</span></span><span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">x</span></span> g(x,y) p(x,y)</span></div>
+      <p>Do not compute the distribution of <span class="m">g</span> first. Average <span class="m">g</span> directly against the joint p.m.f. This is the workhorse of the whole chapter.</p>
+    </div>
+    <div class="mini-card">
+      <div class="n">Tool 2</div>
+      <div class="ttl">Covariance</div>
+      <div class="eq"><span class="m">Cov(X,Y) <span class="op">=</span> E[(X<span class="op">&minus;</span>E[X])(Y<span class="op">&minus;</span>E[Y])]</span></div>
+      <p>Expands to <span class="m">E[XY] <span class="op">&minus;</span> E[X]E[Y]</span>. Independent <span class="m"><span class="op">&rArr;</span></span> covariance zero, but not conversely. Symmetric, bilinear, and <span class="m">Cov(X,X) <span class="op">=</span> Var(X)</span>.</p>
+    </div>
+    <div class="mini-card">
+      <div class="n">Tool 3</div>
+      <div class="ttl">Variance of a sum</div>
+      <div class="eq"><span class="m">Var(X<sub>1</sub><span class="op">+</span>X<sub>2</sub>) <span class="op">=</span> Var(X<sub>1</sub>) <span class="op">+</span> 2Cov(X<sub>1</sub>,X<sub>2</sub>) <span class="op">+</span> Var(X<sub>2</sub>)</span></div>
+      <p>The middle term is why variances add only under independence. Expand the four-term covariance rule and it falls out.</p>
+    </div>
+    <div class="mini-card">
+      <div class="n">Tool 4</div>
+      <div class="ttl">Conditional expectation</div>
+      <div class="eq"><span class="m">E[Y] <span class="op">=</span> E[E[Y <span class="op">|</span> X]]</span></div>
+      <p>Average the slice-averages. The single most used identity in the chapter, and the reason hard expectations become tractable.</p>
+    </div>
+    <div class="mini-card">
+      <div class="n">Tool 5</div>
+      <div class="ttl">Moment generating functions</div>
+      <div class="eq"><span class="m">M(t) <span class="op">=</span> E[e<sup>tX</sup>], &nbsp; E[X] <span class="op">=</span> M&prime;(0), &nbsp; E[X<sup>2</sup>] <span class="op">=</span> M&prime;&prime;(0)</span></div>
+      <p>All moments from one function, and sums become products: <span class="m">M<sub>X<span class="op">+</span>Y</sub> <span class="op">=</span> M<sub>X</sub>M<sub>Y</sub></span> under independence.</p>
+    </div>
+    <div class="mini-card" style="background:#fbfaf6;border-style:dashed">
+      <div class="n">The gap</div>
+      <div class="ttl">All five need the whole distribution</div>
+      <p>In practice you rarely have it. You have a mean from an old report, maybe a variance from a pilot study, and someone asks a question about a tail. This lecture is about what is still true.</p>
+    </div>
+  </div>
+
+  <div class="box insight">
+    <span class="bt">The change of question</span>
+    <p>Earlier the question was &ldquo;what is the probability?&rdquo;. From here on it is &ldquo;what is the <em>worst</em> the probability can be, given what I know?&rdquo;. That is a weaker question with a much stronger answer: it holds for <em>every</em> distribution with that mean, so it survives being wrong about the distribution entirely.</p>
+  </div>
+
+  <p>Two inequalities do all the work. <strong>Markov</strong> needs only nonnegativity and a mean. <strong>Chebyshev</strong> needs a mean and a variance. From Chebyshev, the <strong>Weak Law of Large Numbers</strong> follows in four lines &mdash; and that is the theorem that makes the word &ldquo;statistics&rdquo; mean something.</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <p class="kicker">&sect;2 &middot; The motivating question</p>
+  <h2>A factory, and how little you can get away with knowing</h2>
+
+  <p>Suppose a factory&rsquo;s weekly production is a random variable with mean <span class="m">50</span>. You are asked: <em>how likely is it that this week&rsquo;s production exceeds 75?</em></p>
+
+  <p>You cannot answer it. Two factories with the same mean can have wildly different tails:</p>
+
+  <div class="two">
+    <div class="box warn" style="margin:0">
+      <span class="bt">Factory A &mdash; steady</span>
+      <p>Production is almost always between 45 and 55, mean 50. Exceeding 75 is essentially impossible. The true probability might be <span class="m">0.0001</span>.</p>
+    </div>
+    <div class="box warn" style="margin:0">
+      <span class="bt">Factory B &mdash; erratic</span>
+      <p>One week in three the plant shuts down and produces 0; the rest of the time it runs at 75. Mean still 50. Exceeding 75 can happen. The true probability might be <span class="m">0.1</span>.</p>
+    </div>
+  </div>
+
+  <p>The mean alone cannot distinguish them, so no exact answer exists. But an <em>upper bound</em> does, and it must hold for both factories at once:</p>
+
+  <div class="eq"><span class="m">P(X <span class="op">&gt;</span> 75) <span class="op">&le;</span> <span class="frac"><span>E[X]</span><span>75</span></span> <span class="op">=</span> <span class="frac"><span>50</span><span>75</span></span> <span class="op">=</span> <span class="frac"><span>2</span><span>3</span></span></span></div>
+
+  <p>Which is true, and almost useless &mdash; <span class="m">2/3</span> is a very weak statement about a tail. That is the honest trade this lecture makes: universal bounds are cheap to get and loose. The surprise is that when you apply them to <em>averages of many variables</em>, loose is enough.</p>
+
+  <div class="box def">
+    <span class="bt">The three results, in one place</span>
+    <p><strong>Markov</strong> &mdash; a nonnegative variable cannot put much mass far above its mean. <strong>Chebyshev</strong> &mdash; a variable cannot stray many standard deviations from its mean often. <strong>Weak Law</strong> &mdash; an average of many independent copies strays far from the mean rarely, and as the sample grows the rare case goes to zero.</p>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <p class="kicker">&sect;3 &middot; The first inequality</p>
+  <h2>Markov: mass at large values is limited by the average</h2>
+
+  <div class="box def">
+    <span class="bt">Markov&rsquo;s inequality</span>
+    <p>If <span class="m">X</span> is a random variable taking only <strong>nonnegative</strong> values, then for any <span class="m">a <span class="op">&gt;</span> 0</span>,</p>
+    <div class="eq"><span class="m">P(X <span class="op">&ge;</span> a) <span class="op">&le;</span> <span class="frac"><span>E[X]</span><span>a</span></span></span></div>
+  </div>
+
+  <p>The intuition is a weighing argument. If the average is <span class="m">E[X]</span> and every value is nonnegative, then the amount of mass sitting at or above <span class="m">a</span> is capped: mass <span class="m">p</span> out there would already contribute <span class="m">p <span class="op">&middot;</span> a</span> to the average, so <span class="m">p</span> cannot exceed <span class="m">E[X]<span class="op">/</span>a</span>. Nonnegativity is what stops a large negative value from paying for it.</p>
+
+  <h3>The proof, in four steps</h3>
+
+  <p>The slide&rsquo;s proof is a trick worth internalising, because it recurs everywhere: replace a complicated event by an <em>indicator</em> and compare the two pointwise.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq">For <span class="m">a <span class="op">&gt;</span> 0</span>, let <span class="m">I <span class="op">=</span> 1</span> if <span class="m">X <span class="op">&ge;</span> a</span> and <span class="m">I <span class="op">=</span> 0</span> otherwise</div>
+      <div class="dnote">an indicator of the tail event</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">I <span class="op">&le;</span> <span class="frac"><span>X</span><span>a</span></span></span> &nbsp;for every outcome</div>
+      <div class="dnote">this is where <span class="m">X <span class="op">&ge;</span> 0</span> is used</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">E[I] <span class="op">&le;</span> <span class="frac"><span>E[X]</span><span>a</span></span></span></div>
+      <div class="dnote">take expectations of both sides</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">P(X <span class="op">&ge;</span> a) <span class="op">&le;</span> <span class="frac"><span>E[X]</span><span>a</span></span></span></div>
+      <div class="dnote">because <span class="m">E[I] <span class="op">=</span> P(X <span class="op">&ge;</span> a)</span></div>
+    </div>
+  </div>
+
+  <p>Step 2 is the whole proof, and it is worth checking by cases. If <span class="m">X <span class="op">&ge;</span> a</span>, then <span class="m">I <span class="op">=</span> 1</span> while <span class="m">X<span class="op">/</span>a <span class="op">&ge;</span> 1</span>: the claim reads <span class="m">1 <span class="op">&le;</span> X<span class="op">/</span>a</span>, true. If <span class="m">X <span class="op">&lt;</span> a</span>, then <span class="m">I <span class="op">=</span> 0</span> while <span class="m">X<span class="op">/</span>a <span class="op">&ge;</span> 0</span> by nonnegativity: the claim reads <span class="m">0 <span class="op">&le;</span> X<span class="op">/</span>a</span>, true. Without <span class="m">X <span class="op">&ge;</span> 0</span> the second case can fail, and so does the inequality.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 1 &middot; The indicator, point by point</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 12px">Twelve sampled outcomes of a nonnegative variable, sorted. The step is <span class="m">I</span>; the ramp is <span class="m">X<span class="op">/</span>a</span>; the dashed line is <span class="m">a</span>, which you can move.</p>
+      <div class="controls">
+        <div class="slid">threshold a = <b id="m1av">6.0</b>
+          <input type="range" id="m1a" min="1" max="14" step="0.5" value="6" aria-label="a">
+        </div>
+        <button class="btn" id="m1neg">flip: allow negative values</button>
+      </div>
+      <div class="chartbox"><canvas id="m1c" height="240"></canvas></div>
+      <div class="readout">
+        <div class="stat hi"><span class="k">fraction above a</span><span class="v" id="m1frac">0.42</span></div>
+        <div class="stat"><span class="k">E[X]/a</span><span class="v" id="m1bnd">1.05</span></div>
+        <div class="stat ok"><span class="k">bound holds?</span><span class="v" id="m1ok">yes</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the step never rises above the ramp &mdash; that is step 2 of the proof, and it holds pointwise, which is why taking expectations is safe. Switch on negative values and watch the comparison break for points left of zero: the empirical fraction above <span class="m">a</span> can then exceed <span class="m">E[X]<span class="op">/</span>a</span> outright, because a single large negative offset drags the mean down without moving the tail.</p>
+    </div>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Markov can say something false if you skip a hypothesis</span>
+    <p>Two things must be checked before you write it: <span class="m">X <span class="op">&ge;</span> 0</span> always, and <span class="m">a <span class="op">&gt;</span> 0</span>. With a signed variable, take absolute values or use Chebyshev instead. And note that if <span class="m">a <span class="op">&lt;</span> E[X]</span> the bound exceeds <span class="m">1</span> &mdash; true, and empty.</p>
+  </div>
+</section>
+
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <p class="kicker">&sect;4 &middot; The second inequality</p>
+  <h2>Chebyshev: Markov applied to a squared deviation</h2>
+
+  <div class="box def">
+    <span class="bt">Chebyshev&rsquo;s inequality</span>
+    <p>If <span class="m">X</span> has finite mean <span class="m">&mu;</span> and finite variance <span class="m">&sigma;<sup>2</sup></span>, then for any <span class="m">k <span class="op">&gt;</span> 0</span>,</p>
+    <div class="eq"><span class="m">P(<span class="op">|</span>X <span class="op">&minus;</span> &mu;<span class="op">|</span> <span class="op">&ge;</span> k) <span class="op">&le;</span> <span class="frac"><span>&sigma;<sup>2</sup></span><span>k<sup>2</sup></span></span></span></div>
+  </div>
+
+  <p>Markov applies to nonnegative variables. <span class="m">X <span class="op">&minus;</span> &mu;</span> is signed, so Markov is not available &mdash; but squaring fixes that, and squaring also converts &ldquo;far from the mean in either direction&rdquo; into one event.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq">Since <span class="m">(X <span class="op">&minus;</span> &mu;)<sup>2</sup></span> is nonnegative, apply Markov with <span class="m">a <span class="op">=</span> k<sup>2</sup></span></div>
+      <div class="dnote">the only idea in the proof</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">P((X <span class="op">&minus;</span> &mu;)<sup>2</sup> <span class="op">&ge;</span> k<sup>2</sup>) <span class="op">&le;</span> <span class="frac"><span>E[(X <span class="op">&minus;</span> &mu;)<sup>2</sup>]</span><span>k<sup>2</sup></span></span></span></div>
+      <div class="dnote">Markov, with the squared variable</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">(X <span class="op">&minus;</span> &mu;)<sup>2</sup> <span class="op">&ge;</span> k<sup>2</sup> <span class="op">&hArr;</span> <span class="op">|</span>X <span class="op">&minus;</span> &mu;<span class="op">|</span> <span class="op">&ge;</span> k</span></div>
+      <div class="dnote">same event, square root both sides</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">P(<span class="op">|</span>X <span class="op">&minus;</span> &mu;<span class="op">|</span> <span class="op">&ge;</span> k) <span class="op">&le;</span> <span class="frac"><span>E[(X <span class="op">&minus;</span> &mu;)<sup>2</sup>]</span><span>k<sup>2</sup></span></span> <span class="op">=</span> <span class="frac"><span>&sigma;<sup>2</sup></span><span>k<sup>2</sup></span></span></span></div>
+      <div class="dnote">by the definition of variance</div>
+    </div>
+  </div>
+
+  <p>Nothing is proved twice: Chebyshev is Markov in disguise. The gain is that <span class="m">k</span> is now naturally measured in standard deviations. Write <span class="m">k <span class="op">=</span> c&sigma;</span> and the bound becomes <span class="m">1<span class="op">/</span>c<sup>2</sup></span>, giving the form you will actually quote:</p>
+
+  <div class="eq"><span class="m">P(<span class="op">|</span>X <span class="op">&minus;</span> &mu;<span class="op">|</span> <span class="op">&lt;</span> c&sigma;) <span class="op">&ge;</span> 1 <span class="op">&minus;</span> <span class="frac"><span>1</span><span>c<sup>2</sup></span></span></span></div>
+
+  <div class="dt-wrap">
+    <table class="kv">
+      <thead><tr><th>c (in std devs)</th><th>k = c&sigma;</th><th>at least this much mass inside</th><th>at most outside</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>&sigma;</td><td class="good">0</td><td>1</td></tr>
+        <tr><td>2</td><td>2&sigma;</td><td class="good">0.750</td><td>0.250</td></tr>
+        <tr><td>3</td><td>3&sigma;</td><td class="good">0.889</td><td>0.111</td></tr>
+        <tr><td>4</td><td>4&sigma;</td><td class="good">0.938</td><td>0.063</td></tr>
+        <tr><td>5</td><td>5&sigma;</td><td class="good">0.960</td><td>0.040</td></tr>
+        <tr><td>10</td><td>10&sigma;</td><td class="good">0.990</td><td>0.010</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Read the first row carefully. At <span class="m">c <span class="op">=</span> 1</span> the bound says &ldquo;at least <span class="m">0</span> of the mass is within one standard deviation&rdquo;, which is true and tells you nothing. Chebyshev is only informative for <span class="m">c <span class="op">&gt;</span> 1</span>, and it only becomes sharp for large <span class="m">c</span>.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 2 &middot; The band, and what it really covers</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">Pick a distribution, then widen the band to <span class="m">c</span> standard deviations. The shaded area is the <em>exact</em> mass inside; the number to its right is what Chebyshev promises.</p>
+      <div class="controls" id="m2fam">
+        <button class="btn on" data-f="normal">Normal</button>
+        <button class="btn" data-f="exponential">Exponential</button>
+        <button class="btn" data-f="uniform">Uniform</button>
+        <button class="btn" data-f="lognormal">Lognormal</button>
+        <button class="btn" data-f="mixture">Two-point</button>
+      </div>
+      <div class="controls">
+        <div class="slid">c = <b id="m2cv">2.0</b>
+          <input type="range" id="m2c" min="0.5" max="5" step="0.1" value="2" aria-label="c">
+        </div>
+      </div>
+      <div class="chartbox"><canvas id="m2c2" height="240"></canvas></div>
+      <div class="readout">
+        <div class="stat hi"><span class="k">exact mass inside</span><span class="v" id="m2ex">0.954</span></div>
+        <div class="stat"><span class="k">Chebyshev promises</span><span class="v" id="m2cb">0.750</span></div>
+        <div class="stat ok"><span class="k">slack</span><span class="v" id="m2sl">0.204</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the exact coverage is always at least the promise &mdash; that is the theorem. How much bigger depends entirely on the shape. For the normal the promise is beaten comfortably; for the two-point distribution at <span class="m">c</span> just under <span class="m">3</span> it is almost exactly met, which is why Chebyshev cannot be improved in general. Try the lognormal: it has a long right tail, yet the bound still holds.</p>
+    </div>
+  </div>
+
+  <div class="box beyond">
+    <span class="bt">Is the constant <span class="m">1</span> in <span class="m">1<span class="op">/</span>c<sup>2</sup></span> the best possible?</span>
+    <p>Yes, for a bound that must hold for <em>every</em> distribution with that mean and variance. Take <span class="m">X</span> equal to <span class="m">&minus;&sigma;/c</span> with probability <span class="m">1<span class="op">/</span>(1<span class="op">+</span>c<sup>2</sup>)</span> and to <span class="m">c&sigma;</span> otherwise; it has mean zero and variance <span class="m">&sigma;<sup>2</sup></span>, and the mass outside the band is exactly <span class="m">1<span class="op">/</span>c<sup>2</sup></span>. So no universal bound smaller than <span class="m">1<span class="op">/</span>c<sup>2</sup></span> exists &mdash; the looseness you see on the normal is not a defect of the proof, it is the price of universality.</p>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <p class="kicker">&sect;5 &middot; The theorem</p>
+  <h2>The average of many copies lands near the mean, with probability going to one</h2>
+
+  <div class="box def">
+    <span class="bt">The Weak Law of Large Numbers</span>
+    <p>Let <span class="m">X<sub>1</sub>, X<sub>2</sub>, &hellip;</span> be independent and identically distributed, each with finite mean <span class="m">E[X<sub>i</sub>] <span class="op">=</span> &mu;</span>. Then for any <span class="m">&epsilon; <span class="op">&gt;</span> 0</span>,</p>
+    <div class="eq"><span class="m">P<span class="paren">(</span><span class="op">|</span><span class="frac"><span>X<sub>1</sub> <span class="op">+</span> &hellip; <span class="op">+</span> X<sub>n</sub></span><span>n</span></span> <span class="op">&minus;</span> &mu;<span class="op">|</span> <span class="op">&ge;</span> &epsilon;<span class="paren">)</span> <span class="op">&rarr;</span> 0 &nbsp;as <span class="m">n <span class="op">&rarr;</span> &infin;</span></span></div>
+  </div>
+
+  <p>Three features of that statement carry all the meaning, and each is easy to skip past:</p>
+
+  <ul>
+    <li><strong>It is the average that converges, not the sum.</strong> <span class="m">X<sub>1</sub> <span class="op">+</span> &hellip; <span class="op">+</span> X<sub>n</sub></span> wanders off to infinity; divided by <span class="m">n</span> it settles. Dividing by <span class="m">n</span> is the entire content.</li>
+    <li><strong>It is a statement about a probability, not about a sequence.</strong> For each fixed <span class="m">n</span>, the probability of being off by more than <span class="m">&epsilon;</span> is some number; the law says that number tends to zero. Nothing is claimed about a particular infinite run &mdash; that is the <em>strong</em> law, a different theorem.</li>
+    <li><strong><span class="m">&epsilon;</span> is fixed; <span class="m">n</span> is what varies.</strong> Reverse them and you get nonsense. The claim is &ldquo;for every tolerance, however small, the failure probability eventually goes to zero&rdquo;, not &ldquo;the error goes to zero&rdquo;.</li>
+  </ul>
+
+  <h3>The proof, under the extra assumption of finite variance</h3>
+
+  <p>The slide proves the theorem assuming <span class="m">Var(X<sub>i</sub>) <span class="op">=</span> &sigma;<sup>2</sup> <span class="op">&lt;</span> &infin;</span>. That is a genuine extra assumption &mdash; the law is true without it &mdash; but it makes the proof four lines long, using nothing but Chapter 7 and Chebyshev.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">E<span class="paren">[</span><span class="frac"><span>X<sub>1</sub><span class="op">+</span>&hellip;<span class="op">+</span>X<sub>n</sub></span><span>n</span></span><span class="paren">]</span> <span class="op">=</span> <span class="frac"><span>1</span><span>n</span></span>(n&mu;) <span class="op">=</span> &mu;</span></div>
+      <div class="dnote">linearity &mdash; no independence needed</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">Var<span class="paren">(</span><span class="frac"><span>X<sub>1</sub><span class="op">+</span>&hellip;<span class="op">+</span>X<sub>n</sub></span><span>n</span></span><span class="paren">)</span> <span class="op">=</span> <span class="frac"><span>1</span><span>n<sup>2</sup></span></span>(n&sigma;<sup>2</sup>) <span class="op">=</span> <span class="frac"><span>&sigma;<sup>2</sup></span><span>n</span></span></span></div>
+      <div class="dnote">independence kills the covariances</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">P<span class="paren">(</span><span class="op">|</span><span class="frac"><span>X<sub>1</sub><span class="op">+</span>&hellip;<span class="op">+</span>X<sub>n</sub></span><span>n</span></span> <span class="op">&minus;</span> &mu;<span class="op">|</span> <span class="op">&ge;</span> &epsilon;<span class="paren">)</span> <span class="op">&le;</span> <span class="frac"><span>&sigma;<sup>2</sup><span class="op">/</span>n</span><span>&epsilon;<sup>2</sup></span></span> <span class="op">=</span> <span class="frac"><span>&sigma;<sup>2</sup></span><span>n&epsilon;<sup>2</sup></span></span></span></div>
+      <div class="dnote">Chebyshev with k = &epsilon;</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="frac"><span>&sigma;<sup>2</sup></span><span>n&epsilon;<sup>2</sup></span></span> <span class="op">&rarr;</span> 0</span> as <span class="m">n <span class="op">&rarr;</span> &infin;</span></div>
+      <div class="dnote">&epsilon; and &sigma; are fixed; only n grows</div>
+    </div>
+  </div>
+
+  <p>Independence is used exactly once, in line 2, and it is essential: with dependence the covariances do not vanish and the variance of the average need not shrink at all. Identical distribution is used only to give every term the same <span class="m">&mu;</span> and <span class="m">&sigma;<sup>2</sup></span> &mdash; the proof would still work with different means and variances, provided the variances stay bounded.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 3 &middot; Watch averages settle</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <div class="controls" id="m3fam">
+        <button class="btn on" data-f="die">fair die</button>
+        <button class="btn" data-f="exp">exponential</button>
+        <button class="btn" data-f="lognorm">lognormal (heavy)</button>
+        <button class="btn" data-f="cauchy">Cauchy (no mean)</button>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="m3go">Deal 400 more</button>
+        <button class="btn" id="m3reset">Reset</button>
+        <span class="hint" id="m3info">n = 0</span>
+      </div>
+      <div class="chartbox"><canvas id="m3c" height="260"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#2450c8"></i>running average</span>
+        <span><i class="dash" style="border-color:#2c6e4f"></i>true mean &mu;</span>
+        <span><i style="background:#c9c2b2"></i>one draw</span>
+      </div>
+      <div class="readout">
+        <div class="stat hi"><span class="k">running average</span><span class="v" id="m3avg">—</span></div>
+        <div class="stat"><span class="k">distance from the mean</span><span class="v" id="m3err">—</span></div>
+        <div class="stat ok"><span class="k">Chebyshev bound, eps 0.2</span><span class="v" id="m3bnd">—</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the grey spikes keep their size forever &mdash; individual draws never calm down &mdash; while the blue running average narrows onto the green line. That is the theorem visible. The bound column shrinks like <span class="m">&sigma;<sup>2</sup><span class="op">/</span>(n&epsilon;<sup>2</sup>)</span>: it starts above <span class="m">1</span> (an empty statement) and only becomes informative after a few hundred draws. Now try the Cauchy: it has no mean, so the blue line never settles &mdash; the law's hypothesis fails and so does its conclusion.</p>
+    </div>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 4 &middot; The bound as a function of n</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">Fix the tolerance <span class="m">&epsilon;</span> and the spread <span class="m">&sigma;</span>. The curve is the Chebyshev bound <span class="m">&sigma;<sup>2</sup><span class="op">/</span>(n&epsilon;<sup>2</sup>)</span>; the dashes are the exact probability when the variables are normal.</p>
+      <div class="controls">
+        <div class="slid">&epsilon; = <b id="m4ev">0.30</b><input type="range" id="m4e" min="0.05" max="1" step="0.05" value="0.3" aria-label="epsilon"></div>
+        <div class="slid">&sigma; = <b id="m4sv">1.00</b><input type="range" id="m4s" min="0.3" max="2" step="0.1" value="1" aria-label="sigma"></div>
+      </div>
+      <div class="chartbox"><canvas id="m4c" height="250"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#a4761a"></i>Chebyshev bound</span>
+        <span><i class="dash" style="border-color:#0d6f78"></i>exact (normal)</span>
+      </div>
+      <div class="readout">
+        <div class="stat hi"><span class="k">n for bound &lt; 0.05</span><span class="v" id="m4n">—</span></div>
+        <div class="stat"><span class="k">bound at n = 100</span><span class="v" id="m4b100">—</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> both curves decay, but the exact one decays exponentially (like <span class="m">e<sup>&minus;n&epsilon;<sup>2</sup>/2&sigma;<sup>2</sup></sup></span>) while Chebyshev decays only like <span class="m">1<span class="op">/</span>n</span>. The gap is enormous for moderate <span class="m">n</span> &mdash; and it is the honest price of a bound that assumes nothing about the shape. Halving <span class="m">&epsilon;</span> quadruples the sample size you need; that quadratic trade is the design rule that comes out of this chapter.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <p class="kicker">&sect;6 &middot; The worked example</p>
+  <h2>Two bounds from two inequalities, on the same factory</h2>
+
+  <p>Weekly production <span class="m">X</span> has <span class="m">E[X] <span class="op">=</span> 50</span> and, in part (b), <span class="m">Var(X) <span class="op">=</span> 25</span>, so <span class="m">&sigma; <span class="op">=</span> 5</span>.</p>
+
+  <h4>(a) The probability that production exceeds 75 &mdash; Markov</h4>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">P(X <span class="op">&gt;</span> 75) <span class="op">&le;</span> P(X <span class="op">&ge;</span> 75) <span class="op">&le;</span> <span class="frac"><span>E[X]</span><span>75</span></span></span></div>
+      <div class="dnote">Markov, <span class="m">a <span class="op">=</span> 75</span></div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> <span class="frac"><span>50</span><span>75</span></span> <span class="op">=</span> <span class="frac"><span>2</span><span>3</span></span></span></div>
+      <div class="dnote">so at most about 0.667</div>
+    </div>
+  </div>
+
+  <p>Why the first step is an inequality in the right direction: <span class="m">{X <span class="op">&gt;</span> 75} <span class="op">&sub;</span> {X <span class="op">&ge;</span> 75}</span>, so its probability is at most that of the larger event. Getting this direction wrong is the single most common error in the exercise.</p>
+
+  <h4>(b) The probability that production is between 40 and 60 &mdash; Chebyshev</h4>
+
+  <p>Between 40 and 60 means within 10 of the mean, and 10 is two standard deviations. Chebyshev gives the bound on the <em>outside</em>, so we complement it.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">P(<span class="op">|</span>X <span class="op">&minus;</span> 50<span class="op">|</span> <span class="op">&ge;</span> 10) <span class="op">&le;</span> <span class="frac"><span>&sigma;<sup>2</sup></span><span>10<sup>2</sup></span></span> <span class="op">=</span> <span class="frac"><span>25</span><span>100</span></span> <span class="op">=</span> <span class="frac"><span>1</span><span>4</span></span></span></div>
+      <div class="dnote">Chebyshev with k = 10</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">P(<span class="op">|</span>X <span class="op">&minus;</span> 50<span class="op">|</span> <span class="op">&lt;</span> 10) <span class="op">&ge;</span> 1 <span class="op">&minus;</span> <span class="frac"><span>1</span><span>4</span></span> <span class="op">=</span> <span class="frac"><span>3</span><span>4</span></span></span></div>
+      <div class="dnote">complement &mdash; direction flips</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">P(40 <span class="op">&lt;</span> X <span class="op">&lt;</span> 60) <span class="op">&ge;</span> 0.75</span></div>
+      <div class="dnote">the answer, as a lower bound</div>
+    </div>
+  </div>
+
+  <p>So the probability is <em>at least</em> <span class="m">0.75</span>. Note the shape of the two answers: (a) is an upper bound on a tail, (b) is a lower bound on a central interval. Both are guaranteed for every distribution with those moments, which is why neither can be sharp for any particular one.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 5 &middot; The factory, with your own numbers</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <div class="slid">&mu; = <b id="m5mv">50</b><input type="range" id="m5m" min="10" max="120" step="1" value="50" aria-label="mean"></div>
+        <div class="slid">&sigma;&sup2; = <b id="m5vv">25</b><input type="range" id="m5v" min="1" max="400" step="1" value="25" aria-label="variance"></div>
+        <div class="slid">a = <b id="m5av">75</b><input type="range" id="m5a" min="1" max="200" step="1" value="75" aria-label="threshold"></div>
+      </div>
+      <div class="readout">
+        <div class="stat hi"><span class="k">Markov: P(X &ge; a) ≤</span><span class="v" id="m5mk">0.667</span></div>
+        <div class="stat"><span class="k">a, in standard deviations</span><span class="v" id="m5sd">5.0</span></div>
+        <div class="stat ok"><span class="k">Chebyshev: inside the band</span><span class="v" id="m5ch">0.96</span></div>
+      </div>
+      <div class="chartbox"><canvas id="m5c" height="220"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#a4761a"></i>Markov bound E[X]/a</span>
+        <span><i style="background:#0d6f78"></i>Chebyshev bound &sigma;²/a²</span>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> both bounds are shown as they change with <span class="m">a</span>. Push <span class="m">a</span> below the mean and the Markov bound climbs past <span class="m">1</span> &mdash; an empty statement, correctly reported as such. Push <span class="m">&sigma;<sup>2</sup></span> up and the Chebyshev promise collapses toward <span class="m">0</span>: a variable with a huge variance can legally be almost anywhere. The defaults reproduce the slide's <span class="m">2/3</span> and <span class="m">3/4</span>.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <p class="kicker">&sect;7 &middot; Beyond the slides</p>
+  <h2>How loose is loose, and what to do about it</h2>
+
+  <p>The bounds hold always, which means they cannot hold tightly. Three refinements are worth knowing: a sharper one-sided version, a sense of the real gap, and the design formula that falls out.</p>
+
+  <h3>(a) Cantelli &mdash; the one-sided improvement</h3>
+
+  <p>Chebyshev bounds the deviation in <em>both</em> directions at once. If you only care about one direction, the bound improves by a factor of about two:</p>
+
+  <div class="eq"><span class="m">P(X <span class="op">&minus;</span> &mu; <span class="op">&ge;</span> k) <span class="op">&le;</span> <span class="frac"><span>&sigma;<sup>2</sup></span><span>&sigma;<sup>2</sup> <span class="op">+</span> k<sup>2</sup></span></span></span></div>
+
+  <p>which for large <span class="m">k</span> behaves like <span class="m">&sigma;<sup>2</sup><span class="op">/</span>k<sup>2</sup></span> but is always strictly smaller. For the factory&rsquo;s part (a) this would give <span class="m">25<span class="op">/</span>(25 <span class="op">+</span> 625) <span class="op">&asymp;</span> 0.038</span> for <span class="m">P(X <span class="op">&minus;</span> 50 <span class="op">&ge;</span> 25)</span>, enormously better than Markov&rsquo;s <span class="m">2/3</span> &mdash; at the price of using the variance, which part (a) does not have. You cannot use a moment you have not been given, and that is the whole reason the slide does (a) with Markov.</p>
+
+  <h3>(b) The bound can be worse than useless</h3>
+
+  <p>Consider a lognormal variable with <span class="m">&mu; <span class="op">=</span> 0</span>, <span class="m">&sigma; <span class="op">=</span> 2</span> on the log scale. Its mean is <span class="m">e<sup>2</sup> <span class="op">&asymp;</span> 7.39</span>, but its median is <span class="m">1</span> and it is below <span class="m">1</span> more than half the time. Markov applied with <span class="m">a <span class="op">=</span> 1</span> says <span class="m">P(X <span class="op">&ge;</span> 1) <span class="op">&le;</span> 7.39</span> &mdash; true, and worthless, because a probability cannot exceed <span class="m">1</span> to begin with. The heavier the right tail, the further the mean is dragged away from the body of the distribution, and the weaker the bound becomes.</p>
+
+  <h3>(c) The sample-size rule</h3>
+
+  <p>Set the Chebyshev bound for the average equal to a tolerance <span class="m">&delta;</span> and solve for <span class="m">n</span>:</p>
+
+  <div class="eq"><span class="m"><span class="frac"><span>&sigma;<sup>2</sup></span><span>n&epsilon;<sup>2</sup></span></span> <span class="op">&le;</span> &delta; &nbsp;<span class="op">&hArr;</span>&nbsp; n <span class="op">&ge;</span> <span class="frac"><span>&sigma;<sup>2</sup></span><span>&delta;&epsilon;<sup>2</sup></span></span></span></div>
+
+  <p>This is the standard <span class="m">&sigma;<sup>2</sup><span class="op">/</span>(&delta;&epsilon;<sup>2</sup>)</span> rule. It is honest but pessimistic: because Chebyshev decays only like <span class="m">1<span class="op">/</span>n</span>, getting a tight tolerance at high confidence demands an enormous sample. Real practice replaces it with the normal approximation once <span class="m">n</span> is large &mdash; which is legitimate, and which is the next chapter.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 6 &middot; Three bounds, same tail</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">Tail probability for a variable with mean <span class="m">&mu;</span> and variance <span class="m">&sigma;<sup>2</sup></span>, as the threshold <span class="m">k</span> moves away from the mean. All three curves are upper bounds; all lie above the exact normal tail.</p>
+      <div class="controls">
+        <div class="slid">&sigma; = <b id="m6sv">1.00</b><input type="range" id="m6s" min="0.5" max="3" step="0.1" value="1" aria-label="sigma"></div>
+      </div>
+      <div class="chartbox"><canvas id="m6c" height="250"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#b23c2e"></i>Markov on |X&minus;&mu;|, with E|X&minus;&mu;| &le; &sigma;: &nbsp;&sigma;/k</span>
+        <span><i style="background:#0d6f78"></i>Chebyshev &sigma;²/k²</span>
+        <span><i style="background:#a4761a"></i>Cantelli &sigma;²/(&sigma;²+k²)</span>
+        <span><i class="dash" style="border-color:#4c5866"></i>exact normal tail</span>
+      </div>
+      <div class="readout">
+        <div class="stat"><span class="k">Chebyshev at 2 sigma</span><span class="v" id="m6ch">0.250</span></div>
+        <div class="stat hi"><span class="k">Cantelli at 2 sigma</span><span class="v" id="m6ca">0.200</span></div>
+        <div class="stat ok"><span class="k">exact, one-sided</span><span class="v" id="m6ex">0.023</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> Cantelli sits strictly below Chebyshev everywhere &mdash; one side is cheaper than two. Both sit far above the exact tail, and the vertical distance grows with <span class="m">k</span>: the bounds are least useful exactly where you would most like a small number. That is the trade, stated plainly. They remain the only statements available to you when the distribution is unknown, and that is their job.</p>
+    </div>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 7 &middot; How many samples?</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <div class="slid">&epsilon; = <b id="m7ev">0.10</b><input type="range" id="m7e" min="0.01" max="0.5" step="0.01" value="0.1" aria-label="epsilon"></div>
+        <div class="slid">&delta; = <b id="m7dv">0.05</b><input type="range" id="m7d" min="0.01" max="0.5" step="0.01" value="0.05" aria-label="delta"></div>
+        <div class="slid">&sigma; = <b id="m7sv">1.00</b><input type="range" id="m7s" min="0.2" max="3" step="0.05" value="1" aria-label="sigma"></div>
+      </div>
+      <div class="readout">
+        <div class="stat hi"><span class="k">n ≥ &sigma;²/(&delta;&epsilon;²)</span><span class="v" id="m7n">2000</span></div>
+        <div class="stat"><span class="k">same &epsilon;, &delta; halved</span><span class="v" id="m7n2">4000</span></div>
+        <div class="stat ok"><span class="k">same &delta;, &epsilon; halved</span><span class="v" id="m7n3">8000</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the guarantee costs <span class="m">&sigma;<sup>2</sup><span class="op">/</span>(&delta;&epsilon;<sup>2</sup>)</span> samples, so halving the tolerance <span class="m">&epsilon;</span> quadruples the sample and halving the failure probability <span class="m">&delta;</span> doubles it. For <span class="m">&epsilon; <span class="op">=</span> 0.1</span> and <span class="m">&delta; <span class="op">=</span> 0.05</span> the answer is <span class="m">2000</span> &mdash; for a bound that says the average is within <span class="m">0.1</span> of the truth <span class="m">95%</span> of the time. A pollster would call that absurdly expensive; the point is that <em>without</em> a distribution assumption, nothing cheaper is guaranteed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <p class="kicker">&sect;8 &middot; Traps</p>
+  <h2>Seven ways this goes wrong</h2>
+
+  <div class="box warn">
+    <span class="bt">Trap 1 &mdash; applying Markov to a signed variable</span>
+    <p>Markov needs <span class="m">X <span class="op">&ge;</span> 0</span>. A profit that can be negative, or <span class="m">X <span class="op">&minus;</span> &mu;</span>, is not eligible. Either work with <span class="m">|X|</span> (which changes the quantity you are bounding) or move to Chebyshev.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 2 &mdash; switching the inequality direction</span>
+    <p><span class="m">P(X <span class="op">&gt;</span> 75) <span class="op">&le;</span> P(X <span class="op">&ge;</span> 75)</span> because the event is smaller. It is never <span class="m"><span class="op">&ge;</span></span>. And Chebyshev bounds the <em>outside</em> of a band, so an answer about the <em>inside</em> needs <span class="m">1 <span class="op">&minus;</span></span> first.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 3 &mdash; quoting a bound as the answer</span>
+    <p>&ldquo;The probability is <span class="m">2/3</span>&rdquo; is false; &ldquo;at most <span class="m">2/3</span>&rdquo; is what was proved. These bounds are one-sided statements and the difference is not pedantry &mdash; it is the entire content.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 4 &mdash; mixing up k and c</span>
+    <p>Chebyshev as written uses an absolute deviation <span class="m">k</span>. The popular form <span class="m">1 <span class="op">&minus;</span> 1<span class="op">/</span>c<sup>2</sup></span> uses <span class="m">k <span class="op">=</span> c&sigma;</span>. Substituting an absolute distance for <span class="m">c</span> gives a wrong number by a factor of <span class="m">&sigma;<sup>2</sup></span>. In the factory example <span class="m">10</span> is both <span class="m">k</span> and <span class="m">c <span class="op">=</span> 2</span> only because <span class="m">&sigma; <span class="op">=</span> 5</span>.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 5 &mdash; believing the bound is sharp here</span>
+    <p>Chebyshev is tight in general but almost never tight for the distribution in front of you. For a normal, the true 2-sigma tail is <span class="m">0.046</span> against a bound of <span class="m">0.25</span>. If you know the distribution, compute it; use the bound only when you do not.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 6 &mdash; reading the Weak Law as a limit of variables</span>
+    <p>It does not say the average converges. It says the probability of being far from <span class="m">&mu;</span> goes to zero. For each <span class="m">n</span> there is still a chance of a bad average; the law says that chance shrinks. Confusing this with &ldquo;the average tends to <span class="m">&mu;</span>&rdquo; for every run is the strong law, a separate theorem.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 7 &mdash; using the law without its hypotheses</span>
+    <p>Independence and a finite mean are both required. The Cauchy distribution has no mean, and its sample average has the same distribution as a single draw at every <span class="m">n</span> &mdash; Demo 3 shows it refusing to settle. Averaging does not create information that was never there.</p>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <p class="kicker">&sect;9 &middot; Revision</p>
+  <h2>One page, everything that matters</h2>
+
+  <div class="sheet">
+    <div class="cell">
+      <div class="t">Markov</div>
+      <div class="eq small"><span class="m">X <span class="op">&ge;</span> 0, a <span class="op">&gt;</span> 0: &nbsp; P(X <span class="op">&ge;</span> a) <span class="op">&le;</span> <span class="frac"><span>E[X]</span><span>a</span></span></span></div>
+      <p class="mini" style="margin:0">Needs only a mean. Proof: <span class="m">I <span class="op">&le;</span> X<span class="op">/</span>a</span>, take expectations, use <span class="m">E[I] <span class="op">=</span> P(X <span class="op">&ge;</span> a)</span>.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Chebyshev</div>
+      <div class="eq small"><span class="m">P(<span class="op">|</span>X <span class="op">&minus;</span> &mu;<span class="op">|</span> <span class="op">&ge;</span> k) <span class="op">&le;</span> <span class="frac"><span>&sigma;<sup>2</sup></span><span>k<sup>2</sup></span></span></span></div>
+      <p class="mini" style="margin:0">Markov applied to <span class="m">(X<span class="op">&minus;</span>&mu;)<sup>2</sup></span> with <span class="m">a <span class="op">=</span> k<sup>2</sup></span>. Equivalently <span class="m">P(<span class="op">|</span>X<span class="op">&minus;</span>&mu;<span class="op">|</span> <span class="op">&lt;</span> c&sigma;) <span class="op">&ge;</span> 1 <span class="op">&minus;</span> 1<span class="op">/</span>c<sup>2</sup></span>.</p>
+    </div>
+    <div class="cell">
+      <div class="t">The c-table</div>
+      <div class="eq small"><span class="m">c <span class="op">=</span> 2 <span class="op">&rarr;</span> 0.75, &nbsp; 3 <span class="op">&rarr;</span> 0.889, &nbsp; 4 <span class="op">&rarr;</span> 0.938</span></div>
+      <p class="mini" style="margin:0">Informative only for <span class="m">c <span class="op">&gt;</span> 1</span>; the <span class="m">c <span class="op">=</span> 1</span> row promises nothing.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Weak Law</div>
+      <div class="eq small"><span class="m">P(<span class="op">|</span><span class="bar">X</span><sub>n</sub> <span class="op">&minus;</span> &mu;<span class="op">|</span> <span class="op">&ge;</span> &epsilon;) <span class="op">&rarr;</span> 0</span></div>
+      <p class="mini" style="margin:0">i.i.d., finite mean. The probability shrinks; the average itself is not claimed to converge.</p>
+    </div>
+    <div class="cell">
+      <div class="t">The proof's two lines</div>
+      <div class="eq small"><span class="m">E[<span class="bar">X</span><sub>n</sub>] <span class="op">=</span> &mu;, &nbsp; Var(<span class="bar">X</span><sub>n</sub>) <span class="op">=</span> &sigma;<sup>2</sup><span class="op">/</span>n</span></div>
+      <p class="mini" style="margin:0">Then Chebyshev gives <span class="m">&sigma;<sup>2</sup><span class="op">/</span>(n&epsilon;<sup>2</sup>) <span class="op">&rarr;</span> 0</span>. Independence enters only in the variance line.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Sample size</div>
+      <div class="eq small"><span class="m">n <span class="op">&ge;</span> <span class="frac"><span>&sigma;<sup>2</sup></span><span>&delta;&epsilon;<sup>2</sup></span></span></span></div>
+      <p class="mini" style="margin:0">To be within <span class="m">&epsilon;</span> with probability at least <span class="m">1<span class="op">&minus;</span>&delta;</span>. Quadratic in <span class="m">&epsilon;</span>, linear in <span class="m">&delta;</span>.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Cantelli (one-sided)</div>
+      <div class="eq small"><span class="m">P(X <span class="op">&minus;</span> &mu; <span class="op">&ge;</span> k) <span class="op">&le;</span> <span class="frac"><span>&sigma;<sup>2</sup></span><span>&sigma;<sup>2</sup> <span class="op">+</span> k<sup>2</sup></span></span></span></div>
+      <p class="mini" style="margin:0">Below Chebyshev everywhere, and needs the variance.</p>
+    </div>
+    <div class="cell">
+      <div class="t">The one-line summary</div>
+      <p style="font-family:var(--serif);font-size:17px;line-height:1.5;margin:8px 0 0;color:#2b3644">A mean bounds a tail; a variance bounds a band; a variance on an average goes to zero.</p>
+      <p class="mini" style="margin:0">Markov, then Chebyshev, then the law &mdash; each one a corollary of the one before.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <p class="kicker">&sect;10 &middot; Practice</p>
+  <h2>Eight exercises, then five questions that mark themselves</h2>
+
+  <p>Work each on paper before opening the solution. Most of them fail not on the algebra but on the hypotheses &mdash; check nonnegativity, check which direction the inequality points, and check whether you have been given the variance at all.</p>
+
+  <details class="ex">
+    <summary><span class="num">EX 1</span> The smallest possible case</summary>
+    <div class="sol">
+      <p><span class="m">X <span class="op">=</span> 10</span> with probability <span class="m">0.1</span> and <span class="m">0</span> otherwise, so <span class="m">E[X] <span class="op">=</span> 1</span>. Markov with <span class="m">a <span class="op">=</span> 10</span> gives <span class="m">P(X <span class="op">&ge;</span> 10) <span class="op">&le;</span> 1<span class="op">/</span>10 <span class="op">=</span> 0.1</span>. The true value is exactly <span class="m">0.1</span>, so the bound is attained &mdash; this is the two-point example that shows Markov cannot be improved without extra information.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 2</span> When the bound exceeds one</summary>
+    <div class="sol">
+      <p>A machine&rsquo;s daily output has mean <span class="m">30</span>. Markov with <span class="m">a <span class="op">=</span> 20</span> gives <span class="m">P(X <span class="op">&ge;</span> 20) <span class="op">&le;</span> 1.5</span>. Since every probability is at most <span class="m">1</span>, the honest conclusion is that the inequality tells you nothing here. With <span class="m">a <span class="op">=</span> 60</span> it gives <span class="m">0.5</span>, which is a real statement. The bound is only informative when <span class="m">a <span class="op">&gt;</span> E[X]</span>.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 3</span> A die, by Chebyshev</summary>
+    <div class="sol">
+      <p>For a fair die <span class="m">&mu; <span class="op">=</span> 3.5</span> and <span class="m">&sigma;<sup>2</sup> <span class="op">=</span> 35<span class="op">/</span>12 <span class="op">&asymp;</span> 2.917</span>. The probability of rolling at least 6 is <span class="m">1<span class="op">/</span>6</span>. Chebyshev with <span class="m">k <span class="op">=</span> 2</span> covers <span class="m">|X <span class="op">&minus;</span> 3.5| <span class="op">&ge;</span> 2</span>, i.e. <span class="m">{1, 2, 5, 6}</span>: true probability <span class="m">4<span class="op">/</span>6 <span class="op">=</span> 0.667</span> against a bound of <span class="m">2.917<span class="op">/</span>4 <span class="op">=</span> 0.729</span>. Valid, and loosely so &mdash; exactly as expected.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 4</span> Reversing the Chebyshev question</summary>
+    <div class="sol">
+      <p><span class="m">X</span> has <span class="m">&mu; <span class="op">=</span> 100</span>, <span class="m">&sigma; <span class="op">=</span> 8</span>. What can be said about <span class="m">P(84 <span class="op">&lt;</span> X <span class="op">&lt;</span> 116)</span>? The band is <span class="m">&plusmn;16 <span class="op">=</span> 2&sigma;</span>, so <span class="m">P(<span class="op">|</span>X<span class="op">&minus;</span>100<span class="op">|</span> <span class="op">&ge;</span> 16) <span class="op">&le;</span> 1<span class="op">/</span>4</span> and therefore <span class="m">P(84 <span class="op">&lt;</span> X <span class="op">&lt;</span> 116) <span class="op">&ge;</span> 0.75</span>. Note that nothing bounds it from above: could be <span class="m">1</span>.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 5</span> Two ways to bound the same event</summary>
+    <div class="sol">
+      <p><span class="m">X <span class="op">~</span> Exponential(1)</span>, so <span class="m">&mu; <span class="op">=</span> &sigma; <span class="op">=</span> 1</span>. For <span class="m">P(X <span class="op">&ge;</span> 5)</span>: Markov gives <span class="m">1<span class="op">/</span>5 <span class="op">=</span> 0.2</span>; Chebyshev with <span class="m">k <span class="op">=</span> 4</span> gives <span class="m">1<span class="op">/</span>16 <span class="op">=</span> 0.0625</span>; Cantelli gives <span class="m">1<span class="op">/</span>(1<span class="op">+</span>16) <span class="op">&asymp;</span> 0.059</span>. The exact value is <span class="m">e<sup>&minus;5</sup> <span class="op">&asymp;</span> 0.0067</span>. So the better moment buys a much better bound, and even three bounds leave two orders of magnitude on the table.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 6</span> The variance of an average</summary>
+    <div class="sol">
+      <p>Fifty independent measurements, each with variance <span class="m">4</span>. Then <span class="m">Var(<span class="bar">X</span>) <span class="op">=</span> 4<span class="op">/</span>50 <span class="op">=</span> 0.08</span>, so <span class="m">&sigma;<sub><span class="bar">X</span></sub> <span class="op">&asymp;</span> 0.283</span>. To be within <span class="m">0.1</span> of the true mean: Chebyshev gives <span class="m">P(<span class="op">|</span><span class="bar">X</span><span class="op">&minus;</span>&mu;<span class="op">|</span> <span class="op">&ge;</span> 0.1) <span class="op">&le;</span> 0.08<span class="op">/</span>0.01 <span class="op">=</span> 8</span>. Useless &mdash; the tolerance is smaller than one standard deviation of the average. Chebyshev needs <span class="m">k <span class="op">&gt;</span> &sigma;<sub><span class="bar">X</span></sub></span> to say anything.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 7</span> Designing a sample</summary>
+    <div class="sol">
+      <p>You need the average within <span class="m">0.05</span> with probability at least <span class="m">0.95</span>, and you know <span class="m">&sigma; <span class="op">=</span> 2</span>. Then <span class="m">n <span class="op">&ge;</span> &sigma;<sup>2</sup><span class="op">/</span>(&delta;&epsilon;<sup>2</sup>) <span class="op">=</span> 4<span class="op">/</span>(0.05 <span class="op">&times;</span> 0.0025) <span class="op">=</span> 32000</span>. That is the rigorous answer. If a normal approximation were justified it would be about <span class="m">(1.96<span class="op">&middot;</span>2<span class="op">/</span>0.05)<sup>2</sup> <span class="op">&asymp;</span> 6147</span> &mdash; five times fewer. Both are correct; they answer slightly different questions, with different assumptions.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 8</span> Why the law fails without a finite mean</summary>
+    <div class="sol">
+      <p>Let <span class="m">X<sub>i</sub></span> be i.i.d. standard Cauchy. The average <span class="m"><span class="bar">X</span><sub>n</sub></span> is again standard Cauchy for every <span class="m">n</span> &mdash; because the characteristic function of the average is <span class="m">&phi;(t)<sup>n</sup></span> with <span class="m">&phi;(t) <span class="op">=</span> e<sup>&minus;|t|</sup></span>, giving <span class="m">e<sup>&minus;n|t|</sup></span>, which is again Cauchy with scale <span class="m">n</span>, so dividing by <span class="m">n</span> restores the original. Hence <span class="m">P(<span class="op">|</span><span class="bar">X</span><sub>n</sub><span class="op">|</span> <span class="op">&ge;</span> 1) <span class="op">=</span> 1<span class="op">/</span>2</span> for every <span class="m">n</span> and never tends to zero. The mean is undefined, so the hypothesis fails &mdash; and the conclusion genuinely fails with it.</p>
+    </div>
+  </details>
+
+  <h3>Self-check</h3>
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Five questions, marked instantly</div>
+      <div class="badge">Self-check</div>
+    </div>
+    <div class="demo-body">
+      <div id="quiz"></div>
+      <div class="controls" style="margin-top:14px;margin-bottom:0">
+        <button class="btn primary" id="qcheck">Check answers</button>
+        <button class="btn ghost" id="qreset">Reset</button>
+        <span class="score" id="qscore"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div><strong style="color:#17202a">Zengchang Qin</strong> (PhD) &middot; VinUniversity &middot; MATH2010, Fall 2026</div>
+  <div>Lecture 22 &middot; Markov, Chebyshev &amp; the Weak Law &middot; built from the four source slides; &sect;7 goes beyond them</div>
+</footer>
+
+</main>
+</div>
+
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var C = {ink:'#17202a', soft:'#4c5866', faint:'#7c8794', accent:'#2450c8',
+           teal:'#0d6f78', gold:'#a4761a', red:'#b23c2e', green:'#2c6e4f'};
+
+  function fmt(x, d){
+    if (x === null || x === undefined || !isFinite(x)) return '\u2014';
+    d = (d === undefined) ? 3 : d;
+    if (Math.abs(x) >= 100000) return x.toExponential(2);
+    return x.toFixed(d);
+  }
+  function fit(c){
+    if (!c.dataset.h) c.dataset.h = c.getAttribute('height') || '230';
+    var h = parseInt(c.dataset.h, 10);
+    var dpr = window.devicePixelRatio || 1;
+    var w = c.clientWidth || (c.parentElement ? c.parentElement.clientWidth : 600);
+    c.width = Math.max(240, Math.round(w * dpr));
+    c.height = Math.round(h * dpr);
+    c.style.height = h + 'px';
+    var ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function axes(ctx, w, h, L, R, T, B){
+    ctx.strokeStyle = '#f1ede3'; ctx.lineWidth = 1;
+    for (var i = 1; i <= 4; i++){
+      var yy = h - B - (h - T - B) * i / 4;
+      ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(w - R, yy); ctx.stroke();
+    }
+    ctx.strokeStyle = '#d8d2c4'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, h - B); ctx.lineTo(w - R, h - B); ctx.stroke();
+  }
+
+  /* ============ DEMO 1 : indicator pointwise ============ */
+  (function(){
+    var cv = $('m1c'); if (!cv) return;
+    var DATA = [0.4, 0.9, 1.6, 2.2, 3.0, 3.9, 4.6, 6.4, 7.1, 8.3, 10.5, 13.2];
+    var NEG = -4.2;
+    var allowNeg = false;
+
+    function draw(a){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 44, R = 16, T = 18, B = 32;
+      var xmin = allowNeg ? -6 : 0, xmax = 15;
+      var ymax = 2.0;
+      function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+      function py(y){ return h - B - Math.min(y, ymax) / ymax * (h - T - B); }
+
+      axes(ctx, w, h, L, R, T, B);
+      ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (var i = 1; i <= 4; i++) ctx.fillText((ymax * i / 4).toFixed(1), L - 6, py(ymax * i / 4));
+
+      if (allowNeg){
+        ctx.fillStyle = 'rgba(178,60,46,.07)';
+        ctx.fillRect(px(xmin), T, px(0) - px(xmin), h - T - B);
+        ctx.fillStyle = C.red; ctx.font = '9.5px ui-sans-serif,system-ui';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText('negative outcomes', (px(xmin) + px(0)) / 2, T + 2);
+      }
+
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.red; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(px(a), T); ctx.lineTo(px(a), h - B); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = C.red; ctx.font = '600 10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('a = ' + a.toFixed(1), px(a) + 5, h - B - 4);
+
+      var vals = DATA.slice();
+      if (allowNeg) vals = vals.concat([NEG]);
+
+      var sum = 0;
+      vals.forEach(function(v){ sum += v; });
+      var mean = sum / vals.length;
+
+      var ramp = [], step = [];
+      vals.forEach(function(v){
+        var x = px(Math.max(Math.min(v, xmax), xmin));
+        var yr = Math.max(0, v / a);
+        var ys = (v >= a) ? 1 : 0;
+        ramp.push([x, py(yr), v / a]);
+        step.push([x, py(ys), ys]);
+      });
+      ramp.sort(function(p, q){ return p[0] - q[0]; });
+      step.sort(function(p, q){ return p[0] - q[0]; });
+
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2.2; ctx.beginPath();
+      ramp.forEach(function(p, i){ if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+      ctx.stroke();
+
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 2.6; ctx.beginPath();
+      step.forEach(function(p, i){ if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+      ctx.stroke();
+
+      vals.forEach(function(v, i){
+        var x = px(Math.max(Math.min(v, xmax), xmin));
+        var viol = allowNeg && v < 0;
+        ctx.beginPath(); ctx.arc(x, py(Math.max(0, v / a)), 3.4, 0, 6.3);
+        ctx.fillStyle = viol ? C.red : 'rgba(36,80,200,.85)'; ctx.fill();
+      });
+
+      var above = vals.filter(function(v){ return v >= a; }).length / vals.length;
+      var bound = mean / a;
+      $('m1frac').textContent = fmt(above, 3);
+      $('m1bnd').textContent = fmt(bound, 3);
+      var ok = above <= bound + 1e-9;
+      var el = $('m1ok');
+      el.textContent = ok ? 'yes' : 'no \u2014 hypothesis broken';
+      el.style.color = ok ? '#2c6e4f' : '#b23c2e';
+
+      ctx.fillStyle = C.soft; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('gold = I', L + 6, T + 2);
+      ctx.fillStyle = C.accent;
+      ctx.fillText('blue = X/a', L + 62, T + 2);
+
+      ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      [0, 5, 10, 15].forEach(function(t){ ctx.fillText(String(t), px(t), h - 10); });
+      ctx.textAlign = 'left'; ctx.fillStyle = C.soft; ctx.fillText('value of X', L, h - 10);
+    }
+
+    $('m1a').addEventListener('input', function(){
+      $('m1av').textContent = parseFloat(this.value).toFixed(1);
+      draw(parseFloat(this.value));
+    });
+    $('m1neg').addEventListener('click', function(){
+      allowNeg = !allowNeg;
+      this.classList.toggle('on', allowNeg);
+      this.textContent = allowNeg ? 'negative values: on' : 'flip: allow negative values';
+      draw(parseFloat($('m1a').value));
+    });
+    draw(6);
+    cv._redraw = function(){ draw(parseFloat($('m1a').value)); };
+  })();
+
+  /* ============ distributions (for demos 2) ============ */
+  var DIST = {
+    normal: {
+      name:'Normal',
+      pdf: function(x){ return Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI); },
+      range: function(){ return [-5.5, 5.5]; }
+    },
+    exponential: {
+      name:'Exponential',
+      pdf: function(x){ return x < 0 ? 0 : Math.exp(-x); },
+      range: function(){ return [-1, 8]; }
+    },
+    uniform: {
+      name:'Uniform(0,1)',
+      pdf: function(x){ return (x >= 0 && x <= 1) ? 1 : 0; },
+      range: function(){ return [-0.6, 1.6]; }
+    },
+    lognormal: {
+      name:'Lognormal',
+      pdf: function(x){
+        if (x <= 0) return 0;
+        var s = 0.8;
+        return Math.exp(-Math.pow(Math.log(x), 2) / (2 * s * s)) / (x * s * Math.sqrt(2 * Math.PI));
+      },
+      range: function(){ return [-1, 14]; }
+    },
+    mixture: {
+      name:'Two-point',
+      discrete: [{ v: 0, p: 0.75 }, { v: 2, p: 0.25 }],
+      range: function(){ return [-0.7, 2.7]; }
+    }
+  };
+  function moments(d){
+    if (d.discrete){
+      var m = 0, m2 = 0;
+      d.discrete.forEach(function(a){ m += a.v * a.p; m2 += a.v * a.v * a.p; });
+      return { mean: m, varr: m2 - m * m };
+    }
+    var lo = d.range()[0], hi = Math.max(d.range()[1], 40), N = 40000, step = (hi - lo) / N;
+    var s1 = 0, s2 = 0, tot = 0;
+    for (var i = 0; i < N; i++){
+      var x = lo + (i + 0.5) * step, p = d.pdf(x);
+      s1 += x * p; s2 += x * x * p; tot += p;
+    }
+    var mean = s1 / tot;
+    return { mean: mean, varr: s2 / tot - mean * mean };
+  }
+  function coverage(d, mo, c){
+    var lo = mo.mean - c * Math.sqrt(mo.varr), hi = mo.mean + c * Math.sqrt(mo.varr);
+    if (d.discrete){
+      var s = 0;
+      d.discrete.forEach(function(a){ if (a.v >= lo - 1e-12 && a.v <= hi + 1e-12) s += a.p; });
+      return s;
+    }
+    var r = d.range(), a = Math.max(lo, r[0]), b = Math.min(hi, Math.max(r[1], 40));
+    var N = 6000, st = (hi - Math.max(lo, r[0])) / N, acc = 0;
+    if (b <= a) return 0;
+    N = 6000; st = (b - a) / N;
+    for (var i = 0; i < N; i++){ acc += d.pdf(a + (i + 0.5) * st) * st; }
+    var tot = 0, a0 = r[0], b0 = Math.max(r[1], 40), N0 = 12000, s0 = (b0 - a0) / N0;
+    for (var j = 0; j < N0; j++) tot += d.pdf(a0 + (j + 0.5) * s0) * s0;
+    return acc / tot;
+  }
+
+  /* ============ DEMO 2 : band coverage ============ */
+  (function(){
+    var cv = $('m2c2'); if (!cv) return;
+    var key = 'normal', c = 2;
+    var cache = {};
+
+    function draw(){
+      if (!cache[key]) cache[key] = moments(DIST[key]);
+      var d = DIST[key], mo = cache[key];
+      var sd = Math.sqrt(mo.varr);
+      var lo = mo.mean - c * sd, hi = mo.mean + c * sd;
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 40, R = 14, T = 16, B = 30;
+      var r = d.range(), xmin = r[0], xmax = Math.max(r[1], lo + sd, hi + sd);
+      var ymax = 0;
+      var grid = [], NG = 420, i;
+      for (i = 0; i <= NG; i++){
+        var x = xmin + (xmax - xmin) * i / NG;
+        var y;
+        if (d.discrete){
+          y = 0;
+          d.discrete.forEach(function(a){ if (Math.abs(a.v - x) < (xmax - xmin) / NG) y = Math.max(y, a.p / ((xmax - xmin) / NG)); });
+        } else y = d.pdf(x);
+        grid.push([x, y]);
+        if (isFinite(y) && y > ymax) ymax = y;
+      }
+      if (d.discrete){
+        ymax = 0;
+        d.discrete.forEach(function(a){ ymax = Math.max(ymax, a.p / ((xmax - xmin) / 60)); });
+      }
+      ymax *= 1.16;
+      function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+      function py(y){ return h - B - Math.min(y, ymax) / ymax * (h - T - B); }
+
+      axes(ctx, w, h, L, R, T, B);
+
+      if (d.discrete){
+        d.discrete.forEach(function(a){
+          var bw = (w - L - R) / 26;
+          var inb = (a.v >= lo - 1e-12 && a.v <= hi + 1e-12);
+          var hh = Math.min(a.p / ymax, 1) * (h - T - B);
+          ctx.fillStyle = inb ? 'rgba(13,111,120,.72)' : 'rgba(160,152,132,.45)';
+          ctx.beginPath(); ctx.rect(px(a.v) - bw / 2, h - B - hh, bw, hh); ctx.fill();
+          ctx.fillStyle = C.soft; ctx.font = '10px ui-sans-serif,system-ui';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          ctx.fillText('p=' + a.p, px(a.v), h - B - hh - 12);
+        });
+      } else {
+        ctx.beginPath();
+        grid.forEach(function(p, k){ if (k === 0) ctx.moveTo(px(p[0]), py(p[1])); else ctx.lineTo(px(p[0]), py(p[1])); });
+        ctx.lineTo(px(xmax), h - B); ctx.lineTo(px(xmin), h - B); ctx.closePath();
+        ctx.fillStyle = 'rgba(201,194,178,.35)'; ctx.fill();
+
+        ctx.save(); ctx.beginPath();
+        ctx.rect(px(Math.max(lo, xmin)), T, px(Math.min(hi, xmax)) - px(Math.max(lo, xmin)), h - T - B);
+        ctx.clip();
+        ctx.beginPath();
+        grid.forEach(function(p, k){ if (k === 0) ctx.moveTo(px(p[0]), py(p[1])); else ctx.lineTo(px(p[0]), py(p[1])); });
+        ctx.lineTo(px(xmax), h - B); ctx.lineTo(px(xmin), h - B); ctx.closePath();
+        ctx.fillStyle = 'rgba(13,111,120,.55)'; ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = C.teal; ctx.lineWidth = 2; ctx.beginPath();
+        grid.forEach(function(p, k){ if (k === 0) ctx.moveTo(px(p[0]), py(p[1])); else ctx.lineTo(px(p[0]), py(p[1])); });
+        ctx.stroke();
+      }
+
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.red; ctx.lineWidth = 1.4;
+      [lo, hi].forEach(function(t){
+        if (t < xmin || t > xmax) return;
+        ctx.beginPath(); ctx.moveTo(px(t), T); ctx.lineTo(px(t), h - B); ctx.stroke();
+      });
+      ctx.restore();
+      ctx.save(); ctx.strokeStyle = '#2c6e4f'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(px(mo.mean), T); ctx.lineTo(px(mo.mean), h - B); ctx.stroke(); ctx.restore();
+
+      ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('\u03bc-' + c.toFixed(1) + '\u03c3', px(lo), h - 10);
+      ctx.fillText('\u03bc+' + c.toFixed(1) + '\u03c3', px(hi), h - 10);
+
+      var ex = coverage(d, mo, c);
+      var cb = 1 - 1 / (c * c);
+      $('m2ex').textContent = fmt(ex, 3);
+      $('m2cb').textContent = fmt(Math.max(0, cb), 3);
+      $('m2sl').textContent = fmt(ex - Math.max(0, cb), 3);
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('#m2fam .btn'), function(b){
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(document.querySelectorAll('#m2fam .btn'), function(x){ x.classList.remove('on'); });
+        b.classList.add('on'); key = b.dataset.f; draw();
+      });
+    });
+    $('m2c').addEventListener('input', function(){
+      c = parseFloat(this.value); $('m2cv').textContent = c.toFixed(1); draw();
+    });
+    draw();
+    cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 3 : LLN running average ============ */
+  (function(){
+    var cv = $('m3c'); if (!cv) return;
+    var fam = 'die', draws = [], MAX = 1600;
+
+    function gauss(){
+      var u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+    function sample(){
+      if (fam === 'die') return 1 + Math.floor(Math.random() * 6);
+      if (fam === 'exp') return -Math.log(1 - Math.random());
+      if (fam === 'lognorm') return Math.exp(1.2 * gauss());
+      if (fam === 'cauchy') return Math.tan(Math.PI * (Math.random() - 0.5));
+      return 0;
+    }
+    function trueMean(){
+      if (fam === 'die') return 3.5;
+      if (fam === 'exp') return 1;
+      if (fam === 'lognorm') return Math.exp(0.72);
+      return NaN;
+    }
+    function trueVar(){
+      if (fam === 'die') return 35 / 12;
+      if (fam === 'exp') return 1;
+      if (fam === 'lognorm'){
+        var s = 1.2;
+        return (Math.exp(s * s) - 1) * Math.exp(s * s);
+      }
+      return NaN;
+    }
+
+    function draw(){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 46, R = 14, T = 16, B = 30;
+      var n = draws.length;
+      var ymax, ymin;
+      var tm = trueMean();
+      var lo = 0, hi = 0;
+      if (n){
+        var mn = Math.min.apply(null, draws), mx = Math.max.apply(null, draws);
+        lo = Math.min(mn, 0); hi = Math.max(mx, 1);
+        if (isFinite(tm)){ lo = Math.min(lo, tm - 1); hi = Math.max(hi, tm + 1); }
+      } else { lo = 0; hi = 6; }
+      var span = hi - lo || 1;
+      lo -= span * 0.08; hi += span * 0.08;
+      function px(i){ return L + (n <= 1 ? 0.5 : i / (n - 1)) * (w - L - R); }
+      function py(y){ return h - B - (y - lo) / (hi - lo) * (h - T - B); }
+
+      axes(ctx, w, h, L, R, T, B);
+
+      ctx.strokeStyle = 'rgba(201,194,178,.75)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var i = 0; i < n; i++){
+        var X = px(i), Y = py(draws[i]);
+        if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+      }
+      ctx.stroke();
+
+      var g = [], acc = 0;
+      for (var j = 0; j < n; j++){ acc += draws[j]; g.push(acc / (j + 1)); }
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (var k = 0; k < n; k++){
+        var X2 = px(k), Y2 = py(g[k]);
+        if (k === 0) ctx.moveTo(X2, Y2); else ctx.lineTo(X2, Y2);
+      }
+      ctx.stroke();
+
+      if (isFinite(tm)){
+        ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = C.green; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(L, py(tm)); ctx.lineTo(w - R, py(tm)); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = C.green; ctx.font = '600 10px ui-sans-serif,system-ui';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText('\u03bc = ' + tm.toFixed(2), L + 6, py(tm) - 4);
+      }
+
+      ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      if (n > 4){
+        [0.25, 0.5, 0.75, 1].forEach(function(f){
+          var idx = Math.round((n - 1) * f);
+          ctx.fillText(String(idx + 1), px(idx), h - 10);
+        });
+      }
+      ctx.textAlign = 'left'; ctx.fillStyle = C.soft; ctx.fillText('draw number', L, h - 10);
+
+      var avgEl = $('m3avg'), errEl = $('m3err'), bndEl = $('m3bnd');
+      if (!n){
+        avgEl.textContent = '\u2014'; errEl.textContent = '\u2014'; bndEl.textContent = '\u2014';
+        $('m3info').textContent = 'n = 0';
+        return;
+      }
+      var run = g[n - 1];
+      avgEl.textContent = fmt(run, 3);
+      errEl.textContent = isFinite(tm) ? fmt(Math.abs(run - tm), 3) : 'no mean';
+      var v = trueVar();
+      bndEl.textContent = isFinite(v) ? fmt(Math.min(1, v / (n * 0.04)), 4) : 'n/a';
+      $('m3info').textContent = 'n = ' + n;
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('#m3fam .btn'), function(b){
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(document.querySelectorAll('#m3fam .btn'), function(x){ x.classList.remove('on'); });
+        b.classList.add('on'); fam = b.dataset.f; draws = []; draw();
+      });
+    });
+    $('m3go').addEventListener('click', function(){
+      var add = Math.min(400, MAX - draws.length);
+      for (var i = 0; i < add; i++) draws.push(sample());
+      draw();
+    });
+    $('m3reset').addEventListener('click', function(){ draws = []; draw(); });
+    draw();
+    cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 4 : bound vs n ============ */
+  (function(){
+    var cv = $('m4c'); if (!cv) return;
+    var eps = 0.3, sig = 1;
+    function phi(z){
+      var t = 1 / (1 + 0.2316419 * Math.abs(z));
+      var d = 0.3989423 * Math.exp(-z * z / 2);
+      var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+      return z > 0 ? 1 - p : p;
+    }
+    function draw(){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 46, R = 14, T = 16, B = 30;
+      var NMAX = 1200;
+      function px(n){ return L + Math.log(1 + n) / Math.log(1 + NMAX) * (w - L - R); }
+      function py(p){ return h - B - Math.min(p, 1) * (h - T - B); }
+
+      axes(ctx, w, h, L, R, T, B);
+      ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (var i = 1; i <= 4; i++) ctx.fillText((i / 4).toFixed(2), L - 6, py(i / 4));
+
+      ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = C.teal; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (var k = 0; k <= 300; k++){
+        var n = Math.exp(Math.log(1 + NMAX) * k / 300) - 1;
+        if (n < 0.5) continue;
+        var p = 2 * phi(-eps * Math.sqrt(n) / sig);
+        if (k === 0) ctx.moveTo(px(n), py(p)); else ctx.lineTo(px(n), py(p));
+      }
+      ctx.stroke(); ctx.restore();
+
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (var j = 0; j <= 300; j++){
+        var n2 = Math.exp(Math.log(1 + NMAX) * j / 300) - 1;
+        if (n2 < 0.5) continue;
+        var b = Math.min(1, sig * sig / (n2 * eps * eps));
+        if (j === 0) ctx.moveTo(px(n2), py(b)); else ctx.lineTo(px(n2), py(b));
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      [1, 10, 100, 1000].forEach(function(n){ ctx.fillText(String(n), px(n), h - 10); });
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C.soft; ctx.fillText('n (log scale)', L, h - 10);
+
+      var need = Math.ceil(sig * sig / (0.05 * eps * eps));
+      $('m4n').textContent = need > 500000 ? '>500k' : String(need);
+      $('m4b100').textContent = fmt(Math.min(1, sig * sig / (100 * eps * eps)), 3);
+    }
+    $('m4e').addEventListener('input', function(){ eps = parseFloat(this.value); $('m4ev').textContent = eps.toFixed(2); draw(); });
+    $('m4s').addEventListener('input', function(){ sig = parseFloat(this.value); $('m4sv').textContent = sig.toFixed(2); draw(); });
+    draw();
+    cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 5 : factory calculator ============ */
+  (function(){
+    var cv = $('m5c'); if (!cv) return;
+    var mu = 50, varr = 25, a = 75;
+    function draw(){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 46, R = 14, T = 16, B = 30;
+      var AMAX = 200;
+      function px(x){ return L + x / AMAX * (w - L - R); }
+      function py(p){ return h - B - Math.min(p, 1.15) / 1.15 * (h - T - B); }
+
+      axes(ctx, w, h, L, R, T, B);
+      ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (var i = 1; i <= 4; i++) ctx.fillText((1.15 * i / 4).toFixed(2), L - 6, py(1.15 * i / 4));
+
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#c9c2b2';
+      ctx.beginPath(); ctx.moveTo(L, py(1)); ctx.lineTo(w - R, py(1)); ctx.stroke(); ctx.restore();
+
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 2.2; ctx.beginPath();
+      var first = true;
+      for (var x = 1; x <= AMAX; x += 1){
+        var p = mu / x;
+        if (p > 1.15) { first = true; continue; }
+        if (first){ ctx.moveTo(px(x), py(p)); first = false; } else ctx.lineTo(px(x), py(p));
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = C.teal; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (var y = 1; y <= AMAX; y += 1){
+        var q = varr / (y * y);
+        if (y === 1) ctx.moveTo(px(y), py(q)); else ctx.lineTo(px(y), py(q));
+      }
+      ctx.stroke();
+
+      ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = C.red; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(px(a), T); ctx.lineTo(px(a), h - B); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = C.red; ctx.font = '600 10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText('a', px(a), h - B - 3);
+
+      ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      [0, 50, 100, 150, 200].forEach(function(t){ ctx.fillText(String(t), px(t), h - 10); });
+      ctx.textAlign = 'left'; ctx.fillStyle = C.soft; ctx.fillText('threshold a', L, h - 10);
+
+      $('m5mk').textContent = fmt(Math.min(mu / a, 9.99), 3);
+      $('m5sd').textContent = fmt(a / Math.sqrt(varr), 1);
+      $('m5ch').textContent = fmt(Math.max(0, 1 - varr / (a * a)), 3);
+    }
+    $('m5m').addEventListener('input', function(){ mu = parseFloat(this.value); $('m5mv').textContent = mu.toFixed(0); draw(); });
+    $('m5v').addEventListener('input', function(){ varr = parseFloat(this.value); $('m5vv').textContent = varr.toFixed(0); draw(); });
+    $('m5a').addEventListener('input', function(){ a = parseFloat(this.value); $('m5av').textContent = a.toFixed(0); draw(); });
+    draw();
+    cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 6 : three bounds ============ */
+  (function(){
+    var cv = $('m6c'); if (!cv) return;
+    var sig = 1;
+    function phi(z){
+      var t = 1 / (1 + 0.2316419 * Math.abs(z));
+      var d = 0.3989423 * Math.exp(-z * z / 2);
+      var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+      return z > 0 ? 1 - p : p;
+    }
+    function draw(){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 46, R = 14, T = 16, B = 30;
+      var KMAX = 6;
+      function px(k){ return L + k / KMAX * (w - L - R); }
+      function py(p){ return h - B - Math.min(p, 1) * (h - T - B); }
+
+      axes(ctx, w, h, L, R, T, B);
+      ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (var i = 1; i <= 4; i++) ctx.fillText((i / 4).toFixed(2), L - 6, py(i / 4));
+
+      function curve(fn, colour, width, dash){
+        ctx.save(); if (dash) ctx.setLineDash(dash);
+        ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.beginPath();
+        for (var j = 0; j <= 300; j++){
+          var k = 0.35 + (KMAX - 0.35) * j / 300, p = fn(k);
+          if (j === 0) ctx.moveTo(px(k), py(p)); else ctx.lineTo(px(k), py(p));
+        }
+        ctx.stroke(); ctx.restore();
+      }
+      curve(function(k){ return Math.min(1, sig / k); }, C.red, 2);
+      curve(function(k){ return Math.min(1, sig * sig / (k * k)); }, C.teal, 2.2);
+      curve(function(k){ return Math.min(1, sig * sig / (sig * sig + k * k)); }, C.gold, 2.4);
+      curve(function(k){ return 1 - phi(k / sig); }, '#4c5866', 1.8, [6, 5]);
+
+      ctx.fillStyle = C.faint; ctx.font = '10px ui-sans-serif,system-ui';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      for (var m = 1; m <= 6; m++) ctx.fillText(String(m), px(m), h - 10);
+      ctx.textAlign = 'left'; ctx.fillStyle = C.soft; ctx.fillText('k  (from the mean)', L, h - 10);
+
+      $('m6ch').textContent = fmt(Math.min(1, sig * sig / (4 * sig * sig)), 3);
+      $('m6ca').textContent = fmt(sig * sig / (sig * sig + 4 * sig * sig), 3);
+      $('m6ex').textContent = fmt(1 - phi(2), 3);
+    }
+    $('m6s').addEventListener('input', function(){ sig = parseFloat(this.value); $('m6sv').textContent = sig.toFixed(2); draw(); });
+    draw();
+    cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 7 : sample size ============ */
+  (function(){
+    var eps = 0.1, del = 0.05, sig = 1;
+    function upd(){
+      var n = sig * sig / (del * eps * eps);
+      var n2 = sig * sig / ((del / 2) * eps * eps);
+      var n3 = sig * sig / (del * (eps / 2) * (eps / 2));
+      $('m7n').textContent = n >= 10000 ? n.toExponential(2) : Math.ceil(n).toLocaleString();
+      $('m7n2').textContent = n2 >= 10000 ? n2.toExponential(2) : Math.ceil(n2).toLocaleString();
+      $('m7n3').textContent = n3 >= 10000 ? n3.toExponential(2) : Math.ceil(n3).toLocaleString();
+    }
+    $('m7e').addEventListener('input', function(){ eps = parseFloat(this.value); $('m7ev').textContent = eps.toFixed(2); upd(); });
+    $('m7d').addEventListener('input', function(){ del = parseFloat(this.value); $('m7dv').textContent = del.toFixed(2); upd(); });
+    $('m7s').addEventListener('input', function(){ sig = parseFloat(this.value); $('m7sv').textContent = sig.toFixed(2); upd(); });
+    upd();
+  })();
+
+  /* ================= QUIZ ================= */
+  (function(){
+    var box = $('quiz'); if (!box) return;
+    var QS = [
+      { q: 'Markov\u2019s inequality requires which hypothesis on X?',
+        opts: ['X is normally distributed', 'X takes only nonnegative values', 'X has a finite variance', 'X is discrete'],
+        a: 1,
+        why: 'Nonnegativity is what makes I \u2264 X/a hold when X < a. A finite variance is not needed for Markov; it is needed for Chebyshev. (\u00a73)' },
+      { q: 'X has mean 4 and variance 4. Chebyshev gives P(|X \u2212 4| \u2265 4) \u2264 ?',
+        opts: ['1/2', '1/4', '1', '4'], a: 1,
+        why: 'k = 4, so the bound is \u03c3\u00b2/k\u00b2 = 4/16 = 1/4. Note k = 4 is also 2 standard deviations. (\u00a74)' },
+      { q: 'Chebyshev guarantees at least 1 \u2212 1/c\u00b2 of the mass within c standard deviations of the mean. For c = 3 that is',
+        opts: ['0.75', '0.889', '0.938', '0.667'], a: 1,
+        why: '1 \u2212 1/9 = 0.888... The value 0.75 belongs to c = 2 and 0.938 to c = 4. (\u00a74)' },
+      { q: 'In the Weak Law\u2019s proof, independence is used to',
+        opts: ['show E[\u0304X] = \u03bc', 'make the covariances in Var(\u0304X) vanish', 'ensure the mean is finite', 'ensure the X\u1d62 are all equal'],
+        a: 1,
+        why: 'The mean needs only linearity. Independence is used in Var(\u03a3X\u1d62/n) = \u03c3\u00b2/n, where the cross-covariances drop out. (\u00a75)' },
+      { q: 'Weekly output has mean 50 and variance 25. Which is a correct conclusion?',
+        opts: ['P(X > 75) \u2264 2/3', 'P(X > 75) = 2/3', 'P(40 < X < 60) \u2264 3/4', 'P(X > 75) \u2265 2/3'], a: 0,
+        why: 'Markov gives the upper bound 50/75 = 2/3 on that tail. Part (b)\u2019s 3/4 is a lower bound on the central interval, not an upper bound. (\u00a76)' }
+    ];
+    box.innerHTML = QS.map(function(q, i){
+      var opts = q.opts.map(function(o, j){
+        return '<label class="opt" data-q="' + i + '" data-o="' + j + '">' +
+          '<input type="radio" name="q' + i + '" value="' + j + '">' + o + '</label>';
+      }).join('');
+      return '<div class="q" data-qi="' + i + '"><div class="qt">' + (i + 1) + '. ' + q.q + '</div>' +
+        opts + '<div class="fb"></div></div>';
+    }).join('');
+
+    $('qcheck').addEventListener('click', function(){
+      var score = 0;
+      QS.forEach(function(q, i){
+        var chosen = box.querySelector('input[name="q' + i + '"]:checked');
+        var wrap = box.querySelector('.q[data-qi="' + i + '"]');
+        var fb = wrap.querySelector('.fb');
+        Array.prototype.forEach.call(wrap.querySelectorAll('.opt'), function(l){ l.classList.remove('correct', 'wrong'); });
+        var cl = wrap.querySelector('.opt[data-o="' + q.a + '"]');
+        if (cl) cl.classList.add('correct');
+        var right = false;
+        if (chosen){
+          var j = parseInt(chosen.value, 10);
+          if (j === q.a) { score++; right = true; }
+          else { var wl = wrap.querySelector('.opt[data-o="' + j + '"]'); if (wl) wl.classList.add('wrong'); }
+        }
+        fb.innerHTML = '<strong>' + (right ? 'Correct. ' : 'Answer: ' + q.opts[q.a] + '. ') + '</strong>' + q.why;
+        fb.classList.add('show');
+      });
+      var sc = $('qscore');
+      sc.textContent = score + ' / ' + QS.length;
+      sc.style.color = score === QS.length ? '#2c6e4f' : (score >= 3 ? '#a4761a' : '#b23c2e');
+    });
+    $('qreset').addEventListener('click', function(){
+      Array.prototype.forEach.call(box.querySelectorAll('input'), function(i){ i.checked = false; });
+      Array.prototype.forEach.call(box.querySelectorAll('.opt'), function(l){ l.classList.remove('correct', 'wrong'); });
+      Array.prototype.forEach.call(box.querySelectorAll('.fb'), function(f){ f.classList.remove('show'); f.innerHTML = ''; });
+      $('qscore').textContent = '';
+    });
+  })();
+
+  /* ================= progress + toc ================= */
+  (function(){
+    var bar = $('progress');
+    function onScroll(){
+      var d = document.documentElement;
+      var max = d.scrollHeight - d.clientHeight;
+      bar.style.width = (max > 0 ? (d.scrollTop / max) * 100 : 0) + '%';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+    if ('IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting){
+            links.forEach(function(a){ a.classList.remove('active'); });
+            var idx = secs.indexOf(e.target);
+            if (idx >= 0) links[idx].classList.add('active');
+          }
+        });
+      }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+      secs.forEach(function(s){ if (s) io.observe(s); });
+    }
+  })();
+
+  (function(){
+    var t = null;
+    window.addEventListener('resize', function(){
+      clearTimeout(t);
+      t = setTimeout(function(){
+        Array.prototype.forEach.call(document.querySelectorAll('canvas'), function(c){
+          if (c._redraw) c._redraw();
+        });
+      }, 140);
+    });
+  })();
+})();
+</script>
+</body>
+</html>
+

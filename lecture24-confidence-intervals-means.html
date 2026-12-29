@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lecture 24 — Confidence Intervals for Means | MATH2010</title>
+<style>
+/* ---------- design tokens ---------- */
+:root{
+  --ink:#17202a;
+  --ink-soft:#4c5866;
+  --ink-faint:#7c8794;
+  --paper:#fbfaf6;
+  --card:#ffffff;
+  --line:#e4e0d6;
+  --line-soft:#eeeae1;
+  --accent:#2450c8;
+  --accent-soft:#eef2ff;
+  --gold:#a4761a;
+  --gold-soft:#fdf6e3;
+  --teal:#0d6f78;
+  --teal-soft:#e6f4f4;
+  --green:#2c6e4f;
+  --green-soft:#eaf5ee;
+  --red:#b23c2e;
+  --red-soft:#fdeeeb;
+  --violet:#5b3fa8;
+  --violet-soft:#f2eefc;
+  --ui:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --math:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,Georgia,serif;
+  --shadow:0 1px 2px rgba(23,32,42,.05),0 10px 30px -22px rgba(23,32,42,.5);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--serif);font-size:17.5px;line-height:1.72;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:#ffe9a8}
+
+/* ---------- progress ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),#6f8ff0);z-index:60;transition:width .1s linear}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
+  radial-gradient(1200px 380px at 12% -30%,#e9eefc 0%,rgba(233,238,252,0) 60%),
+  radial-gradient(900px 340px at 92% -10%,#fbf1d8 0%,rgba(251,241,216,0) 55%),
+  linear-gradient(180deg,#fffefb 0%,var(--paper) 100%);}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(23,32,42,.055) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.5;
+  mask-image:linear-gradient(180deg,#000 0%,transparent 85%);}
+.hero-inner{max-width:960px;margin:0 auto;padding:52px 24px 30px;position:relative;z-index:1}
+.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:var(--ui);font-size:11.5px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:22px}
+.chip{background:var(--ink);color:#fff;padding:5px 10px;border-radius:999px;letter-spacing:.1em;font-weight:600}
+.dot{width:3px;height:3px;border-radius:50%;background:#c7c0b2}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,6vw,62px);line-height:1.02;
+  letter-spacing:-.022em;margin:0 0 14px;max-width:18ch}
+.hero-sub{font-size:19px;color:var(--ink-soft);max-width:56ch;margin:0;line-height:1.55}
+.hero-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;
+  margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+.byline{font-family:var(--ui);font-size:13px;color:var(--ink-faint);letter-spacing:.01em}
+.byline strong{color:var(--ink);font-weight:650}
+.hero-stats{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft)}
+.hero-stats span{border:1px solid var(--line);background:#fff;padding:5px 10px;border-radius:999px}
+
+/* ---------- layout ---------- */
+.page{max-width:960px;margin:0 auto;padding:0 24px 140px;display:grid;
+  grid-template-columns:200px minmax(0,1fr);gap:52px;align-items:start}
+@media (max-width:940px){.page{grid-template-columns:1fr;gap:0;padding:0 22px 100px}.toc{display:none}}
+
+.toc{position:sticky;top:26px;padding-top:46px;font-family:var(--ui);font-size:12.5px;line-height:1.45}
+.toc-title{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:12px}
+.toc a{display:block;color:var(--ink-soft);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line-soft);
+  transition:all .15s}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:650}
+.toc a span{color:#b6ae9d;margin-right:6px;font-variant-numeric:tabular-nums}
+.toc-foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:11.5px}
+
+main{padding-top:46px;min-width:0}
+section{margin-bottom:64px;scroll-margin-top:24px}
+.kicker{font-family:var(--ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);font-weight:650;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+.kicker::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#cfd8f5,transparent)}
+h2{font-weight:600;font-size:clamp(27px,3.3vw,35px);line-height:1.14;letter-spacing:-.018em;margin:0 0 18px}
+h3{font-weight:600;font-size:20.5px;line-height:1.3;letter-spacing:-.008em;margin:34px 0 10px}
+h4{font-family:var(--ui);font-weight:650;font-size:14.5px;margin:24px 0 8px;letter-spacing:.01em}
+p{margin:0 0 15px}
+a{color:var(--accent)}
+.lead{font-size:19px;color:#37424f;line-height:1.62}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin:0 0 8px}
+li::marker{color:#b3aa97}
+strong{font-weight:650}
+em{font-style:italic;color:#2b3644}
+hr{border:0;border-top:1px solid var(--line);margin:38px 0}
+
+/* ---------- inline math ---------- */
+.m{font-family:var(--math);font-style:italic;white-space:nowrap}
+.m .up{font-style:normal}
+.eq{display:block;text-align:center;font-family:var(--math);font-size:1.08em;margin:20px 0;line-height:2.1;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.eq.small{font-size:.98em;line-height:1.9}
+.eq .lbl{font-family:var(--ui);font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-left:12px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .22em;font-size:.94em;line-height:1.18}
+.frac>span:first-child{border-bottom:1.2px solid currentColor;padding:0 .32em .1em}
+.frac>span:last-child{padding:.12em .32em 0}
+.sm{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .16em;line-height:1}
+.sm .top{font-size:.56em;font-style:normal;line-height:1.1}
+.sm .sig{font-size:1.5em;line-height:1;font-style:normal}
+.sm .sig.int{font-size:1.85em;transform:translateY(1px)}
+.sm .bot{font-size:.56em;font-style:normal;line-height:1.1}
+.op{font-style:normal;padding:0 .12em}
+.opx{font-style:normal;padding:0 .12em;color:#8a7f68}
+.paren{font-style:normal}
+.note-inline{font-family:var(--ui);font-style:normal;font-size:13px;color:var(--ink-faint)}
+
+/* ---------- callouts ---------- */
+.box{border-radius:12px;padding:16px 18px;margin:22px 0;border:1px solid;position:relative;font-size:16.5px}
+.box p:last-child{margin-bottom:0}
+.box .bt{font-family:var(--ui);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  display:block;margin-bottom:7px}
+.insight{background:var(--accent-soft);border-color:#d5ddfb}
+.insight .bt{color:var(--accent)}
+.warn{background:var(--gold-soft);border-color:#f0e2bd}
+.warn .bt{color:var(--gold)}
+.check{background:var(--green-soft);border-color:#cfe6d7}
+.check .bt{color:var(--green)}
+.beyond{background:var(--violet-soft);border-color:#ddd4f6}
+.beyond .bt{color:var(--violet)}
+.def{background:#fff;border-color:var(--line);border-left:4px solid var(--accent);box-shadow:var(--shadow)}
+
+/* ---------- demo panels ---------- */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;margin:26px 0}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:13px 18px;border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg,#fdfdfb,#f8f7f2)}
+.badge{font-family:var(--ui);font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);background:#eaeffd;padding:6px 9px;border-radius:6px;white-space:nowrap}
+.demo-title{font-family:var(--ui);font-size:13.5px;font-weight:650;color:#26303c}
+.demo-body{padding:18px}
+.demo-cap{font-size:14.5px;color:var(--ink-soft);margin-top:12px;padding-left:12px;border-left:3px solid #e3c98b;line-height:1.55}
+.demo-cap strong{color:var(--ink)}
+.hint{font-family:var(--ui);font-size:11.5px;color:var(--ink-faint);letter-spacing:.01em}
+.sw-hint{display:none}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{font-family:var(--ui);font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:8px;
+  border:1px solid #d9d4c8;background:#fff;color:#26303c;cursor:pointer;transition:all .16s;letter-spacing:.01em}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px -8px rgba(23,32,42,.6);border-color:#c9c2b2}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1c41a8;border-color:#1c41a8}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink-faint)}
+.btn.ghost:hover{color:var(--ink);box-shadow:none;background:#f4f2ec}
+.btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:3px;background:#e0dbcf;flex:1 1 150px;min-width:120px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:var(--accent);border:2px solid #fff;box-shadow:0 1px 4px rgba(36,80,200,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--accent);
+  border:2px solid #fff;box-shadow:0 1px 4px rgba(36,80,200,.5);cursor:pointer}
+.slab{font-family:var(--ui);font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:9px;flex:1 1 220px}
+.slab b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;min-width:52px;display:inline-block}
+
+/* readouts */
+.readout{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stat{flex:1 1 108px;background:#fbfaf6;border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px}
+.stat .k{font-family:var(--ui);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:3px}
+.stat .v{font-family:var(--ui);font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;color:#1d2734}
+.stat .v small{font-size:12px;color:var(--ink-faint);font-weight:500}
+.stat.hi{background:#f4f7ff;border-color:#d8e0fb}
+.stat.ok{background:var(--green-soft);border-color:#cfe6d7}
+
+canvas{display:block;width:100%;height:auto;border-radius:8px}
+.chartbox{background:#fdfdfb;border:1px solid var(--line-soft);border-radius:10px;padding:8px;margin-top:14px}
+
+/* generic data table */
+.dt-wrap{overflow-x:auto;padding:2px 0}
+table.dt{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--ui);font-size:12.5px;
+  font-variant-numeric:tabular-nums;background:#fff;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden}
+table.dt th,table.dt td{padding:8px 11px;text-align:right;border-bottom:1px solid var(--line-soft)}
+table.dt th:first-child,table.dt td:first-child{text-align:left}
+table.dt thead th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:700;background:#faf9f4;border-bottom:1.5px solid var(--line)}
+table.dt tbody tr:last-child td{border-bottom:0}
+table.dt td.num{font-variant-numeric:tabular-nums}
+table.dt .good{color:var(--green);font-weight:650}
+table.dt .bad{color:var(--red);font-weight:650}
+
+/* legend */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft);margin-top:8px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:5px}
+.legend i.dash{height:0;border-top:2px dashed #26303c}
+
+/* lookup game */
+.game{margin-top:6px}
+.gitem{border-top:1px solid var(--line-soft);padding:13px 0}
+.gitem:first-child{border-top:0}
+.gitem .gq{font-family:var(--ui);font-size:13px;color:var(--ink-soft);margin-bottom:7px}
+.gitem .gq .gm{font-family:var(--math);font-size:15px;color:var(--ink);font-style:italic}
+.gopts{display:flex;gap:7px;flex-wrap:wrap}
+.gopt{font-family:var(--ui);font-size:12px;padding:6px 10px;border-radius:7px;border:1px solid var(--line);
+  background:#fff;cursor:pointer;transition:all .15s;color:#2b3644}
+.gopt:hover{border-color:#bcc9ee;background:#fafbff}
+.gopt.ok{border-color:#8ec6a5;background:#eef8f1;font-weight:650;color:#20573c}
+.gopt.no{border-color:#e3a99f;background:#fdf0ed;color:#8d2f22}
+.gwhy{font-family:var(--ui);font-size:11.5px;color:var(--ink-faint);margin-top:6px;display:none;line-height:1.5}
+.gwhy.show{display:block}
+
+/* quiz */
+.q{border-top:1px solid var(--line-soft);padding:16px 0}
+.q:first-of-type{border-top:0}
+.q .qt{font-weight:600;margin-bottom:9px;font-size:16px}
+.q .opt{display:block;font-family:var(--ui);font-size:13.5px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;
+  margin-bottom:6px;cursor:pointer;transition:all .15s;background:#fff}
+.q .opt:hover{border-color:#bcc9ee;background:#fafbff}
+.q .opt input{margin-right:8px}
+.q .opt.correct{border-color:#8ec6a5;background:#eef8f1}
+.q .opt.wrong{border-color:#e3a99f;background:#fdf0ed}
+.q .fb{font-size:13.5px;font-family:var(--ui);color:var(--ink-soft);margin-top:6px;display:none}
+.q .fb.show{display:block}
+.score{font-family:var(--ui);font-size:14px;font-weight:650;margin-top:12px}
+
+/* exercise */
+details.ex{border:1px solid var(--line);border-radius:11px;background:#fff;margin:12px 0;overflow:hidden;box-shadow:0 1px 2px rgba(23,32,42,.03)}
+details.ex>summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:16px;list-style:none;display:flex;gap:11px;align-items:baseline}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary::before{content:"▸";color:var(--accent);font-size:12px;transition:transform .2s;display:inline-block}
+details.ex[open]>summary::before{transform:rotate(90deg)}
+details.ex>summary .num{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-faint)}
+details.ex .sol{padding:2px 18px 16px;border-top:1px dashed var(--line-soft);margin-top:0;font-size:16px}
+details.ex .sol::before{content:"Solution";display:block;font-family:var(--ui);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--green);font-weight:700;margin:14px 0 6px}
+
+/* summary sheet */
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.sheet{grid-template-columns:1fr}}
+.sheet .cell{border:1px solid var(--line);border-radius:11px;padding:14px 16px;background:#fff}
+.sheet .cell .t{font-family:var(--ui);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:700;margin-bottom:8px}
+.sheet .cell .eq{margin:6px 0;font-size:.98em}
+.sheet .m{white-space:normal}
+
+/* derivation */
+.deriv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 20px;margin:22px 0}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:16px;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.drow:last-child{border-bottom:0}
+.deq{font-family:var(--math);font-size:1.03em;line-height:1.9;text-align:left;padding-left:6px;overflow-x:auto}
+.dnote{font-family:var(--ui);font-size:11px;line-height:1.45;letter-spacing:.01em;color:#9b9484;
+  text-align:right;font-weight:600}
+@media (max-width:700px){.drow{grid-template-columns:1fr;gap:2px}.dnote{text-align:left;padding-bottom:4px}}
+
+/* misc */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+.mini{font-size:14px;color:var(--ink-soft);font-family:var(--ui);line-height:1.55}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tag{font-family:var(--ui);font-size:11px;letter-spacing:.03em;color:var(--ink-soft);background:#f1eee6;border-radius:5px;padding:3px 8px}
+
+@media (max-width:640px){
+  .hero-meta{font-size:10.5px;letter-spacing:.07em}
+  .hero-meta .dot{display:none}
+  .hero-stats{font-size:10.5px}
+  .demo-head{flex-direction:column;align-items:flex-start;gap:9px}
+  .demo-body{padding:14px}
+  .demo-title{font-size:12.5px;line-height:1.35}
+  table.dt{font-size:11px;min-width:600px}
+  table.dt th,table.dt td{padding:6px 7px}
+  table.dt th:nth-child(3),table.dt td:nth-child(3){min-width:118px}
+  .dt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .sw-hint{display:block !important;margin:0 0 8px}
+  .stat{flex:1 1 44%}
+  .stat .v{font-size:17px}
+  .eq{font-size:1em}
+  .m{white-space:normal}
+  .eq .m,.eq .frac,.drow .m{white-space:nowrap}
+  .drow{padding:8px 0}
+  .slab{flex:1 1 100%}
+}
+footer{border-top:1px solid var(--line);padding:30px 0 0;margin-top:60px;font-family:var(--ui);font-size:12.5px;color:var(--ink-faint);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  .toc,#progress,.hero::after{display:none}
+  .page{display:block;max-width:none}
+  .demo{break-inside:avoid;box-shadow:none}
+  body{font-size:11pt;background:#fff}
+}
+.bar{text-decoration:overline;text-decoration-thickness:1px}
+.bar{text-decoration:overline;text-decoration-thickness:1px}
+.hat{position:relative;display:inline-block}
+.hat::after{content:"^";position:absolute;left:50%;top:-.62em;transform:translateX(-50%);font-size:.7em;font-style:normal}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft);margin-top:8px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:5px}
+.legend i.dash{height:0;border-top:2px dashed #0d6f78;background:none;border-radius:0}
+.legend i.dot2{width:9px;height:9px;border-radius:50%}
+.stat .k.noup{text-transform:none;letter-spacing:.04em;font-size:10.5px}
+.slid{font-family:var(--ui);font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:9px;flex:1 1 250px;min-width:0}
+.slid input[type=range]{flex:1 1 70px;min-width:0}
+.slid b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;min-width:52px;display:inline-block}
+.cards5{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+@media (max-width:700px){.cards5{grid-template-columns:1fr}}
+.mini-card{border:1px solid var(--line);border-radius:11px;background:#fff;padding:13px 15px}
+.mini-card .n{font-family:var(--ui);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin-bottom:6px}
+.mini-card .ttl{font-family:var(--ui);font-size:13.5px;font-weight:650;color:#26303c;margin-bottom:6px}
+.mini-card .eq{margin:4px 0;font-size:.94em;line-height:1.7;text-align:left}
+.mini-card p{font-size:13px;font-family:var(--ui);line-height:1.5;color:var(--ink-soft);margin:6px 0 0}
+table.kv{width:100%;border-collapse:separate;border-spacing:0;font-family:var(--ui);font-size:13px;
+  border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#fff;margin:14px 0}
+table.kv td,table.kv th{padding:8px 12px;border-bottom:1px solid var(--line-soft);text-align:right;font-variant-numeric:tabular-nums}
+table.kv th:first-child,table.kv td:first-child{text-align:left}
+table.kv thead th{background:#faf9f4;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}
+table.kv tbody tr:last-child td{border-bottom:0}
+table.kv .good{color:var(--green);font-weight:650}
+.sw-hint{display:none}
+@media (max-width:640px){
+  .sw-hint{display:block;margin:0 0 8px}
+  table.dt{min-width:520px}
+  .dt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .m{white-space:normal}
+  .eq .m,.deq .m,.dt-wrap .m,.cards5 .m{white-space:nowrap}
+  .sheet .cell{min-width:0}
+  .sheet{min-width:0}
+  .sheet .m{white-space:normal}
+  main{min-width:0}
+  section,.demo,.demo-body,.two,.cards5{min-width:0}
+}
+.abs{opacity:.75;font-weight:300}
+.legend i.dash{border-color:#26303c;background:none;border-radius:0;height:0;border-top:2px dashed #26303c}
+select{font-family:var(--ui);font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;
+  background:#fff;color:var(--ink);max-width:100%}
+.slid select{flex:1 1 130px;min-width:0}
+table.dt td.num,table.kv td{white-space:nowrap}
+
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-meta">
+      <span class="chip">MATH2010</span>
+      <span>Probability &amp; Statistics</span><span class="dot"></span>
+      <span>Fall 2026</span><span class="dot"></span>
+      <span>Lecture 24</span>
+    </div>
+    <h1>Confidence Intervals for Means</h1>
+    <p class="hero-sub">Four juice companies all claim the same average. Only one of them is worth believing &mdash; and the reason is a theorem about what happens to an average as the sample grows.</p>
+    <div class="hero-foot">
+      <div class="byline"><strong>Zengchang Qin</strong> (PhD) &middot; VinUniversity</div>
+      <div class="hero-stats">
+        <span>56 source slides</span><span>8 interactive demos</span><span>9 exercises</span><span>~50 min</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+<nav class="toc" id="toc">
+  <div class="toc-title">Contents</div>
+  <a href="#s1"><span>01</span>The average is not the whole story</a>
+  <a href="#s2"><span>02</span>The Law of Large Numbers</a>
+  <a href="#s3"><span>03</span>The Central Limit Theorem</a>
+  <a href="#s4"><span>04</span>The standard normal, and z</a>
+  <a href="#s5"><span>05</span>Building the interval</a>
+  <a href="#s6"><span>06</span>Four companies, measured</a>
+  <a href="#s7"><span>07</span>Three worked examples</a>
+  <a href="#s8"><span>08</span>When &sigma; is unknown</a>
+  <a href="#s9"><span>09</span>Traps</a>
+  <a href="#s10"><span>10</span>One-page summary</a>
+  <a href="#s11"><span>11</span>Practice</a>
+  <div class="toc-foot">Every demo runs on a theorem from this lecture. Change the slider first, read the paragraph second.</div>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <p class="kicker">&sect;1 &middot; The motivating complaint</p>
+  <h2>Four companies, one claim, four different stories</h2>
+
+  <p>This lecture begins with an objection, not a theorem. Suppose four companies produce apple juice and each claims its juice contains <span class="m">X <span class="op">~</span> N(8, &sigma;<sup>2</sup>)</span> mg of sugar per litre &mdash; mean 8, variance unspecified. You sample each. Here is what you find:</p>
+
+  <div class="cards5">
+    <div class="mini-card">
+      <div class="n">Company A</div>
+      <div class="ttl">n = 2</div>
+      <div class="eq"><span class="m">7.5, &nbsp; 8.5</span></div>
+      <p>Mean 8. Two readings, both extreme, perfectly balanced.</p>
+    </div>
+    <div class="mini-card">
+      <div class="n">Company B</div>
+      <div class="ttl">n = 4</div>
+      <div class="eq"><span class="m">7.5, &nbsp; 8.5, &nbsp; 7.9, &nbsp; 7.9</span></div>
+      <p>Mean 7.95. Two extremes, then two values hugging the centre.</p>
+    </div>
+    <div class="mini-card">
+      <div class="n">Company C</div>
+      <div class="ttl">n = 4</div>
+      <div class="eq"><span class="m">7.5, &nbsp; 8.5, &nbsp; 7.5, &nbsp; 8.5</span></div>
+      <p>Mean 8. Every reading at one of the two extremes.</p>
+    </div>
+    <div class="mini-card">
+      <div class="n">Company D</div>
+      <div class="ttl">n = 10</div>
+      <div class="eq"><span class="m">7.5, 8.5 &times;5</span></div>
+      <p>Mean 8. Ten readings, all extreme, perfectly alternating.</p>
+    </div>
+  </div>
+
+  <p>Now the question the slides pose. <strong>Which company&rsquo;s claim is more reliable?</strong></p>
+
+  <p>Every sample has the same mean, to one decimal place. A statistician who reported only <span class="m">x&#772; <span class="op">=</span> 8</span> would have to declare all four companies indistinguishable &mdash; and that conclusion is plainly wrong, because the samples are not equally informative. Company C&rsquo;s four readings tell you the process swings between 7.5 and 8.5 with nothing in between; Company B&rsquo;s tell you it mostly sits near 7.9. Those are different populations. The mean is blind to the difference.</p>
+
+  <div class="box insight">
+    <span class="bt">So what should a company claim instead?</span>
+    <p>Not a point. A point estimate of the mean is a single number with no statement attached about how far off it might be, and this lecture&rsquo;s whole point is that the honest claim is an <em>interval</em> with a stated confidence. Company D can make a much tighter claim than Company A from the same average, because ten observations constrain the mean far better than two. The confidence interval is exactly the object that converts &ldquo;my average is 8&rdquo; into &ldquo;my average is between 7.6 and 8.4, with 95% confidence&rdquo; &mdash; and it will produce four different intervals for these four companies, which is what our intuition demanded.</p>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 1 &middot; Same mean, different information</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 12px">The four samples drawn on a common axis. The grey line is 8 and the gold dot is each sample&rsquo;s mean.</p>
+      <div class="chartbox"><canvas id="a1c" height="300"></canvas></div>
+      <div class="dt-wrap">
+        <table class="dt" id="a1tab"></table>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the gold dots sit almost on top of one another &mdash; the means agree &mdash; while the dot patterns underneath them could not be more different. Company C puts every reading at an extreme and its sample standard deviation is the largest; Company B clusters near the centre and its is the smallest. The last two columns preview the lecture: the margin of error separates the four companies even though the point estimates barely do, and Company D wins on both counts because it has both a small spread and a larger <span class="m">n</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <p class="kicker">&sect;2 &middot; The first theorem</p>
+  <h2>The Law of Large Numbers: averages converge</h2>
+
+  <p>Before we can say how much a sample mean tells us, we need to know that it tells us anything at all. That is the content of the Law of Large Numbers, and it comes in two strengths.</p>
+
+  <div class="box def">
+    <span class="bt">The Weak Law of Large Numbers</span>
+    <p>Let <span class="m">X<sub>1</sub>, X<sub>2</sub>, &hellip;</span> be independent and identically distributed random variables, each with finite mean <span class="m">E[X<sub>i</sub>] <span class="op">=</span> &mu;</span>. Then for any <span class="m">&epsilon; <span class="op">&gt;</span> 0</span>,</p>
+    <div class="eq"><span class="m">P<span class="paren">(</span><span class="abs">|</span><span class="frac"><span>X<sub>1</sub> <span class="op">+</span> &hellip; <span class="op">+</span> X<sub>n</sub></span><span>n</span></span> <span class="op">&minus;</span> &mu;<span class="abs">|</span> <span class="op">&ge;</span> &epsilon;<span class="paren">)</span> <span class="op">&rarr;</span> 0 &nbsp; as &nbsp; n <span class="op">&rarr;</span> &infin;</span></div>
+    <p style="margin-top:6px">Equivalently, the sample mean converges to <span class="m">&mu;</span> in probability.</p>
+  </div>
+
+  <div class="box def">
+    <span class="bt">The Strong Law of Large Numbers</span>
+    <p>Under the same hypotheses, with finite mean <span class="m">&mu; <span class="op">=</span> E[X<sub>i</sub>]</span>,</p>
+    <div class="eq"><span class="m">P<span class="paren">(</span>lim<sub>n&rarr;&infin;</sub> <span class="frac"><span>X<sub>1</sub> <span class="op">+</span> &hellip; <span class="op">+</span> X<sub>n</sub></span><span>n</span></span> <span class="op">=</span> &mu;<span class="paren">)</span> <span class="op">=</span> 1</span></div>
+    <p style="margin-top:6px">The sample mean converges to <span class="m">&mu;</span> almost surely &mdash; that is, with probability one, the sequence of averages settles on <span class="m">&mu;</span> and never leaves.</p>
+  </div>
+
+  <p>The difference between them is worth a paragraph, because it is a difference in what kind of statement can be made. The weak law is a statement about each fixed <span class="m">n</span>: for large enough <span class="m">n</span>, the probability that a given average is far from <span class="m">&mu;</span> is small. It permits the average to stray arbitrarily far from <span class="m">&mu;</span> at infinitely many exceptional <span class="m">n</span>, as long as those <span class="m">n</span> become rare. The strong law rules that out: it says the <em>whole trajectory</em> converges, so beyond some random point the average stays inside every band you draw and never wanders out again.</p>
+
+  <p>The strong law implies the weak one. The converse fails, which is why the distinction survived. For this course, the weak law is what gets used &mdash; it is the engine behind the consistency of the estimators in Lecture 22 and behind the plausibility of every confidence interval here.</p>
+
+  <div class="box check">
+    <span class="bt">What the theorem does <em>not</em> say</span>
+    <p>It does not say the average approaches <span class="m">&mu;</span> smoothly or monotonically; it says the deviations become improbable. Nor does it say anything about the <em>rate</em>. Both are supplied by other tools: the rate comes from the variance and Chebyshev, and the shape of the fluctuation around <span class="m">&mu;</span> comes from the Central Limit Theorem in the next section. The law of large numbers tells you the target is hit; the CLT tells you how the arrow wobbles on the way.</p>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 2 &middot; Watch an average settle</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 12px">Pick a population and drag <span class="m">n</span>. The blue path is the running average after each new observation; the green line is the true mean <span class="m">&mu;</span>; the shaded band is <span class="m">&plusmn;&epsilon;</span>.</p>
+      <div class="controls">
+        <div class="slid">population
+          <select id="a2dist" aria-label="population">
+            <option value="unif">uniform(0,1) &mdash; &mu; = 0.5</option>
+            <option value="exp">exponential(1) &mdash; &mu; = 1</option>
+            <option value="dice">one die &mdash; &mu; = 3.5</option>
+            <option value="ber">Bernoulli(0.3) &mdash; &mu; = 0.3</option>
+            <option value="par">Pareto(1.5) &mdash; heavy tail, &mu; = 3</option>
+          </select>
+        </div>
+        <div class="slid">n <b id="a2nv">500</b><input type="range" id="a2n" min="10" max="5000" step="10" value="500" aria-label="n"></div>
+        <div class="slid">&epsilon; <b id="a2ev">0.10</b><input type="range" id="a2e" min="0.02" max="0.6" step="0.01" value="0.1" aria-label="epsilon"></div>
+      </div>
+      <div class="chartbox"><canvas id="a2c" height="270"></canvas></div>
+      <div class="readout">
+        <div class="stat"><span class="k">running average</span><span class="v" id="a2avg">&mdash;</span></div>
+        <div class="stat hi"><span class="k noup">|average &minus; &mu;|</span><span class="v" id="a2d">&mdash;</span></div>
+        <div class="stat ok"><span class="k">inside the band?</span><span class="v" id="a2in">&mdash;</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the wild first hundred steps &mdash; a handful of observations can leave the average far from <span class="m">&mu;</span> &mdash; then the long flattening. The band is not a confidence interval; it is the <span class="m">&epsilon;</span> of the theorem, and the law says the fraction of time spent outside it goes to zero. Switch to the heavy-tailed population and watch the path make occasional large jumps even at large <span class="m">n</span>: the mean still converges, but grudgingly, and the picture explains why variance matters for the <em>rate</em> while the law itself needs only a finite mean.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <p class="kicker">&sect;3 &middot; The second theorem</p>
+  <h2>The Central Limit Theorem: how the average wobbles</h2>
+
+  <p>The law of large numbers says the average converges. It says nothing about the shape of the scatter around <span class="m">&mu;</span> at finite <span class="m">n</span> &mdash; and the interval we want to build is nothing but a quantified statement about that scatter. The Central Limit Theorem fills the gap, and it is the single most-used result in the rest of the course.</p>
+
+  <div class="box def">
+    <span class="bt">Central Limit Theorem</span>
+    <p>Let <span class="m">X<sub>1</sub>, X<sub>2</sub>, &hellip;</span> be i.i.d. random variables with finite mean <span class="m">&mu; <span class="op">=</span> E[X<sub>i</sub>]</span> and finite variance <span class="m">&sigma;<sup>2</sup> <span class="op">&lt;</span> &infin;</span>. Write <span class="m">X&#772;<sub>n</sub> <span class="op">=</span> <span class="frac"><span>1</span><span>n</span></span> &sum; X<sub>i</sub></span>. Then</p>
+    <div class="eq"><span class="m">Z <span class="op">=</span> <span class="frac"><span>X&#772;<sub>n</sub> <span class="op">&minus;</span> &mu;</span><span>&sigma;<span class="op">/</span>&radic;n</span></span> &nbsp; satisfies &nbsp; P(Z <span class="op">&le;</span> z) <span class="op">&rarr;</span> P(N(0,1) <span class="op">&le;</span> z) &nbsp; as &nbsp; n <span class="op">&rarr;</span> &infin;</span></div>
+    <p style="margin-top:6px">So for large <span class="m">n</span>, <span class="m">Z</span> is approximately standard normal.</p>
+  </div>
+
+  <p>Three things about this are easy to underrate.</p>
+
+  <ul>
+    <li><strong>The population&rsquo;s shape is irrelevant.</strong> Uniform, exponential, bimodal, heavily skewed &mdash; the standardized mean still tends to <span class="m">N(0,1)</span>. The only requirements are a finite mean and a finite variance. This is why the same interval formula works for sugar content, delivery times and student ages without anyone checking whether those quantities are normal.</li>
+    <li><strong>The variance enters as <span class="m">&sigma;<span class="op">/</span>&radic;n</span>.</strong> All the information about spread is compressed into one scale factor. Doubling the sample divides the wobble by <span class="m">&radic;2</span>, not by 2 &mdash; the same disappointing arithmetic that governed the proportion interval.</li>
+    <li><strong>&ldquo;Approximately&rdquo; hides a rate.</strong> The theorem gives no <span class="m">n</span> at which the approximation becomes good; that depends on the skewness. Symmetric populations need <span class="m">n</span> in the tens, violently skewed ones in the hundreds. The Berry&ndash;Esseen bound makes this quantitative, and it is the reason a practitioner checks the data before trusting a small-sample interval.</li>
+  </ul>
+
+  <div class="box warn">
+    <span class="bt">The special case worth isolating</span>
+    <p>If <span class="m">X<sub>i</sub> <span class="op">~</span> N(&mu;, &sigma;<sup>2</sup>)</span>, then <span class="m">X&#772;<sub>n</sub></span> is <em>exactly</em> <span class="m">N(&mu;, &sigma;<sup>2</sup><span class="op">/</span>n)</span> for every <span class="m">n</span>, not approximately &mdash; means of normals are normal, a fact that follows from the moment generating functions of Lecture 21. So whenever the population is normal the interval below is exact at any sample size, including <span class="m">n <span class="op">=</span> 2</span>. That is why the four juice companies&rsquo; data, stated as normal, may be treated with the same formula at <span class="m">n <span class="op">=</span> 2</span>.</p>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 3 &middot; A bell out of nothing</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">Sample means drawn from a deliberately lopsided population (exponential), standardized, and histogrammed. The dashed curve is <span class="m">N(0,1)</span>.</p>
+      <div class="controls">
+        <div class="slid">n per mean <b id="a3nv">2</b><input type="range" id="a3n" min="1" max="60" step="1" value="2" aria-label="n"></div>
+        <div class="slid">means drawn <b id="a3kv">2000</b><input type="range" id="a3k" min="200" max="6000" step="200" value="2000" aria-label="draws"></div>
+        <button class="btn primary" id="a3go">Draw again</button>
+      </div>
+      <div class="chartbox"><canvas id="a3c" height="260"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#2450c8"></i>standardized sample means</span>
+        <span><i class="dash"></i>N(0,1)</span>
+      </div>
+      <div class="readout">
+        <div class="stat"><span class="k">skewness of the means</span><span class="v" id="a3sk">&mdash;</span></div>
+        <div class="stat hi"><span class="k">sd of the means</span><span class="v" id="a3sd">&mdash;</span></div>
+        <div class="stat ok"><span class="k">theory 1/&radic;n</span><span class="v" id="a3th">&mdash;</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> at <span class="m">n <span class="op">=</span> 2</span> the histogram is strongly right-skewed &mdash; the population&rsquo;s shape is still visible, and the normal curve is a poor fit on the right. Increase <span class="m">n</span> and the skewness collapses towards zero while the curve latches on. The standardization is doing real work: the raw means are spread over a range that shrinks like <span class="m">1<span class="op">/</span>&radic;n</span>, and the last readout confirms it. By about <span class="m">n <span class="op">=</span> 30</span> the fit is good enough that no one would object to the interval formula.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <p class="kicker">&sect;4 &middot; The reference distribution</p>
+  <h2>z is just a position on a bell, measured in standard deviations</h2>
+
+  <p>Every confidence interval in this course is built from a quantile of <span class="m">N(0,1)</span>. The slides give the picture four times with the central area shaded at 99%, 95%, 90% and 80%, and the message is the same each time: to capture a given fraction of a bell you must reach a certain distance from the centre, and that distance is what <span class="m">z</span> means.</p>
+
+  <div class="box def">
+    <span class="bt">Definition of the z-score</span>
+    <p><span class="m">z<sub>&alpha;/2</sub></span> is the number such that</p>
+    <div class="eq"><span class="m"><span class="op">&int;</span><sub>&minus;&infin;</sub><sup>z<sub>&alpha;/2</sub></sup> f(x) dx <span class="op">=</span> 1 <span class="op">&minus;</span> <span class="frac"><span>&alpha;</span><span>2</span></span></span></div>
+    <p style="margin-top:6px">where <span class="m">f</span> is the standard normal density. The subscript records the tail probability, not the confidence level: at 95% confidence <span class="m">&alpha; <span class="op">=</span> 0.05</span> and we quote <span class="m">z<sub>0.025</sub> <span class="op">=</span> 1.96</span>.</p>
+  </div>
+
+  <div class="dt-wrap">
+    <p class="hint sw-hint">Swipe the table sideways if the columns are cut off.</p>
+    <table class="kv">
+      <thead><tr><th>Confidence</th><th>&alpha;</th><th>&alpha;/2</th><th>z<sub>&alpha;/2</sub></th><th>central area check</th></tr></thead>
+      <tbody>
+        <tr><td>99%</td><td>0.01</td><td>0.005</td><td>2.58</td><td>P(&minus;2.58 &lt; Z &lt; 2.58) = 0.99</td></tr>
+        <tr><td>95%</td><td>0.05</td><td>0.025</td><td>1.96</td><td>P(&minus;1.96 &lt; Z &lt; 1.96) = 0.95</td></tr>
+        <tr><td>90%</td><td>0.10</td><td>0.05</td><td>1.64</td><td>P(&minus;1.64 &lt; Z &lt; 1.64) = 0.90</td></tr>
+        <tr><td>80%</td><td>0.20</td><td>0.10</td><td>1.28</td><td>P(&minus;1.28 &lt; Z &lt; 1.28) = 0.80</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>The four numbers are worth memorising; they recur in every chapter that follows. Note the compression at the top: going from 95% to 99% costs 0.62 in <span class="m">z</span>, which is a 32% wider interval, while going from 90% to 95% costs only 0.32. Confidence is expensive at the top end of the range, and this asymmetry is not a quirk of the normal &mdash; it is the shape of the tail.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 4 &middot; The z-machine</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <div class="slid">confidence <b id="a4cv">95.0%</b><input type="range" id="a4c" min="50" max="99.9" step="0.1" value="95" aria-label="confidence"></div>
+      </div>
+      <div class="controls" id="a4lv">
+        <button class="btn" data-l="0.80">80%</button>
+        <button class="btn" data-l="0.90">90%</button>
+        <button class="btn on" data-l="0.95">95%</button>
+        <button class="btn" data-l="0.99">99%</button>
+      </div>
+      <div class="chartbox"><canvas id="a4c2" height="250"></canvas></div>
+      <div class="readout">
+        <div class="stat"><span class="k noup">&alpha;</span><span class="v" id="a4a">&mdash;</span></div>
+        <div class="stat hi"><span class="k noup">z<sub>&alpha;/2</sub></span><span class="v" id="a4z">&mdash;</span></div>
+        <div class="stat ok"><span class="k">central area</span><span class="v" id="a4area">&mdash;</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the shaded region is the probability the formula is really claiming, and the two white tails are the <span class="m">&alpha;</span> it gives up. Push the slider to the extremes: at 99.9% you need <span class="m">z <span class="op">&asymp;</span> 3.29</span> and the tails have become slivers, while below 60% the interval is so narrow it would be useless. There is no confidence level at which the interval becomes free &mdash; only a trade you choose.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <p class="kicker">&sect;5 &middot; The construction</p>
+  <h2>Four steps, and the algebra that justifies them</h2>
+
+  <p>With the CLT in hand the interval almost writes itself. The slides give the recipe as a numbered procedure; underneath it is a single rearrangement, so it is worth seeing both.</p>
+
+  <div class="box def">
+    <span class="bt">Confidence interval for a mean, known &sigma;</span>
+    <p><strong>Step 1.</strong> From the data identify <span class="m">n</span> and <span class="m">X&#772;<sub>n</sub></span>.<br>
+    <strong>Step 2.</strong> From the confidence level <span class="m">1<span class="op">&minus;</span>&alpha;</span> find the z-score <span class="m">z <span class="op">=</span> z<sub>&alpha;/2</sub></span>.<br>
+    <strong>Step 3.</strong> Compute <span class="m">&mu; <span class="op">&isin;</span> X&#772;<sub>n</sub> <span class="op">&plusmn;</span> z &sigma;<span class="op">/</span>&radic;n</span>.<br>
+    <strong>Step 4.</strong> Conclude: the <span class="m">1<span class="op">&minus;</span>&alpha;</span> confidence interval is <span class="m">[X&#772;<sub>n</sub> <span class="op">&minus;</span> z&sigma;<span class="op">/</span>&radic;n, &nbsp; X&#772;<sub>n</sub> <span class="op">+</span> z&sigma;<span class="op">/</span>&radic;n]</span>.</p>
+  </div>
+
+  <p>Why step 3 is legitimate: start from the event whose probability the CLT gives you, and solve it for <span class="m">&mu;</span>.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">P<span class="paren">(</span><span class="op">&minus;</span>z <span class="op">&le;</span> <span class="frac"><span>X&#772;<sub>n</sub> <span class="op">&minus;</span> &mu;</span><span>&sigma;<span class="op">/</span>&radic;n</span></span> <span class="op">&le;</span> z<span class="paren">)</span> <span class="op">=</span> 1 <span class="op">&minus;</span> &alpha;</span></div>
+      <div class="dnote">the CLT, at the chosen level</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">&minus;</span>z <span class="op">&le;</span> <span class="frac"><span>&mu; <span class="op">&minus;</span> X&#772;<sub>n</sub></span><span>&sigma;<span class="op">/</span>&radic;n</span></span> <span class="op">&le;</span> z</span></div>
+      <div class="dnote">multiply through by &minus;1; the inequality flips</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">&minus;z &sigma;<span class="op">/</span>&radic;n <span class="op">&le;</span> &mu; <span class="op">&minus;</span> X&#772;<sub>n</sub> <span class="op">&le;</span> z &sigma;<span class="op">/</span>&radic;n</span></div>
+      <div class="dnote">multiply by the positive scale</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">&mu; <span class="op">&isin;</span> <span class="paren">[</span>X&#772;<sub>n</sub> <span class="op">&minus;</span> z&sigma;<span class="op">/</span>&radic;n, &nbsp; X&#772;<sub>n</sub> <span class="op">+</span> z&sigma;<span class="op">/</span>&radic;n<span class="paren">]</span></span></div>
+      <div class="dnote">add X&#772;<sub>n</sub> to all three parts</div>
+    </div>
+  </div>
+
+  <p>That is the whole derivation. Everything specific to means lives in the one quantity <span class="m">&sigma;<span class="op">/</span>&radic;n</span> &mdash; the standard error of the mean &mdash; and everything specific to the confidence level lives in <span class="m">z</span>. Change the estimator and only the standard error changes; the skeleton of the argument is identical, which is why the proportion interval of Lecture 23 had exactly the same shape.</p>
+
+  <div class="box check">
+    <span class="bt">Interpretation, once more</span>
+    <p>As with any confidence interval, <span class="m">&mu;</span> is fixed and the interval is random. The sentence to write is &ldquo;about 95% of intervals built this way contain <span class="m">&mu;</span>&rdquo;, never &ldquo;there is a 95% probability that <span class="m">&mu;</span> lies in this interval&rdquo;. The slides make the point explicitly after the four juice companies, and it is repeated here because it is the most common sentence-level error in the whole topic.</p>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 5 &middot; Build a mean interval</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <div class="slid">n <b id="a5nv">10</b><input type="range" id="a5n" min="2" max="400" step="1" value="10" aria-label="n"></div>
+        <div class="slid">x&#772; <b id="a5xv">36.0</b><input type="range" id="a5x" min="0" max="80" step="0.5" value="36" aria-label="xbar"></div>
+        <div class="slid">&sigma; <b id="a5sv">1.0</b><input type="range" id="a5s" min="0.2" max="20" step="0.1" value="1" aria-label="sigma"></div>
+      </div>
+      <div class="controls" id="a5lv">
+        <button class="btn" data-l="0.80">80%</button>
+        <button class="btn" data-l="0.90">90%</button>
+        <button class="btn on" data-l="0.95">95%</button>
+        <button class="btn" data-l="0.99">99%</button>
+      </div>
+      <div class="chartbox"><canvas id="a5c" height="200"></canvas></div>
+      <div class="readout">
+        <div class="stat"><span class="k noup">standard error &sigma;/&radic;n</span><span class="v" id="a5se">&mdash;</span></div>
+        <div class="stat hi"><span class="k noup">margin z&middot;SE</span><span class="v" id="a5me">&mdash;</span></div>
+        <div class="stat ok"><span class="k">interval</span><span class="v" id="a5ci" style="font-size:15px">&mdash;</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the interval is always centred on <span class="m">x&#772;</span> &mdash; the sample mean is not adjusted, only surrounded. Drag <span class="m">n</span> from 2 to 400 and the margin falls by a factor of about 14, which is <span class="m">&radic;200</span>; drag <span class="m">&sigma;</span> and it moves in proportion. The two sliders therefore do not have equal standing: a noisier population can always be beaten by more data, and the exchange rate between them is exactly the square root.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <p class="kicker">&sect;6 &middot; The four companies, resolved</p>
+  <h2>Same centre, four different widths</h2>
+
+  <p>Now return to the juice companies and compute a 95% interval for each. The slides do it one company at a time; the table below is the same arithmetic gathered up.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">A <span class="op">:</span> n <span class="op">=</span> 2, &nbsp; X&#772;<sub>n</sub> <span class="op">=</span> 8</span></div>
+      <div class="dnote">&mu; &isin; [8 &minus; 1.39&sigma;, &nbsp; 8 + 1.39&sigma;]</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">B <span class="op">:</span> n <span class="op">=</span> 4, &nbsp; X&#772;<sub>n</sub> <span class="op">=</span> 7.95</span></div>
+      <div class="dnote">&mu; &isin; [7.95 &minus; 0.98&sigma;, &nbsp; 7.95 + 0.98&sigma;]</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">C <span class="op">:</span> n <span class="op">=</span> 4, &nbsp; X&#772;<sub>n</sub> <span class="op">=</span> 8</span></div>
+      <div class="dnote">&mu; &isin; [8 &minus; 0.98&sigma;, &nbsp; 8 + 0.98&sigma;]</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">D <span class="op">:</span> n <span class="op">=</span> 10, &nbsp; X&#772;<sub>n</sub> <span class="op">=</span> 8</span></div>
+      <div class="dnote">&mu; &isin; [8 &minus; 0.62&sigma;, &nbsp; 8 + 0.62&sigma;]</div>
+    </div>
+  </div>
+
+  <p>The widths are <span class="m">1.39&sigma;</span>, <span class="m">0.98&sigma;</span>, <span class="m">0.98&sigma;</span> and <span class="m">0.62&sigma;</span>, and they are read off <span class="m">1.96<span class="op">/</span>&radic;n</span>: for <span class="m">n <span class="op">=</span> 2</span> that is <span class="m">1.386</span>, for <span class="m">n <span class="op">=</span> 4</span> it is <span class="m">0.98</span>, and for <span class="m">n <span class="op">=</span> 10</span> it is <span class="m">0.62</span>. Company D&rsquo;s interval is less than half the width of Company A&rsquo;s, from the same average.</p>
+
+  <div class="box insight">
+    <span class="bt">The resolution of &sect;1</span>
+    <p>Notice that the intervals do not separate A from C, or B from C &mdash; all four overlap heavily, and that is correct: the data are consistent with all four companies having the same true mean, which is exactly what they all claim. What the intervals <em>do</em> separate is how much the data tell you. B and C have the same <span class="m">n</span> and therefore identical width, but their sample standard deviations differ, and the version of this calculation with <span class="m">s</span> substituted for <span class="m">&sigma;</span> would push C&rsquo;s interval wider than B&rsquo;s. So the full answer to &ldquo;which claim is more reliable?&rdquo; is: the means are equal for all four, the precision is not, and the ordering of precision is <span class="m">D <span class="op">&gt;</span> B <span class="op">&gt;</span> C <span class="op">&gt;</span> A</span> &mdash; with the caveat that this table holds <span class="m">&sigma;</span> fixed, which is what the slides do.</p>
+  </div>
+
+  <p>After the four intervals the slides state the interpretation once: <em>&mu; is fixed and the interval is random; if we repeated the sampling many times, about 95% of the intervals would contain &mu;</em>. Nothing further needs adding, except to note that this is the same sentence as in Lecture 23 and it did not become optional when the object changed from a proportion to a mean.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 6 &middot; Width against sample size</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">The four companies drawn to scale with <span class="m">&sigma; <span class="op">=</span> 1</span>, and the curve the widths come from.</p>
+      <div class="chartbox"><canvas id="a6c" height="290"></canvas></div>
+      <div class="readout">
+        <div class="stat"><span class="k">ratio D / A</span><span class="v" id="a6r">&mdash;</span></div>
+        <div class="stat hi"><span class="k">n for half of A&rsquo;s margin</span><span class="v" id="a6n">&mdash;</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> Company D&rsquo;s ten observations buy a margin 44% of Company A&rsquo;s two &mdash; and to halve A&rsquo;s margin you need <span class="m">n <span class="op">=</span> 8</span>, four times the sample, not twice. The curve flattens so hard after <span class="m">n <span class="op">=</span> 50</span> that the last 950 observations in a thousand-person study buy less than the first fifty. Precision is cheap at the start and brutally expensive at the end.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <p class="kicker">&sect;7 &middot; Three worked examples</p>
+  <h2>Students, pizza, and how many to survey</h2>
+
+  <h3>Ten students, 90% confidence</h3>
+
+  <p>Ten students are chosen at random from a class. Their average score is 7 and the population standard deviation is <span class="m">&sigma; <span class="op">=</span> 1</span>. Find the 90% confidence interval.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">n <span class="op">=</span> 10, &nbsp; X&#772;<sub>n</sub> <span class="op">=</span> 7</span></div>
+      <div class="dnote">step 1</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">z <span class="op">=</span> z<sub>0.05</sub> <span class="op">=</span> 1.64</span></div>
+      <div class="dnote">step 2</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">1.64 <span class="op">&times;</span> 1<span class="op">/</span>&radic;10 <span class="op">=</span> 1.64 <span class="op">&times;</span> 0.3162 <span class="op">=</span> 0.52</span></div>
+      <div class="dnote">step 3 &mdash; the margin</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">&mu; <span class="op">&isin;</span> [7 <span class="op">&minus;</span> 0.52, &nbsp; 7 <span class="op">+</span> 0.52] <span class="op">=</span> [6.48, 7.52]</span></div>
+      <div class="dnote">step 4</div>
+    </div>
+  </div>
+
+  <p>The interval is <span class="m">[6.48, 7.52]</span>, a little over half a mark either side. Note that <span class="m">&sigma;</span> is given here, which is what makes the z-formula legitimate at <span class="m">n <span class="op">=</span> 10</span> &mdash; the CLT is not being asked to do anything heroic because the population spread is handed to us.</p>
+
+  <h3>Pizza delivery, three sample sizes</h3>
+
+  <p>The population standard deviation of delivery times is 6 minutes and the sample mean is 36 minutes. Find 95% intervals for <span class="m">n <span class="op">=</span> 20, 40, 100</span>.</p>
+
+  <div class="dt-wrap">
+    <p class="hint sw-hint">Swipe the table sideways if the columns are cut off.</p>
+    <table class="kv">
+      <thead><tr><th>n</th><th>&sigma;/&radic;n</th><th>margin 1.96&sigma;/&radic;n</th><th>95% interval</th></tr></thead>
+      <tbody>
+        <tr><td>(a) 20</td><td>1.342</td><td>2.63</td><td>[33.37, 38.63]</td></tr>
+        <tr><td>(b) 40</td><td>0.949</td><td>1.86</td><td>[34.14, 37.86]</td></tr>
+        <tr><td>(c) 100</td><td>0.600</td><td>1.18</td><td>[34.82, 37.18]</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Five times the sample takes the margin from 2.63 to 1.18 &mdash; a factor of 2.24, which is <span class="m">&radic;5</span>. Reading the three rows together is the fastest way to internalise the square-root law: <span class="m">n</span> is multiplied by 2 from (a) to (b) and the margin falls by 1.41; it is multiplied by 2.5 again and the margin falls by a further 1.58.</p>
+
+  <h3>Foothill College: how many students?</h3>
+
+  <p>The population standard deviation of student age is 15 years. How many students must be surveyed to be 95% confident that the sample mean age is within 2 years of the true mean?</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">1.96 <span class="op">&times;</span> 15<span class="op">/</span>&radic;n <span class="op">&le;</span> 2</span></div>
+      <div class="dnote">the requirement, read off the margin</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">&radic;n <span class="op">&ge;</span> 1.96 <span class="op">&times;</span> 15 <span class="op">/</span> 2 <span class="op">=</span> 14.7</span></div>
+      <div class="dnote">rearrange</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">n <span class="op">&ge;</span> 216.09</span></div>
+      <div class="dnote">square both sides</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m">n <span class="op">=</span> 217</span></div>
+      <div class="dnote">always round up, never to the nearest</div>
+    </div>
+  </div>
+
+  <p>The rounding rule matters. 216.09 rounds to 216 as a number, but 216 students give a margin of <span class="m">1.96<span class="op">&times;</span>15<span class="op">/</span>&radic;216 <span class="op">=</span> 2.0003</span> &mdash; just over the promised 2 &mdash; so the requirement is technically unmet. Rounding up costs one interview and keeps the guarantee. Every sample-size question in this course is marked against that habit.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 7 &middot; Sample-size planner</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">Set the confidence, the population spread and the margin you can tolerate. The blue curve is the required <span class="m">n</span>; the gold dot is your setting.</p>
+      <div class="controls">
+        <div class="slid">confidence <b id="a7cv">95.0%</b><input type="range" id="a7c" min="0.5" max="0.999" step="0.001" value="0.95" aria-label="confidence"></div>
+        <div class="slid">&sigma; <b id="a7sv">15</b><input type="range" id="a7s" min="1" max="60" step="1" value="15" aria-label="sigma"></div>
+        <div class="slid">margin E <b id="a7ev">2.0</b><input type="range" id="a7e" min="0.5" max="10" step="0.5" value="2" aria-label="margin"></div>
+      </div>
+      <div class="chartbox"><canvas id="a7c2" height="250"></canvas></div>
+      <div class="readout">
+        <div class="stat hi"><span class="k">required n</span><span class="v" id="a7n">&mdash;</span></div>
+        <div class="stat"><span class="k">z used</span><span class="v" id="a7z">&mdash;</span></div>
+        <div class="stat ok"><span class="k">margin actually achieved</span><span class="v" id="a7me">&mdash;</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> the defaults reproduce the slide exactly &mdash; 216.09, rounded to 217 &mdash; and the last readout shows that the achieved margin at the rounded <span class="m">n</span> is just under 2, which is the check that you rounded the right way. Slide <span class="m">&sigma;</span> up to 60 and the requirement explodes by a factor of 16, because <span class="m">n</span> depends on <span class="m">&sigma;<sup>2</sup></span>: variance is what you pay for, not standard deviation.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <p class="kicker">&sect;8 &middot; The awkward gap</p>
+  <h2>In practice we do not know &sigma;</h2>
+
+  <p>Every calculation so far required <span class="m">&sigma;</span>. In any real study that number is unknown &mdash; if you knew the population standard deviation you would not be estimating its mean. The repair is to estimate it from the same sample, and the consequences are the last idea in this lecture.</p>
+
+  <p>Estimate <span class="m">&sigma;<sup>2</sup></span> by the sample variance</p>
+
+  <div class="eq"><span class="m">s<sup>2</sup> <span class="op">=</span> <span class="frac"><span>1</span><span>n <span class="op">&minus;</span> 1</span></span> <span class="op">&sum;</span><sub>i=1</sub><sup>n</sup> <span class="paren">(</span>X<sub>i</sub> <span class="op">&minus;</span> X&#772;<sub>n</sub><span class="paren">)</span><sup>2</sup></span></div>
+
+  <p>which is unbiased: <span class="m">E[s<sup>2</sup>] <span class="op">=</span> &sigma;<sup>2</sup></span>. The divisor <span class="m">n <span class="op">&minus;</span> 1</span> rather than <span class="m">n</span> is what removes the bias, and the reason is that the deviations are measured from <span class="m">X&#772;<sub>n</sub></span> &mdash; itself computed from the data &mdash; which pulls the sum of squares slightly below what it would be around the true <span class="m">&mu;</span>. Dividing by <span class="m">n <span class="op">-</span> 1</span> compensates exactly.</p>
+
+  <p>Substituting <span class="m">s</span> for <span class="m">&sigma;</span> changes nothing much when the sample is large. When it is small, it changes the distribution you must compare against.</p>
+
+  <div class="cards5">
+    <div class="mini-card">
+      <div class="n">Large sample</div>
+      <div class="ttl">n &ge; 30</div>
+      <p>Replacing <span class="m">&sigma;</span> by <span class="m">s</span> changes little. Keep the z-score and use the interval from &sect;5 with <span class="m">s</span> in place of <span class="m">&sigma;</span>. This is the practical rule of thumb, not a theorem.</p>
+    </div>
+    <div class="mini-card">
+      <div class="n">Small sample, normal population</div>
+      <div class="ttl">n &lt; 30</div>
+      <div class="eq small"><span class="m">T <span class="op">=</span> <span class="frac"><span>X&#772;<sub>n</sub> <span class="op">&minus;</span> &mu;</span><span>s<span class="op">/</span>&radic;n</span></span> <span class="op">~</span> t<sub>n&minus;1</sub></span></div>
+      <p>The statistic is no longer normal. It follows Student&rsquo;s t with <span class="m">n <span class="op">&minus;</span> 1</span> degrees of freedom.</p>
+    </div>
+  </div>
+
+  <div class="box def">
+    <span class="bt">Confidence interval for a mean, unknown &sigma;</span>
+    <p>For unknown <span class="m">&sigma;</span>, small <span class="m">n</span> and normally distributed <span class="m">X<sub>i</sub></span>, the <span class="m">1<span class="op">&minus;</span>&alpha;</span> confidence interval is</p>
+    <div class="eq"><span class="m">&mu; <span class="op">&isin;</span> <span class="paren">[</span>X&#772;<sub>n</sub> <span class="op">&minus;</span> t<sub>&alpha;/2, df</sub> s<span class="op">/</span>&radic;n, &nbsp; X&#772;<sub>n</sub> <span class="op">+</span> t<sub>&alpha;/2, df</sub> s<span class="op">/</span>&radic;n<span class="paren">]</span></span></div>
+    <p style="margin-top:6px">where <span class="m">df <span class="op">=</span> n <span class="op">&minus;</span> 1</span>.</p>
+  </div>
+
+  <p>Why the t distribution and not the normal? Because the denominator <span class="m">s<span class="op">/</span>&radic;n</span> is now random. Two sources of variability are multiplied together &mdash; the numerator wobbles around zero, and the denominator wobbles around <span class="m">&sigma;<span class="op">/</span>&radic;n</span> &mdash; so unusually small values of <span class="m">s</span> occasionally produce very large ratios. The result is a density with <em>heavier tails</em> than <span class="m">N(0,1)</span>, which is exactly what the extra uncertainty should look like. The t family has one member per value of <span class="m">df</span>: at <span class="m">df <span class="op">=</span> 1</span> it is the very heavy Cauchy distribution, and as <span class="m">df <span class="op">&rarr;</span> &infin;</span> it converges to the standard normal. So the t interval is always the <em>wider</em> of the two, and the gap closes as the sample grows &mdash; the punishment for not knowing <span class="m">&sigma;</span> is proportional to how little data you have.</p>
+
+  <div class="dt-wrap">
+    <p class="hint sw-hint">Swipe the table sideways if the columns are cut off.</p>
+    <table class="kv">
+      <thead><tr><th>df</th><th>t<sub>0.025</sub></th><th>t<sub>0.05</sub></th><th>t<sub>0.005</sub></th><th>vs z</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>12.71</td><td>6.31</td><td>63.66</td><td>enormous penalty</td></tr>
+        <tr><td>5</td><td>2.571</td><td>2.015</td><td>4.032</td><td>31% wider at 95%</td></tr>
+        <tr><td>10</td><td>2.228</td><td>1.812</td><td>3.169</td><td>13.7% wider</td></tr>
+        <tr><td>30</td><td>2.042</td><td>1.697</td><td>2.750</td><td>4.2% wider</td></tr>
+        <tr><td>&infin;</td><td>1.960</td><td>1.645</td><td>2.576</td><td>the z row</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Demo 8 &middot; The price of not knowing &sigma;</div>
+      <div class="badge">Interactive</div>
+    </div>
+    <div class="demo-body">
+      <p class="hint" style="margin:0 0 10px">The dashed curve is <span class="m">N(0,1)</span>; the solid one is <span class="m">t</span> at the chosen degrees of freedom. The markers are the 95% critical values of each.</p>
+      <div class="controls">
+        <div class="slid">df = n &minus; 1 <b id="a8dv">5</b><input type="range" id="a8d" min="1" max="80" step="1" value="5" aria-label="df"></div>
+      </div>
+      <div class="chartbox"><canvas id="a8c" height="280"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#2450c8"></i>t distribution</span>
+        <span><i class="dash"></i>N(0,1)</span>
+      </div>
+      <div class="readout">
+        <div class="stat"><span class="k noup">t<sub>0.025, df</sub></span><span class="v" id="a8t">&mdash;</span></div>
+        <div class="stat"><span class="k noup">z<sub>0.025</sub></span><span class="v" id="a8z">&mdash;</span></div>
+        <div class="stat hi"><span class="k">interval is wider by</span><span class="v" id="a8w">&mdash;</span></div>
+      </div>
+      <p class="demo-cap"><strong>What to notice:</strong> at <span class="m">df <span class="op">=</span> 1</span> the t density has so much mass in the tails that its 95% critical value is 12.71 &mdash; an interval six and a half times wider than the z one, and a warning that a single observation cannot support much. Watching the solid curve sink into the dashed one as <span class="m">df</span> grows is the visual statement of why the &ldquo;<span class="m">n <span class="op">&ge;</span> 30</span>, use z&rdquo; rule of thumb works: by then the difference is under 5% and nobody quibbles.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <p class="kicker">&sect;9 &middot; Where it breaks</p>
+  <h2>Seven ways this goes wrong</h2>
+
+  <div class="box warn">
+    <span class="bt">Trap 1 &mdash; using z when &sigma; is estimated from a small sample</span>
+    <p>The most common error in this chapter. If <span class="m">&sigma;</span> is replaced by <span class="m">s</span> and <span class="m">n</span> is small, the statistic is <span class="m">t</span>-distributed, and quoting <span class="m">1.96</span> produces an interval that is honestly too narrow. At <span class="m">n <span class="op">=</span> 6</span> the correct multiplier is <span class="m">2.571</span>, so the interval is 31% wider than the z version claims.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 2 &mdash; treating the &ldquo;n &ge; 30&rdquo; rule as a theorem</span>
+    <p>It is a convention, and a fragile one for skewed data. The right condition is about the sampling distribution of <span class="m">X&#772;<sub>n</sub></span> being close to normal, which depends on skewness, not on <span class="m">n</span> alone. A sample of 30 from a heavily skewed population can be worse than a sample of 12 from a symmetric one.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 3 &mdash; the t interval without a normal population</span>
+    <p>The derivation of <span class="m">T <span class="op">~</span> t<sub>n&minus;1</sub></span> needs the <span class="m">X<sub>i</sub></span> themselves to be normal, because the numerator and denominator must be independent &mdash; a fact that relies on normality through Cochran&rsquo;s theorem. For non-normal data with small <span class="m">n</span>, neither z nor t is guaranteed; the honest answer is that the sample is too small.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 4 &mdash; rounding a sample size down</span>
+    <p><span class="m">n <span class="op">&ge;</span> 216.09</span> means 217. Rounding to 216 fails the requirement by 0.0003 minutes and, more importantly, misunderstands what the inequality is for. Always round up; the extra observation is the cheapest part of any study.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 5 &mdash; dividing the margin by n instead of &radic;n</span>
+    <p>The standard error is <span class="m">&sigma;<span class="op">/</span>&radic;n</span>. Quadrupling the sample halves the margin, and no amount of intuition makes it quarter it. This single fact determines most study budgets, and getting it wrong overestimates the value of a bigger sample by a wide margin.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 6 &mdash; confusing &sigma; and s in the algebra</span>
+    <p>In the derivation, <span class="m">&sigma;</span> is a constant that can be moved across the inequality; <span class="m">s</span> is a random variable computed from the same data as the numerator, which is precisely why the ratio is t-distributed rather than normal. Writing <span class="m">s</span> where the algebra assumed <span class="m">&sigma;</span> is a real error, not a notation slip.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">Trap 7 &mdash; reading the interval as a probability</span>
+    <p>After the four companies the slides say it plainly: <span class="m">&mu;</span> is fixed, the interval is random, and about 95% of such intervals contain <span class="m">&mu;</span>. &ldquo;There is a 95% chance <span class="m">&mu;</span> is in <span class="m">[34.82, 37.18]</span>&rdquo; is not a restatement of that; it is a different and unjustified claim.</p>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <p class="kicker">&sect;10 &middot; Revision</p>
+  <h2>One page, everything that matters</h2>
+
+  <div class="sheet">
+    <div class="cell">
+      <div class="t">Weak law</div>
+      <div class="eq small"><span class="m">P(|X&#772;<sub>n</sub> <span class="op">&minus;</span> &mu;| <span class="op">&ge;</span> &epsilon;) <span class="op">&rarr;</span> 0</span></div>
+      <p class="mini" style="margin:0">The average converges in probability. Needs only a finite mean.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Strong law</div>
+      <div class="eq small"><span class="m">P(lim X&#772;<sub>n</sub> <span class="op">=</span> &mu;) <span class="op">=</span> 1</span></div>
+      <p class="mini" style="margin:0">The whole trajectory converges, with probability one. Implies the weak law.</p>
+    </div>
+    <div class="cell">
+      <div class="t">CLT</div>
+      <div class="eq small"><span class="m">(X&#772;<sub>n</sub><span class="op">&minus;</span>&mu;)<span class="op">/</span>(&sigma;<span class="op">/</span>&radic;n) <span class="op">&rarr;</span> N(0,1)</span></div>
+      <p class="mini" style="margin:0">Gives the shape of the wobble. Population shape is irrelevant; only mean and variance matter.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Standard error</div>
+      <div class="eq small"><span class="m">SE <span class="op">=</span> &sigma;<span class="op">/</span>&radic;n</span></div>
+      <p class="mini" style="margin:0">Quadruple <span class="m">n</span> to halve it. Everything about precision follows from this.</p>
+    </div>
+    <div class="cell">
+      <div class="t">The interval, known &sigma;</div>
+      <div class="eq small"><span class="m">&mu; <span class="op">&isin;</span> X&#772;<sub>n</sub> <span class="op">&plusmn;</span> z<sub>&alpha;/2</sub> &sigma;<span class="op">/</span>&radic;n</span></div>
+      <p class="mini" style="margin:0">Exact if the population is normal, approximate otherwise by the CLT.</p>
+    </div>
+    <div class="cell">
+      <div class="t">The interval, unknown &sigma;</div>
+      <div class="eq small"><span class="m">&mu; <span class="op">&isin;</span> X&#772;<sub>n</sub> <span class="op">&plusmn;</span> t<sub>&alpha;/2, n&minus;1</sub> s<span class="op">/</span>&radic;n</span></div>
+      <p class="mini" style="margin:0">Small <span class="m">n</span>, normal population. Always wider than the z interval.</p>
+    </div>
+    <div class="cell">
+      <div class="t">z-scores to know</div>
+      <div class="eq small"><span class="m">80% <span class="op">&rarr;</span> 1.28, &nbsp; 90% <span class="op">&rarr;</span> 1.64, &nbsp; 95% <span class="op">&rarr;</span> 1.96, &nbsp; 99% <span class="op">&rarr;</span> 2.58</span></div>
+      <p class="mini" style="margin:0">Two-tailed, indexed by <span class="m">&alpha;/2</span>.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Sample size</div>
+      <div class="eq small"><span class="m">n <span class="op">&ge;</span> (z&sigma;<span class="op">/</span>E)<sup>2</sup></span></div>
+      <p class="mini" style="margin:0">Round up. Depends on <span class="m">&sigma;<sup>2</sup></span>, so a doubled spread costs four times the sample.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="s11">
+  <p class="kicker">&sect;11 &middot; Practice</p>
+  <h2>Nine exercises, then five questions that mark themselves</h2>
+
+  <p>Work each on paper first. The commonest lost marks are the wrong multiplier (z where t belongs), rounding a sample size down, and an interpretation sentence that puts the probability on the wrong object.</p>
+
+  <details class="ex">
+    <summary><span class="num">EX 1</span> State which theorem, and why</summary>
+    <div class="sol">
+      <p>(a) &ldquo;The average of 1,000 rolls of a fair die will be within 0.1 of 3.5 with high probability.&rdquo; &mdash; This is the <em>weak law of large numbers</em>: a statement about how improbable a large deviation becomes at a given <span class="m">n</span>. A finite mean is all that is required.</p>
+      <p>(b) &ldquo;Over infinitely many rolls, the running average converges to 3.5 with probability one.&rdquo; &mdash; This is the <em>strong law</em>, since it quantifies over the whole sequence and asserts almost-sure convergence.</p>
+      <p>(c) &ldquo;The distribution of the average of 100 rolls is approximately normal.&rdquo; &mdash; This is the <em>CLT</em>. Note that (a) and (c) are different claims: (a) is about the size of the error, (c) is about its shape.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 2</span> Fill in the three intervals for n = 20, 40, 100</summary>
+    <div class="sol">
+      <p>With <span class="m">&sigma; <span class="op">=</span> 6</span>, <span class="m">x&#772; <span class="op">=</span> 36</span>, 95% confidence, the margins are <span class="m">1.96<span class="op">&times;</span>6<span class="op">/</span>&radic;20 <span class="op">=</span> 2.63</span>, <span class="m">1.96<span class="op">&times;</span>6<span class="op">/</span>&radic;40 <span class="op">=</span> 1.86</span> and <span class="m">1.96<span class="op">&times;</span>6<span class="op">/</span>&radic;100 <span class="op">=</span> 1.18</span>, giving <span class="m">[33.37, 38.63]</span>, <span class="m">[34.14, 37.86]</span> and <span class="m">[34.82, 37.18]</span>. The pattern to check yourself against: each doubling of <span class="m">n</span> shrinks the margin by <span class="m">&radic;2 <span class="op">&asymp;</span> 1.41</span>.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 3</span> Same data, three confidence levels</summary>
+    <div class="sol">
+      <p>A sample of <span class="m">n <span class="op">=</span> 25</span> gives <span class="m">x&#772; <span class="op">=</span> 50</span> with known <span class="m">&sigma; <span class="op">=</span> 10</span>. The standard error is <span class="m">2</span>. Margins: 80% &rarr; <span class="m">1.28<span class="op">&times;</span>2 <span class="op">=</span> 2.56</span>; 90% &rarr; <span class="m">3.28</span>; 99% &rarr; <span class="m">5.16</span>. Intervals <span class="m">[47.44, 52.56]</span>, <span class="m">[46.72, 53.28]</span>, <span class="m">[44.84, 55.16]</span>. Going from 80% to 99% more than doubles the width &mdash; the tails of the normal are where confidence is bought.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 4</span> Recover the sample size</summary>
+    <div class="sol">
+      <p>A 95% interval for the mean is <span class="m">[12.4, 15.6]</span> with known <span class="m">&sigma; <span class="op">=</span> 4</span>. The midpoint is <span class="m">14</span> and the margin is <span class="m">1.6</span>, so <span class="m">1.96<span class="op">&times;</span>4<span class="op">/</span>&radic;n <span class="op">=</span> 1.6</span>, giving <span class="m">&radic;n <span class="op">=</span> 4.9</span> and <span class="m">n <span class="op">=</span> 24.01</span> &mdash; so 25 observations were used, the smallest integer whose margin does not exceed 1.6.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 5</span> Planning an audit</summary>
+    <div class="sol">
+      <p>An auditor wants the mean invoice value within <span class="m">&plusmn;5</span> at 99% confidence, and past data suggest <span class="m">&sigma; <span class="op">=</span> 40</span>. Then <span class="m">n <span class="op">&ge;</span> (2.576<span class="op">&times;</span>40<span class="op">/</span>5)<sup>2</sup> <span class="op">=</span> (20.608)<sup>2</sup> <span class="op">=</span> 424.7</span>, so 425 invoices. Had the auditor accepted 95% confidence the answer would be <span class="m">(1.96<span class="op">&times;</span>8)<sup>2</sup> <span class="op">=</span> 245.9</span>, i.e. 246 &mdash; nearly half. The 99% requirement costs 179 extra invoices, which is the concrete price of the last four percentage points.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 6</span> Two companies, same mean, different n</summary>
+    <div class="sol">
+      <p>Company A reports <span class="m">x&#772; <span class="op">=</span> 8</span> from <span class="m">n <span class="op">=</span> 2</span>; Company D reports <span class="m">x&#772; <span class="op">=</span> 8</span> from <span class="m">n <span class="op">=</span> 10</span>. With <span class="m">&sigma;</span> unknown, use <span class="m">s</span>. Company A&rsquo;s readings 7.5 and 8.5 give <span class="m">s <span class="op">=</span> 0.707</span> and <span class="m">t<sub>0.025,1</sub> <span class="op">=</span> 12.71</span>, so the interval is <span class="m">8 <span class="op">&plusmn;</span> 6.35</span> &mdash; from 1.65 to 14.35, which is nearly useless. Company D&rsquo;s ten alternating readings give <span class="m">s <span class="op">=</span> 0.527</span> and <span class="m">t<sub>0.025,9</sub> <span class="op">=</span> 2.262</span>, so <span class="m">8 <span class="op">&plusmn;</span> 0.377</span>. Same average, one interval spanning nine units and the other less than one.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 7</span> Does more data fix a non-normal small sample?</summary>
+    <div class="sol">
+      <p>Not by itself &mdash; the fix is <em>more data</em>, but the reason matters. The t interval needs normality of the population at small <span class="m">n</span>. Once <span class="m">n</span> is large enough for the CLT to operate on <span class="m">X&#772;<sub>n</sub></span>, the population&rsquo;s shape stops mattering and the z interval with <span class="m">s</span> substituted is fine. So the answer is that increasing <span class="m">n</span> rescues the method by a different route than the small-sample one: not by making the t approximation valid, but by making the normal approximation valid so that t is no longer needed.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 8</span> How much wider is t, exactly?</summary>
+    <div class="sol">
+      <p>At 95% with <span class="m">n <span class="op">=</span> 11</span> (<span class="m">df <span class="op">=</span> 10</span>), <span class="m">t <span class="op">=</span> 2.228</span> against <span class="m">z <span class="op">=</span> 1.960</span>, a ratio of <span class="m">1.137</span> &mdash; 13.7% wider. At <span class="m">n <span class="op">=</span> 6</span> (<span class="m">df <span class="op">=</span> 5</span>) the ratio is <span class="m">2.571<span class="op">/</span>1.960 <span class="op">=</span> 1.31</span>, and at <span class="m">n <span class="op">=</span> 2</span> it is <span class="m">6.5</span>. The penalty is not a constant percentage; it grows sharply as the sample shrinks, which is why the &ldquo;just use z&rdquo; shortcut is tolerable at 30 and indefensible at 5.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 9</span> Why not widen the interval to be safe?</summary>
+    <div class="sol">
+      <p>A student proposes reporting a 99.999% interval so that it is &ldquo;almost certainly right&rdquo;. With <span class="m">z <span class="op">&asymp;</span> 4.42</span> the interval is <span class="m">4.42<span class="op">&times;</span>&sigma;<span class="op">/</span>&radic;n</span> wide &mdash; more than twice the 95% interval &mdash; and to keep it as narrow as the 95% one would require about five times the sample. Meanwhile the statement has become nearly vacuous: an interval so wide that it excludes almost nothing carries almost no information. Confidence and informativeness are in direct conflict, and the confidence level is the dial that trades one for the other. There is no free setting.</p>
+    </div>
+  </details>
+
+  <h3>Self-check</h3>
+  <div class="demo">
+    <div class="demo-head">
+      <div class="demo-title">Five questions, marked instantly</div>
+      <div class="badge">Self-check</div>
+    </div>
+    <div class="demo-body">
+      <div id="quiz"></div>
+      <div class="controls" style="margin-top:14px;margin-bottom:0">
+        <button class="btn primary" id="qcheck">Check answers</button>
+        <button class="btn ghost" id="qreset">Reset</button>
+        <span class="score" id="qscore"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div><strong style="color:#17202a">Zengchang Qin</strong> (PhD) &middot; VinUniversity &middot; MATH2010, Fall 2026</div>
+  <div>Lecture 24 &middot; Confidence intervals for means &middot; built from the 56 source slides; &sect;9 goes beyond them</div>
+</footer>
+
+</main>
+</div>
+
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var C = {ink:'#17202a', soft:'#4c5866', faint:'#7c8794', accent:'#2450c8',
+           teal:'#0d6f78', gold:'#a4761a', red:'#b23c2e', green:'#2c6e4f', violet:'#5b3fa8'};
+
+  function fmt(x, d){
+    if (x === null || x === undefined || !isFinite(x)) return '\u2014';
+    return x.toFixed(d === undefined ? 3 : d);
+  }
+  function pct(x, d){ return (x * 100).toFixed(d === undefined ? 1 : d) + '%'; }
+
+  function Phi(z){
+    var t = 1 / (1 + 0.2316419 * Math.abs(z));
+    var d = 0.3989422804014327 * Math.exp(-z * z / 2);
+    var p = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    return z >= 0 ? 1 - p : p;
+  }
+  function zFor(conf){
+    var target = 1 - (1 - conf) / 2, lo = 0, hi = 6;
+    for (var i = 0; i < 90; i++){ var m = (lo + hi) / 2; if (Phi(m) < target) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  function zRound(conf){ return Math.round(zFor(conf) * 100) / 100; }
+
+  /* ---- Student t via regularized incomplete beta ---- */
+  var LGC = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+             -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  function lgamma(xx){
+    var x = xx, y = xx, tmp = x + 5.5;
+    tmp -= (x + 0.5) * Math.log(tmp);
+    var ser = 1.000000000190015;
+    for (var j = 0; j < 6; j++){ y += 1; ser += LGC[j] / y; }
+    return -tmp + Math.log(2.5066282746310005 * ser / x);
+  }
+  function betacf(a, b, x){
+    var MAXIT = 220, EPS = 3e-12, FPMIN = 1e-300;
+    var qab = a + b, qap = a + 1, qam = a - 1;
+    var c = 1, d = 1 - qab * x / qap;
+    if (Math.abs(d) < FPMIN) d = FPMIN;
+    d = 1 / d;
+    var h = d, m, m2, aa, del;
+    for (m = 1; m <= MAXIT; m++){
+      m2 = 2 * m;
+      aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1 / d; h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1 / d; del = d * c; h *= del;
+      if (Math.abs(del - 1) < EPS) break;
+    }
+    return h;
+  }
+  function betai(a, b, x){
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    var bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+    if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+    return 1 - bt * betacf(b, a, 1 - x) / b;
+  }
+  function tCDF(t, df){
+    var p = 0.5 * betai(df / 2, 0.5, df / (df + t * t));
+    return t > 0 ? 1 - p : p;
+  }
+  function tQuant(conf, df){
+    var target = 1 - (1 - conf) / 2, lo = 0, hi = 90;
+    for (var i = 0; i < 80; i++){ var m = (lo + hi) / 2; if (tCDF(m, df) < target) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  function tPdf(t, df){
+    var lg = lgamma((df + 1) / 2) - lgamma(df / 2) - 0.5 * Math.log(df * Math.PI);
+    return Math.exp(lg) * Math.pow(1 + t * t / df, -(df + 1) / 2);
+  }
+
+  /* ---- canvas helpers ---- */
+  function fit(c){
+    if (!c.dataset.h) c.dataset.h = c.getAttribute('height') || '250';
+    var h = parseInt(c.dataset.h, 10);
+    var dpr = window.devicePixelRatio || 1;
+    var w = c.clientWidth || (c.parentElement ? c.parentElement.clientWidth : 600);
+    c.width = Math.max(240, Math.round(w * dpr));
+    c.height = Math.round(h * dpr);
+    c.style.height = h + 'px';
+    var ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function frame(ctx, w, h, L, R, T, B, rows){
+    ctx.strokeStyle = '#f1ede3'; ctx.lineWidth = 1;
+    if (rows) for (var i = 1; i <= rows; i++){
+      var yy = T + (h - T - B) * i / rows;
+      ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(w - R, yy); ctx.stroke();
+    }
+    ctx.strokeStyle = '#d8d2c4'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, h - B); ctx.lineTo(w - R, h - B); ctx.stroke();
+  }
+  function note(ctx, txt, x, y, col, align, base, size, weight){
+    ctx.fillStyle = col || C.faint;
+    ctx.font = (weight || '') + ' ' + (size || 10) + 'px ui-sans-serif,system-ui';
+    ctx.textAlign = align || 'center';
+    ctx.textBaseline = base || 'alphabetic';
+    ctx.fillText(txt, x, y);
+  }
+  function sd(a){
+    if (a.length < 2) return 0;
+    var m = 0, i;
+    for (i = 0; i < a.length; i++) m += a[i];
+    m /= a.length;
+    var v = 0;
+    for (i = 0; i < a.length; i++) v += (a[i] - m) * (a[i] - m);
+    return Math.sqrt(v / (a.length - 1));
+  }
+  function mean(a){ var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
+
+  /* ============ DEMO 1 : four companies ============ */
+  (function(){
+    var cv = $('a1c'); if (!cv) return;
+    var DATA = [
+      { k:'A', v:[7.5, 8.5] },
+      { k:'B', v:[7.5, 8.5, 7.9, 7.9] },
+      { k:'C', v:[7.5, 8.5, 7.5, 8.5] },
+      { k:'D', v:[7.5, 8.5, 7.5, 8.5, 7.5, 8.5, 7.5, 8.5, 7.5, 8.5] }
+    ];
+    function draw(){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 74, R = 22, T = 22, B = 40;
+      var xmin = 7.28, xmax = 8.72;
+      function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+      var rowH = (h - T - B) / DATA.length;
+
+      frame(ctx, w, h, L, R, T, B, 0);
+
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#c9c2b2'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(px(8), T - 6); ctx.lineTo(px(8), h - B); ctx.stroke(); ctx.restore();
+      note(ctx, '8', px(8), h - B + 13, C.faint, 'center', 'top', 10);
+
+      var rows = '<thead><tr><th>Company</th><th>n</th><th>mean</th><th>s</th><th>SE = s/&radic;n</th><th>95% interval (t)</th></tr></thead><tbody>';
+      DATA.forEach(function(d, i){
+        var y = T + rowH * i + rowH / 2;
+        var m = mean(d.v), sv = sd(d.v), df = d.v.length - 1;
+        var se = sv / Math.sqrt(d.v.length);
+        var tc = tQuant(0.95, df), me = tc * se;
+
+        /* axis line for the row */
+        ctx.strokeStyle = '#f1ede3'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(w - R, y); ctx.stroke();
+
+        /* stacked dots */
+        var counts = {};
+        d.v.forEach(function(v){
+          var key = v.toFixed(2);
+          counts[key] = (counts[key] || 0);
+          var yy = y - counts[key] * 8;
+          counts[key]++;
+          ctx.beginPath(); ctx.arc(px(v), yy, 5, 0, 6.3);
+          ctx.fillStyle = 'rgba(36,80,200,.55)'; ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+        });
+
+        /* mean marker */
+        ctx.beginPath(); ctx.arc(px(m), y, 5, 0, 6.3);
+        ctx.fillStyle = C.gold; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+        note(ctx, d.k, L - 12, y, C.ink, 'right', 'middle', 12, '700');
+        note(ctx, 'n = ' + d.v.length, L - 30, y, C.faint, 'right', 'middle', 10);
+
+        rows += '<tr><td>' + d.k + '</td><td class="num">' + d.v.length + '</td><td class="num">' + m.toFixed(2) +
+          '</td><td class="num">' + sv.toFixed(3) + '</td><td class="num">' + se.toFixed(3) +
+          '</td><td class="num">[' + (m - me).toFixed(2) + ', ' + (m + me).toFixed(2) + ']</td></tr>';
+      });
+      rows += '</tbody>';
+      $('a1tab').innerHTML = rows;
+
+      note(ctx, 'sugar content (mg per litre) \u2014 dots are readings, gold is the mean',
+           L + (w - L - R) / 2, h - 6, C.faint, 'center', 'alphabetic', 10);
+    }
+    draw();
+    cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 2 : law of large numbers ============ */
+  (function(){
+    var cv = $('a2c'); if (!cv) return;
+    var SPEC = {
+      unif: { mu:0.5, gen: function(){ return Math.random(); } },
+      exp:  { mu:1,   gen: function(){ return -Math.log(1 - Math.random()); } },
+      dice: { mu:3.5, gen: function(){ return 1 + Math.floor(Math.random() * 6); } },
+      ber:  { mu:0.3, gen: function(){ return Math.random() < 0.3 ? 1 : 0; } },
+      par:  { mu:3,   gen: function(){ return Math.pow(1 - Math.random(), -1 / 1.5); } }
+    };
+    var key = 'unif', n = 500, eps = 0.10, path = [];
+    function build(){
+      var g = SPEC[key].gen, sum = 0, out = [];
+      for (var i = 1; i <= n; i++){ sum += g(); out.push(sum / i); }
+      path = out;
+    }
+    function draw(){
+      var mu = SPEC[key].mu;
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 52, R = 18, T = 20, B = 42;
+
+      var vals = path.filter(function(v){ return isFinite(v); });
+      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+      lo = Math.min(lo, mu - eps * 1.6); hi = Math.max(hi, mu + eps * 1.6);
+      var pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+      function py(v){ return h - B - (v - lo) / (hi - lo) * (h - T - B); }
+      function px(i){ return L + (i / Math.max(1, path.length - 1)) * (w - L - R); }
+
+      /* epsilon band */
+      ctx.fillStyle = 'rgba(44,110,79,.10)';
+      ctx.fillRect(L, py(mu + eps), w - L - R, Math.max(1, py(mu - eps) - py(mu + eps)));
+
+      frame(ctx, w, h, L, R, T, B, 4);
+
+      ctx.strokeStyle = C.green; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(L, py(mu)); ctx.lineTo(w - R, py(mu)); ctx.stroke();
+      note(ctx, '\u03bc = ' + mu.toFixed(1), w - R - 4, py(mu) - 4, C.green, 'right', 'bottom', 10, '600');
+
+      /* y ticks */
+      for (var t = 0; t <= 4; t++){
+        var v = lo + (hi - lo) * t / 4;
+        note(ctx, Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(2), L - 7, py(v), C.faint, 'right', 'middle', 10);
+      }
+
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 1.9; ctx.beginPath();
+      var step = Math.max(1, Math.floor(path.length / (w - L - R)));
+      var started = false;
+      for (var i = 0; i < path.length; i += step){
+        var yy = py(Math.max(lo, Math.min(hi, path[i])));
+        if (!started){ ctx.moveTo(px(i), yy); started = true; } else ctx.lineTo(px(i), yy);
+      }
+      ctx.stroke();
+
+      if (path.length){
+        var fin = path[path.length - 1];
+        ctx.beginPath(); ctx.arc(px(path.length - 1), py(Math.max(lo, Math.min(hi, fin))), 4, 0, 6.3);
+        ctx.fillStyle = C.accent; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+        note(ctx, 'observations processed: ' + n, L + (w - L - R) / 2, h - 8, C.faint, 'center', 'alphabetic', 10);
+        note(ctx, 'green band: |average \u2212 \u03bc| < \u03b5', L + 4, T + 3, C.green, 'left', 'top', 10, '600');
+
+        var dif = Math.abs(fin - mu);
+        $('a2avg').textContent = fin.toFixed(3);
+        $('a2d').textContent = dif.toFixed(3);
+        var inb = dif < eps;
+        $('a2in').textContent = inb ? 'yes' : 'no';
+        $('a2in').style.color = inb ? '#2c6e4f' : '#b23c2e';
+      }
+    }
+    $('a2dist').addEventListener('change', function(){ key = this.value; build(); draw(); });
+    $('a2n').addEventListener('input', function(){ n = parseInt(this.value, 10); $('a2nv').textContent = n; build(); draw(); });
+    $('a2e').addEventListener('input', function(){ eps = parseFloat(this.value); $('a2ev').textContent = eps.toFixed(2); draw(); });
+    build(); draw();
+    cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 3 : central limit theorem ============ */
+  (function(){
+    var cv = $('a3c'); if (!cv) return;
+    var n = 2, K = 2000, zs = [];
+    function gen(){ return -Math.log(1 - Math.random()); }  /* exp(1): mu = sd = 1 */
+    function build(){
+      zs = [];
+      for (var k = 0; k < K; k++){
+        var s = 0;
+        for (var i = 0; i < n; i++) s += gen();
+        var m = s / n;
+        zs.push((m - 1) / (1 / Math.sqrt(n)));
+      }
+    }
+    function draw(){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 44, R = 18, T = 22, B = 42;
+      var xmin = -4.2, xmax = 4.2, NB = 42;
+      function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+      var bw = (xmax - xmin) / NB;
+      var counts = new Array(NB).fill(0);
+      zs.forEach(function(z){
+        var b = Math.floor((z - xmin) / bw);
+        if (b >= 0 && b < NB) counts[b]++;
+      });
+      var dens = counts.map(function(c){ return c / (zs.length * bw); });
+      var ymax = Math.max.apply(null, dens) * 1.12;
+      ymax = Math.max(ymax, 0.45);
+      function py(y){ return h - B - Math.min(y, ymax) / ymax * (h - T - B); }
+
+      frame(ctx, w, h, L, R, T, B, 4);
+
+      for (var b = 0; b < NB; b++){
+        if (!counts[b]) continue;
+        var x0 = px(xmin + b * bw), x1 = px(xmin + (b + 1) * bw);
+        ctx.fillStyle = 'rgba(36,80,200,.60)';
+        ctx.fillRect(x0 + 0.5, py(dens[b]), Math.max(1.5, x1 - x0 - 1), h - B - py(dens[b]));
+      }
+
+      ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = C.teal; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (var i = 0; i <= 260; i++){
+        var t = xmin + (xmax - xmin) * i / 260;
+        var d = Math.exp(-t * t / 2) / Math.sqrt(2 * Math.PI);
+        if (i === 0) ctx.moveTo(px(t), py(d)); else ctx.lineTo(px(t), py(d));
+      }
+      ctx.stroke(); ctx.restore();
+
+      for (var k = -4; k <= 4; k += 2) note(ctx, k.toString(), px(k), h - B + 13, C.faint, 'center', 'top', 10);
+      note(ctx, 'standardized sample mean  z = (x\u0304 \u2212 \u03bc)/(\u03c3/\u221an)', L + (w - L - R) / 2, h - 6, C.faint, 'center', 'alphabetic', 10);
+
+      /* sample skewness of the standardized means */
+      var m1 = mean(zs), m2 = 0, m3 = 0, q;
+      zs.forEach(function(z){ q = z - m1; m2 += q * q; m3 += q * q * q; });
+      m2 /= zs.length; m3 /= zs.length;
+      $('a3sk').textContent = (m3 / Math.pow(m2, 1.5)).toFixed(3);
+      $('a3sd').textContent = Math.sqrt(m2).toFixed(3);
+      $('a3th').textContent = (1).toFixed(3);
+    }
+    $('a3n').addEventListener('input', function(){ n = parseInt(this.value, 10); $('a3nv').textContent = n; build(); draw(); });
+    $('a3k').addEventListener('input', function(){ K = parseInt(this.value, 10); $('a3kv').textContent = K; build(); draw(); });
+    $('a3go').addEventListener('click', function(){ build(); draw(); });
+    build(); draw();
+    cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 4 : the z machine ============ */
+  (function(){
+    var cv = $('a4c2'); if (!cv) return;
+    var conf = 0.95;
+    function draw(){
+      var z = zFor(conf);
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 30, R = 18, T = 22, B = 40;
+      var xmin = -4, xmax = 4;
+      function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+      var ymax = 0.46;
+      function py(y){ return h - B - y / ymax * (h - T - B); }
+      function nd(x){ return Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI); }
+
+      frame(ctx, w, h, L, R, T, B, 0);
+
+      /* central shaded mass */
+      ctx.beginPath();
+      ctx.moveTo(px(-z), h - B);
+      for (var i = 0; i <= 200; i++){
+        var t = -z + 2 * z * i / 200;
+        ctx.lineTo(px(t), py(MIN(nd(t))));
+      }
+      ctx.lineTo(px(z), h - B); ctx.closePath();
+      ctx.fillStyle = 'rgba(36,80,200,.16)'; ctx.fill();
+
+      /* tails */
+      [-1, 1].forEach(function(sgn){
+        ctx.beginPath();
+        var a = sgn * z, b = sgn * 4.2;
+        ctx.moveTo(px(a), h - B);
+        for (var j = 0; j <= 80; j++){
+          var t2 = a + (b - a) * j / 80;
+          ctx.lineTo(px(t2), py(MIN(nd(t2))));
+        }
+        ctx.lineTo(px(b), h - B); ctx.closePath();
+        ctx.fillStyle = 'rgba(178,60,46,.13)'; ctx.fill();
+      });
+
+      /* outline */
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath();
+      for (var m = 0; m <= 300; m++){
+        var x3 = xmin + (xmax - xmin) * m / 300;
+        if (m === 0) ctx.moveTo(px(x3), py(nd(x3))); else ctx.lineTo(px(x3), py(nd(x3)));
+      }
+      ctx.stroke();
+
+      /* z markers */
+      [-z, z].forEach(function(v){
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.gold; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(px(v), py(nd(v))); ctx.lineTo(px(v), h - B); ctx.stroke(); ctx.restore();
+      });
+      note(ctx, '\u2212' + z.toFixed(2), px(-z), h - B + 13, C.gold, 'center', 'top', 10, '700');
+      note(ctx, '+' + z.toFixed(2), px(z), h - B + 13, C.gold, 'center', 'top', 10, '700');
+      note(ctx, 'shaded area = 1 \u2212 \u03b1 = ' + pct(conf, 1), L + (w - L - R) / 2, h - 6, C.soft, 'center', 'alphabetic', 10);
+
+      $('a4cv').textContent = pct(conf, 1);
+      $('a4a').textContent = (1 - conf).toFixed(3);
+      $('a4z').textContent = z.toFixed(3);
+      $('a4area').textContent = pct(2 * Phi(z) - 1, 2);
+    }
+    function MIN(v){ return Math.max(0, v); }
+    $('a4c').addEventListener('input', function(){
+      conf = parseFloat(this.value) / 100;
+      Array.prototype.forEach.call(document.querySelectorAll('#a4lv .btn'), function(b){ b.classList.remove('on'); });
+      draw();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#a4lv .btn'), function(b){
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(document.querySelectorAll('#a4lv .btn'), function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        conf = parseFloat(b.dataset.l);
+        $('a4c').value = String(conf * 100);
+        draw();
+      });
+    });
+    draw();
+    cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 5 : mean interval builder ============ */
+  (function(){
+    var cv = $('a5c'); if (!cv) return;
+    var n = 10, xb = 36, sg = 1, conf = 0.95;
+    function draw(){
+      var z = zRound(conf);
+      var se = sg / Math.sqrt(n), me = z * se;
+      var lo = xb - me, hi = xb + me;
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 46, R = 18, T = 24, B = 40;
+      var span = Math.max(me * 2.6, 0.6);
+      var xmin = xb - span, xmax = xb + span;
+      function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+      var midY = (T + h - B) / 2;
+
+      frame(ctx, w, h, L, R, T, B, 0);
+
+      ctx.fillStyle = 'rgba(36,80,200,.15)';
+      ctx.fillRect(px(lo), midY - 20, px(hi) - px(lo), 40);
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(px(lo), midY - 20); ctx.lineTo(px(hi), midY - 20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px(lo), midY + 20); ctx.lineTo(px(hi), midY + 20); ctx.stroke();
+      [lo, hi].forEach(function(v){
+        ctx.beginPath(); ctx.moveTo(px(v), midY - 20); ctx.lineTo(px(v), midY + 20); ctx.stroke();
+      });
+      ctx.beginPath(); ctx.arc(px(xb), midY, 5.5, 0, 6.3);
+      ctx.fillStyle = C.gold; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+      var narrow = (px(hi) - px(lo)) < 104;
+      if (narrow){
+        note(ctx, lo.toFixed(2) + '  \u2013  ' + hi.toFixed(2), px(xb), midY - 28, C.accent, 'center', 'bottom', 11, '600');
+      } else {
+        note(ctx, lo.toFixed(2), px(lo), midY - 24, C.accent, 'left', 'bottom', 11, '600');
+        note(ctx, hi.toFixed(2), px(hi), midY - 24, C.accent, 'right', 'bottom', 11, '600');
+      }
+      note(ctx, 'x\u0304 = ' + xb.toFixed(1), px(xb), midY + 26, C.gold, 'center', 'top', 10, '600');
+      note(ctx, '\u03bc', L + (w - L - R) / 2, h - 6, C.faint, 'center', 'alphabetic', 10);
+
+      $('a5se').textContent = se.toFixed(4);
+      $('a5me').textContent = me.toFixed(4);
+      $('a5ci').textContent = '[' + lo.toFixed(2) + ', ' + hi.toFixed(2) + ']';
+    }
+    $('a5n').addEventListener('input', function(){ n = parseInt(this.value, 10); $('a5nv').textContent = n; draw(); });
+    $('a5x').addEventListener('input', function(){ xb = parseFloat(this.value); $('a5xv').textContent = xb.toFixed(1); draw(); });
+    $('a5s').addEventListener('input', function(){ sg = parseFloat(this.value); $('a5sv').textContent = sg.toFixed(1); draw(); });
+    Array.prototype.forEach.call(document.querySelectorAll('#a5lv .btn'), function(b){
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(document.querySelectorAll('#a5lv .btn'), function(x){ x.classList.remove('on'); });
+        b.classList.add('on'); conf = parseFloat(b.dataset.l); draw();
+      });
+    });
+    draw();
+    cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 6 : width against n ============ */
+  (function(){
+    var cv = $('a6c'); if (!cv) return;
+    var LIST = [ {k:'A', n:2}, {k:'B', n:4}, {k:'C', n:4}, {k:'D', n:10} ];
+    function draw(){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 60, R = 20, T = 18, B = 34;
+      var topH = (h - T - B) * 0.52;
+      var botT = T + topH + 22;
+      var botH = h - B - botT;
+
+      /* --- top: interval bars, sigma = 1 --- */
+      var halfMax = 1.96 / Math.sqrt(2);
+      var span = halfMax * 1.34;
+      function pxT(x){ return L + (x + span) / (2 * span) * (w - L - R); }
+      ctx.strokeStyle = '#f1ede3'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pxT(0), T); ctx.lineTo(pxT(0), T + topH); ctx.stroke();
+
+      var rowH = topH / LIST.length;
+      LIST.forEach(function(d, i){
+        var y = T + rowH * i + rowH / 2;
+        var half = 1.96 / Math.sqrt(d.n);
+        ctx.fillStyle = 'rgba(36,80,200,.16)';
+        ctx.fillRect(pxT(-half), y - 6, pxT(half) - pxT(-half), 12);
+        ctx.strokeStyle = C.accent; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(pxT(-half), y - 6); ctx.lineTo(pxT(half), y - 6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pxT(-half), y + 6); ctx.lineTo(pxT(half), y + 6); ctx.stroke();
+        ctx.beginPath(); ctx.arc(pxT(0), y, 3, 0, 6.3); ctx.fillStyle = C.gold; ctx.fill();
+        note(ctx, d.k + '  n=' + d.n, L - 8, y, C.ink, 'right', 'middle', 11, '700');
+        note(ctx, '\u00b1' + half.toFixed(2), pxT(half) + 6, y, C.accent, 'left', 'middle', 10);
+      });
+
+      /* --- bottom: margin vs n --- */
+      var NMAX = 60;
+      function pxB(nv){ return L + (nv - 1) / (NMAX - 1) * (w - L - R); }
+      var ymaxB = 1.4;
+      function pyB(m){ return botT + botH - Math.min(m, ymaxB) / ymaxB * botH; }
+
+      ctx.strokeStyle = '#d8d2c4'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(L, botT); ctx.lineTo(L, botT + botH); ctx.lineTo(w - R, botT + botH); ctx.stroke();
+      ctx.strokeStyle = '#f1ede3'; ctx.lineWidth = 1;
+      [0.5, 1.0, 1.5].forEach(function(v){
+        if (v > ymaxB) return;
+        ctx.beginPath(); ctx.moveTo(L, pyB(v)); ctx.lineTo(w - R, pyB(v)); ctx.stroke();
+        note(ctx, v.toFixed(1), L - 6, pyB(v), C.faint, 'right', 'middle', 9);
+      });
+
+      ctx.strokeStyle = C.violet; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (var i = 0; i <= 240; i++){
+        var nv = 1 + (NMAX - 1) * i / 240;
+        var mm = 1.96 / Math.sqrt(nv);
+        if (i === 0) ctx.moveTo(pxB(nv), pyB(mm)); else ctx.lineTo(pxB(nv), pyB(mm));
+      }
+      ctx.stroke();
+
+      LIST.forEach(function(d){
+        var mm = 1.96 / Math.sqrt(d.n);
+        ctx.beginPath(); ctx.arc(pxB(d.n), pyB(mm), 3.6, 0, 6.3);
+        ctx.fillStyle = C.violet; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.stroke();
+      });
+
+      note(ctx, 'margin = 1.96/\u221an', w - R, botT - 9, C.violet, 'right', 'bottom', 10, '600');
+      note(ctx, 'sample size n', L + (w - L - R) / 2, h - 6, C.faint, 'center', 'alphabetic', 10);
+      [1, 10, 20, 30, 40, 50, 60].forEach(function(v){ note(ctx, v.toString(), pxB(v), h - B + 3, C.faint, 'center', 'top', 9); });
+
+      $('a6r').textContent = ((1.96 / Math.sqrt(10)) / (1.96 / Math.sqrt(2))).toFixed(3);
+      $('a6n').textContent = '8';
+    }
+    draw();
+    cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 7 : sample size planner ============ */
+  (function(){
+    var cv = $('a7c2'); if (!cv) return;
+    var conf = 0.95, sg = 15, E = 2;
+    function draw(){
+      var z = zRound(conf);
+      var need = Math.pow(z * sg / E, 2);
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 58, R = 20, T = 20, B = 40;
+      var EMIN = 0.5, EMAX = 10;
+      function px(e){ return L + (e - EMIN) / (EMAX - EMIN) * (w - L - R); }
+
+      var natE = Math.max(need, Math.pow(z * sg / EMIN, 2) * 0.9);
+      var raw = Math.max(natE, 200);
+      var stepY = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)) / 2;
+      var NMAX = Math.ceil(raw / stepY) * stepY;
+      function py(nv){ return h - B - Math.min(nv, NMAX) / NMAX * (h - T - B); }
+
+      frame(ctx, w, h, L, R, T, B, 0);
+      for (var i = 1; i <= 4; i++){
+        var v = NMAX * i / 4;
+        note(ctx, v >= 1000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v).toString(), L - 7, py(v), C.faint, 'right', 'middle', 9);
+        ctx.strokeStyle = '#f1ede3'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(L, py(v)); ctx.lineTo(w - R, py(v)); ctx.stroke();
+      }
+
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (var j = 0; j <= 300; j++){
+        var e = EMIN + (EMAX - EMIN) * j / 300;
+        var nv = Math.pow(z * sg / e, 2);
+        if (j === 0) ctx.moveTo(px(e), py(nv)); else ctx.lineTo(px(e), py(nv));
+      }
+      ctx.stroke();
+
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#c9c2b2';
+      ctx.beginPath(); ctx.moveTo(px(E), T); ctx.lineTo(px(E), h - B); ctx.stroke(); ctx.restore();
+      ctx.beginPath(); ctx.arc(px(E), py(need), 5, 0, 6.3);
+      ctx.fillStyle = C.gold; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+
+      [1, 2, 4, 6, 8, 10].forEach(function(t){ note(ctx, t.toFixed(0), px(t), h - B + 13, C.faint, 'center', 'top', 9); });
+      note(ctx, 'tolerable margin E', L + (w - L - R) / 2, h - 6, C.faint, 'center', 'alphabetic', 10);
+
+      var rounded = Math.ceil(need);
+      $('a7n').textContent = rounded.toLocaleString();
+      $('a7z').textContent = z.toFixed(2);
+      $('a7me').textContent = (z * sg / Math.sqrt(rounded)).toFixed(3);
+      $('a7cv').textContent = pct(conf, 1);
+      $('a7ev').textContent = E.toFixed(1);
+    }
+    $('a7c').addEventListener('input', function(){ conf = parseFloat(this.value); draw(); });
+    $('a7s').addEventListener('input', function(){ sg = parseFloat(this.value); $('a7sv').textContent = sg.toFixed(0); draw(); });
+    $('a7e').addEventListener('input', function(){ E = parseFloat(this.value); draw(); });
+    draw();
+    cv._redraw = draw;
+  })();
+
+  /* ============ DEMO 8 : t versus z ============ */
+  (function(){
+    var cv = $('a8c'); if (!cv) return;
+    var df = 5;
+    function draw(){
+      var s = fit(cv), ctx = s.ctx, w = s.w, h = s.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 34, R = 20, T = 22, B = 56;
+      var xmin = -4.2, xmax = 4.2, ymax = 0.44;
+      function px(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); }
+      function py(y){ return h - B - Math.min(y, ymax) / ymax * (h - T - B); }
+      function nd(x){ return Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI); }
+
+      frame(ctx, w, h, L, R, T, B, 0);
+
+      /* t shaded */
+      ctx.beginPath(); ctx.moveTo(px(xmin), h - B);
+      for (var i = 0; i <= 320; i++){
+        var t = xmin + (xmax - xmin) * i / 320;
+        ctx.lineTo(px(t), py(tPdf(t, df)));
+      }
+      ctx.lineTo(px(xmax), h - B); ctx.closePath();
+      ctx.fillStyle = 'rgba(36,80,200,.13)'; ctx.fill();
+
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (var j = 0; j <= 320; j++){
+        var t2 = xmin + (xmax - xmin) * j / 320;
+        if (j === 0) ctx.moveTo(px(t2), py(tPdf(t2, df))); else ctx.lineTo(px(t2), py(tPdf(t2, df)));
+      }
+      ctx.stroke();
+
+      ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = '#26303c'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (var k = 0; k <= 320; k++){
+        var t3 = xmin + (xmax - xmin) * k / 320;
+        if (k === 0) ctx.moveTo(px(t3), py(nd(t3))); else ctx.lineTo(px(t3), py(nd(t3)));
+      }
+      ctx.stroke(); ctx.restore();
+
+      var tc = tQuant(0.95, df);
+      [[-tc, C.accent], [tc, C.accent], [-1.96, '#26303c'], [1.96, '#26303c']].forEach(function(p){
+        var v = p[0], col = p[1];
+        ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(px(v), h - B); ctx.lineTo(px(v), py(0.30)); ctx.stroke(); ctx.restore();
+      });
+
+      [-4, -2, 0, 2, 4].forEach(function(v){ note(ctx, v.toString(), px(v), h - B + 13, C.faint, 'center', 'top', 9); });
+
+      /* one annotation row, merged when the two critical values nearly coincide */
+      var merge = Math.abs(px(tc) - px(1.96)) < 46;
+      if (merge){
+        var cx = (px(tc) + px(1.96)) / 2;
+        cx = Math.max(L + 60, Math.min(w - R - 60, cx));
+        note(ctx, 't = ' + tc.toFixed(2) + '   vs   z = 1.96', cx, h - B + 27, C.accent, 'center', 'top', 10, '700');
+      } else {
+        note(ctx, 't = ' + tc.toFixed(2), px(tc) + 5, h - B + 27, C.accent, 'left', 'top', 10, '700');
+        note(ctx, 'z = 1.96', px(1.96) - 5, h - B + 27, '#26303c', 'right', 'top', 9);
+      }
+      note(ctx, 't with df = ' + df + '  vs  N(0,1)', L + (w - L - R) / 2, h - 5, C.soft, 'center', 'alphabetic', 10);
+
+      $('a8dv').textContent = df;
+      $('a8t').textContent = tc.toFixed(3);
+      $('a8z').textContent = '1.960';
+      $('a8w').textContent = pct(tc / 1.96 - 1, 1);
+    }
+    $('a8d').addEventListener('input', function(){ df = parseInt(this.value, 10); draw(); });
+    draw();
+    cv._redraw = draw;
+  })();
+
+  /* ================= QUIZ ================= */
+  (function(){
+    var box = $('quiz'); if (!box) return;
+    var QS = [
+      { q: 'The standard error of the sample mean is',
+        opts: ['&sigma;/n', '&sigma;/&radic;n', '&sigma;<sup>2</sup>/n', '&radic;n/&sigma;'], a: 1,
+        why: 'Var(X\u0304\u2099) = \u03c3\u00b2/n, so the standard deviation of X\u0304\u2099 is \u03c3/\u221an. Four times the data halves the error. (\u00a73, \u00a75)' },
+      { q: 'The weak law of large numbers says the sample mean converges to &mu;',
+        opts: ['in distribution', 'in probability', 'almost surely', 'in mean square'], a: 1,
+        why: 'P(|X\u0304\u2099 \u2212 \u03bc| \u2265 \u03b5) \u2192 0 for every \u03b5 > 0 is convergence in probability. Almost-sure convergence is the *strong* law. (\u00a72)' },
+      { q: 'A 95% interval based on n = 20 and known &sigma; = 6 has margin',
+        opts: ['about 1.18', 'about 1.86', 'about 2.63', 'about 3.71'], a: 2,
+        why: '1.96 \u00d7 6/\u221a20 = 1.96 \u00d7 1.342 = 2.63. The 1.86 figure is n = 40 and 1.18 is n = 100. (\u00a77)' },
+      { q: 'To halve the margin of error you must multiply the sample size by',
+        opts: ['2', '4', '&radic;2', 'it cannot be done'], a: 1,
+        why: 'The margin is proportional to 1/\u221an, so halving it needs \u221an doubled, i.e. n multiplied by 4. This is why Company A needs n = 8 to match half of its own two-observation margin. (\u00a76)' },
+      { q: 'With unknown &sigma; and n = 6 from a normal population, the 95% interval uses',
+        opts: ['z = 1.96', 't = 2.571', 't = 12.71', 't = 2.228'], a: 1,
+        why: 'df = n \u2212 1 = 5, and t\u2080.\u2080\u2082\u2085,\u2085 = 2.571 \u2014 31% wider than the z interval. t = 12.71 is df = 1 and 2.228 is df = 10. (\u00a78)' }
+    ];
+    box.innerHTML = QS.map(function(q, i){
+      var opts = q.opts.map(function(o, j){
+        return '<label class="opt" data-q="' + i + '" data-o="' + j + '">' +
+          '<input type="radio" name="q' + i + '" value="' + j + '">' + o + '</label>';
+      }).join('');
+      return '<div class="q" data-qi="' + i + '"><div class="qt">' + (i + 1) + '. ' + q.q + '</div>' +
+        opts + '<div class="fb"></div></div>';
+    }).join('');
+
+    $('qcheck').addEventListener('click', function(){
+      var score = 0;
+      QS.forEach(function(q, i){
+        var chosen = box.querySelector('input[name="q' + i + '"]:checked');
+        var wrap = box.querySelector('.q[data-qi="' + i + '"]');
+        var fb = wrap.querySelector('.fb');
+        Array.prototype.forEach.call(wrap.querySelectorAll('.opt'), function(l){ l.classList.remove('correct', 'wrong'); });
+        var cl = wrap.querySelector('.opt[data-o="' + q.a + '"]');
+        if (cl) cl.classList.add('correct');
+        var right = false;
+        if (chosen){
+          var j = parseInt(chosen.value, 10);
+          if (j === q.a){ score++; right = true; }
+          else { var wl = wrap.querySelector('.opt[data-o="' + j + '"]'); if (wl) wl.classList.add('wrong'); }
+        }
+        fb.innerHTML = '<strong>' + (right ? 'Correct. ' : 'Answer: ' + q.opts[q.a] + '. ') + '</strong>' + q.why;
+        fb.classList.add('show');
+      });
+      var sc = $('qscore');
+      sc.textContent = score + ' / ' + QS.length;
+      sc.style.color = score === QS.length ? '#2c6e4f' : (score >= 3 ? '#a4761a' : '#b23c2e');
+    });
+    $('qreset').addEventListener('click', function(){
+      Array.prototype.forEach.call(box.querySelectorAll('input'), function(i){ i.checked = false; });
+      Array.prototype.forEach.call(box.querySelectorAll('.opt'), function(l){ l.classList.remove('correct', 'wrong'); });
+      Array.prototype.forEach.call(box.querySelectorAll('.fb'), function(f){ f.classList.remove('show'); f.innerHTML = ''; });
+      $('qscore').textContent = '';
+    });
+  })();
+
+  /* ================= progress + toc ================= */
+  (function(){
+    var bar = $('progress');
+    function onScroll(){
+      var d = document.documentElement;
+      var max = d.scrollHeight - d.clientHeight;
+      bar.style.width = (max > 0 ? (d.scrollTop / max) * 100 : 0) + '%';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+    if ('IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting){
+            links.forEach(function(a){ a.classList.remove('active'); });
+            var idx = secs.indexOf(e.target);
+            if (idx >= 0) links[idx].classList.add('active');
+          }
+        });
+      }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+      secs.forEach(function(s){ if (s) io.observe(s); });
+    }
+  })();
+
+  (function(){
+    var t = null;
+    window.addEventListener('resize', function(){
+      clearTimeout(t);
+      t = setTimeout(function(){
+        Array.prototype.forEach.call(document.querySelectorAll('canvas'), function(c){
+          if (c._redraw) c._redraw();
+        });
+      }, 140);
+    });
+  })();
+})();
+</script>
+</body>
+</html>
+

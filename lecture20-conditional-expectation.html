@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lecture 20 — Conditional Expectation | MATH2010</title>
+<style>
+/* ---------- design tokens ---------- */
+:root{
+  --ink:#17202a;
+  --ink-soft:#4c5866;
+  --ink-faint:#7c8794;
+  --paper:#fbfaf6;
+  --card:#ffffff;
+  --line:#e4e0d6;
+  --line-soft:#eeeae1;
+  --accent:#2450c8;
+  --accent-soft:#eef2ff;
+  --gold:#a4761a;
+  --gold-soft:#fdf6e3;
+  --teal:#0d6f78;
+  --teal-soft:#e6f4f4;
+  --green:#2c6e4f;
+  --green-soft:#eaf5ee;
+  --red:#b23c2e;
+  --red-soft:#fdeeeb;
+  --violet:#5b3fa8;
+  --violet-soft:#f2eefc;
+  --ui:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --math:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,Georgia,serif;
+  --shadow:0 1px 2px rgba(23,32,42,.05),0 10px 30px -22px rgba(23,32,42,.5);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--serif);font-size:17.5px;line-height:1.72;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:#ffe9a8}
+
+/* ---------- progress ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),#6f8ff0);z-index:60;transition:width .1s linear}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
+  radial-gradient(1200px 380px at 12% -30%,#e9eefc 0%,rgba(233,238,252,0) 60%),
+  radial-gradient(900px 340px at 92% -10%,#fbf1d8 0%,rgba(251,241,216,0) 55%),
+  linear-gradient(180deg,#fffefb 0%,var(--paper) 100%);}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(23,32,42,.055) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.5;
+  mask-image:linear-gradient(180deg,#000 0%,transparent 85%);}
+.hero-inner{max-width:960px;margin:0 auto;padding:52px 24px 30px;position:relative;z-index:1}
+.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:var(--ui);font-size:11.5px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:22px}
+.chip{background:var(--ink);color:#fff;padding:5px 10px;border-radius:999px;letter-spacing:.1em;font-weight:600}
+.dot{width:3px;height:3px;border-radius:50%;background:#c7c0b2}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,6vw,62px);line-height:1.02;
+  letter-spacing:-.022em;margin:0 0 14px;max-width:16ch}
+.hero-sub{font-size:19px;color:var(--ink-soft);max-width:56ch;margin:0;line-height:1.55}
+.hero-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;
+  margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+.byline{font-family:var(--ui);font-size:13px;color:var(--ink-faint);letter-spacing:.01em}
+.byline strong{color:var(--ink);font-weight:650}
+.hero-stats{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--ui);font-size:11.5px;color:var(--ink-soft)}
+.hero-stats span{border:1px solid var(--line);background:#fff;padding:5px 10px;border-radius:999px}
+
+/* ---------- layout ---------- */
+.page{max-width:960px;margin:0 auto;padding:0 24px 140px;display:grid;
+  grid-template-columns:200px minmax(0,1fr);gap:52px;align-items:start}
+@media (max-width:940px){.page{grid-template-columns:1fr;gap:0;padding:0 22px 100px}.toc{display:none}}
+
+.toc{position:sticky;top:26px;padding-top:46px;font-family:var(--ui);font-size:12.5px;line-height:1.45}
+.toc-title{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:12px}
+.toc a{display:block;color:var(--ink-soft);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line-soft);
+  transition:all .15s}
+.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+.toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:650}
+.toc a span{color:#b6ae9d;margin-right:6px;font-variant-numeric:tabular-nums}
+.toc-foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:11.5px}
+
+main{padding-top:46px;min-width:0}
+section{margin-bottom:64px;scroll-margin-top:24px}
+.kicker{font-family:var(--ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);font-weight:650;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+.kicker::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#cfd8f5,transparent)}
+h2{font-weight:600;font-size:clamp(27px,3.3vw,35px);line-height:1.14;letter-spacing:-.018em;margin:0 0 18px}
+h3{font-weight:600;font-size:20.5px;line-height:1.3;letter-spacing:-.008em;margin:34px 0 10px}
+h4{font-family:var(--ui);font-weight:650;font-size:14.5px;margin:24px 0 8px;letter-spacing:.01em}
+p{margin:0 0 15px}
+a{color:var(--accent)}
+.lead{font-size:19px;color:#37424f;line-height:1.62}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin:0 0 8px}
+li::marker{color:#b3aa97}
+strong{font-weight:650}
+em{font-style:italic;color:#2b3644}
+hr{border:0;border-top:1px solid var(--line);margin:38px 0}
+
+/* ---------- inline math ---------- */
+.m{font-family:var(--math);font-style:italic;white-space:nowrap}
+.m .up{font-style:normal}
+.eq{display:block;text-align:center;font-family:var(--math);font-size:1.08em;margin:20px 0;line-height:2.1;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.eq.small{font-size:.98em;line-height:1.9}
+.eq .lbl{font-family:var(--ui);font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-left:12px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .22em;font-size:.94em;line-height:1.18}
+.frac>span:first-child{border-bottom:1.2px solid currentColor;padding:0 .32em .1em}
+.frac>span:last-child{padding:.12em .32em 0}
+.sm{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .16em;line-height:1}
+.sm .top{font-size:.56em;font-style:normal;line-height:1.1}
+.sm .sig{font-size:1.5em;line-height:1;font-style:normal}
+.sm .bot{font-size:.56em;font-style:normal;line-height:1.1}
+.op{font-style:normal;padding:0 .12em}
+.opx{font-style:normal;padding:0 .12em;color:#8a7f68}
+.paren{font-style:normal}
+.note-inline{font-family:var(--ui);font-style:normal;font-size:13px;color:var(--ink-faint)}
+
+/* ---------- callouts ---------- */
+.box{border-radius:12px;padding:16px 18px;margin:22px 0;border:1px solid;position:relative;font-size:16.5px}
+.box p:last-child{margin-bottom:0}
+.box .bt{font-family:var(--ui);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  display:block;margin-bottom:7px}
+.insight{background:var(--accent-soft);border-color:#d5ddfb}
+.insight .bt{color:var(--accent)}
+.warn{background:var(--gold-soft);border-color:#f0e2bd}
+.warn .bt{color:var(--gold)}
+.check{background:var(--green-soft);border-color:#cfe6d7}
+.check .bt{color:var(--green)}
+.beyond{background:var(--violet-soft);border-color:#ddd4f6}
+.beyond .bt{color:var(--violet)}
+.def{background:#fff;border-color:var(--line);border-left:4px solid var(--accent);box-shadow:var(--shadow)}
+
+/* ---------- demo panels ---------- */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;margin:26px 0}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:13px 18px;border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg,#fdfdfb,#f8f7f2)}
+.badge{font-family:var(--ui);font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);background:#eaeffd;padding:6px 9px;border-radius:6px;white-space:nowrap}
+.demo-title{font-family:var(--ui);font-size:13.5px;font-weight:650;color:#26303c}
+.demo-body{padding:18px}
+.demo-cap{font-size:14.5px;color:var(--ink-soft);margin-top:12px;padding-left:12px;border-left:3px solid #e3c98b;line-height:1.55}
+.demo-cap strong{color:var(--ink)}
+.hint{font-family:var(--ui);font-size:11.5px;color:var(--ink-faint);letter-spacing:.01em}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{font-family:var(--ui);font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:8px;
+  border:1px solid #d9d4c8;background:#fff;color:#26303c;cursor:pointer;transition:all .16s;letter-spacing:.01em}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px -8px rgba(23,32,42,.6);border-color:#c9c2b2}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1c41a8;border-color:#1c41a8}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink-faint)}
+.btn.ghost:hover{color:var(--ink);box-shadow:none;background:#f4f2ec}
+.btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* cards visual */
+.cardrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;min-height:86px}
+.pcard{width:50px;height:72px;border-radius:8px;border:1px solid #cfc8b7;background:linear-gradient(180deg,#fff,#faf8f2);
+  display:grid;place-items:center;font-family:var(--ui);font-size:21px;font-weight:600;color:#2a3440;
+  box-shadow:0 2px 0 #e7e2d4,0 6px 14px -10px rgba(0,0,0,.4);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .3s,opacity .3s}
+.pcard.a{transform:translateY(-14px) rotate(-3deg);border-color:var(--accent);box-shadow:0 0 0 2px #cfd9f9,0 14px 22px -14px rgba(36,80,200,.7)}
+.pcard.b{border-color:var(--teal);background:linear-gradient(180deg,#f7fdfd,#eef9f9);box-shadow:0 0 0 2px #cfe9ea,0 8px 18px -12px rgba(13,111,120,.6)}
+.pcard.gone{opacity:.28;transform:scale(.94)}
+.pcard .lbl2{font-family:var(--ui);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);
+  display:block;text-align:center;margin-top:4px;font-weight:600}
+
+/* readouts */
+.readout{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stat{flex:1 1 108px;background:#fbfaf6;border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px}
+.stat .k{font-family:var(--ui);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:3px}
+.stat .v{font-family:var(--ui);font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;color:#1d2734}
+.stat .v small{font-size:12px;color:var(--ink-faint);font-weight:500}
+
+canvas{display:block;width:100%;height:auto;border-radius:8px}
+.chartbox{background:#fdfdfb;border:1px solid var(--line-soft);border-radius:10px;padding:8px;margin-top:14px}
+
+/* joint table */
+.jt-wrap{overflow-x:auto;padding:4px 0}
+table.jt{border-collapse:separate;border-spacing:0;font-family:var(--ui);font-size:13px;margin:0 auto;font-variant-numeric:tabular-nums}
+table.jt th,table.jt td{padding:9px 13px;text-align:center;border-bottom:1px solid var(--line-soft)}
+table.jt thead th{font-size:11px;letter-spacing:.02em;color:var(--ink-faint);font-weight:650;border-bottom:1.5px solid var(--line)}
+table.jt tbody th{font-weight:650;font-size:14px;color:#26303c;background:#fbfaf6}
+table.jt td{color:#2b3644;cursor:pointer;transition:background .18s,color .18s;position:relative;min-width:64px}
+table.jt td.empty{color:#cdc6b6;cursor:default}
+table.jt td:hover:not(.empty){background:#f2f5ff}
+table.jt td.sel{background:#dfe7ff;font-weight:650;box-shadow:inset 0 0 0 1.5px #9db1ee}
+table.jt tr.rowhl td{background:#f6f8ff}
+table.jt tr.rowhl td.sel{background:#dfe7ff}
+table.jt td.colhl{background:#f6f8ff}
+table.jt .marg{background:#f7f5ee;font-weight:650;color:#4a4438}
+table.jt .marg.hidden{color:transparent}
+table.jt.hide-row .rowsum{display:none}
+table.jt.hide-col .colsum{display:none}
+table.jt.hide-col tfoot{display:none}
+table.jt th{white-space:nowrap}
+table.jt .axis-lbl{font-family:var(--ui);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#a8a08c;font-weight:700}
+
+/* bars */
+.barwrap{display:grid;grid-template-columns:64px 1fr 66px;gap:10px;align-items:center;margin:7px 0;
+  font-family:var(--ui);font-size:12.5px}
+.barwrap .lab{color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.bartrack{height:24px;background:#f4f2ea;border-radius:6px;overflow:hidden;position:relative}
+.barfill{height:100%;width:0;background:linear-gradient(90deg,#9fb4ef,#2450c8);border-radius:6px;
+  transition:width .55s cubic-bezier(.2,.8,.2,1)}
+.barfill.alt{background:linear-gradient(90deg,#8fd3d8,#0d6f78)}
+.barwrap .val{text-align:right;font-variant-numeric:tabular-nums;color:#26303c;font-weight:650}
+
+/* stacked contribution chart */
+.stackbox{position:relative;height:250px;margin:10px 0 6px;border-bottom:1.5px solid var(--line);border-left:1.5px solid var(--line);
+  padding:0 8px;display:flex;justify-content:center;align-items:flex-end;max-width:420px;margin-left:auto;margin-right:auto}
+.stack{position:relative;width:120px;height:100%;display:flex;flex-direction:column-reverse;justify-content:flex-start}
+.seg{width:100%;height:0;transition:height .8s cubic-bezier(.2,.8,.2,1);
+  display:grid;place-items:center;font-family:var(--ui);font-size:11px;color:#fff;font-weight:650;overflow:hidden}
+.seg span{opacity:0;transition:opacity .3s .5s}
+.seg.show span{opacity:1}
+.targetline{position:absolute;left:0;right:0;border-top:2px dashed var(--gold);pointer-events:none}
+.targetline b{position:absolute;right:0;top:-20px;font-family:var(--ui);font-size:10.5px;color:var(--gold);font-weight:700;
+  letter-spacing:.06em;background:#fff;padding:0 4px}
+.ylab{position:absolute;left:-4px;transform:translateX(-100%);font-family:var(--ui);font-size:10.5px;color:var(--ink-faint);
+  font-variant-numeric:tabular-nums}
+
+/* conditional slice */
+.slice{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:680px){.slice{grid-template-columns:1fr}}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip2{font-family:var(--ui);font-size:14px;font-weight:600;width:38px;height:38px;display:grid;place-items:center;
+  border-radius:9px;border:1px solid #d5cfc0;background:#fff;color:#2a3440}
+.chip2.a{border-color:var(--accent);color:var(--accent);background:#eef2ff}
+.chip2.rem{opacity:.45;text-decoration:line-through}
+
+/* outcome list */
+.outcome{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line-soft);
+  font-family:var(--ui);font-size:13px}
+.outcome:last-child{border-bottom:0}
+.outcome .pair{font-weight:650;color:#26303c;font-variant-numeric:tabular-nums;white-space:nowrap}
+.outcome .arrow{color:#b8b0a0}
+.outcome .p{font-variant-numeric:tabular-nums;color:var(--ink-soft);text-align:right}
+
+/* quiz */
+.q{border-top:1px solid var(--line-soft);padding:16px 0}
+.q:first-of-type{border-top:0}
+.q .qt{font-weight:600;margin-bottom:9px;font-size:16px}
+.q .opt{display:block;font-family:var(--ui);font-size:13.5px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;
+  margin-bottom:6px;cursor:pointer;transition:all .15s;background:#fff}
+.q .opt:hover{border-color:#bcc9ee;background:#fafbff}
+.q .opt input{margin-right:8px}
+.q .opt.correct{border-color:#8ec6a5;background:#eef8f1}
+.q .opt.wrong{border-color:#e3a99f;background:#fdf0ed}
+.q .fb{font-size:13.5px;font-family:var(--ui);color:var(--ink-soft);margin-top:6px;display:none}
+.q .fb.show{display:block}
+.score{font-family:var(--ui);font-size:14px;font-weight:650;margin-top:12px}
+
+/* exercise */
+details.ex{border:1px solid var(--line);border-radius:11px;background:#fff;margin:12px 0;overflow:hidden;box-shadow:0 1px 2px rgba(23,32,42,.03)}
+details.ex>summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:16px;list-style:none;display:flex;gap:11px;align-items:baseline}
+details.ex>summary::-webkit-details-marker{display:none}
+details.ex>summary::before{content:"▸";color:var(--accent);font-size:12px;transition:transform .2s;display:inline-block}
+details.ex[open]>summary::before{transform:rotate(90deg)}
+details.ex>summary .num{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-faint)}
+details.ex .sol{padding:2px 18px 16px;border-top:1px dashed var(--line-soft);margin-top:0;font-size:16px}
+details.ex .sol::before{content:"Solution";display:block;font-family:var(--ui);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--green);font-weight:700;margin:14px 0 6px}
+
+/* summary sheet */
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.sheet{grid-template-columns:1fr}}
+.sheet .cell{border:1px solid var(--line);border-radius:11px;padding:14px 16px;background:#fff}
+.sheet .cell .t{font-family:var(--ui);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);
+  font-weight:700;margin-bottom:8px}
+.sheet .cell .eq{margin:6px 0;font-size:.98em}
+.sheet .m{white-space:normal}
+
+/* derivation */
+.deriv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 20px;margin:22px 0}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:16px;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.drow:last-child{border-bottom:0}
+.deq{font-family:var(--math);font-size:1.03em;line-height:1.9;text-align:left;padding-left:6px;overflow-x:auto}
+.dnote{font-family:var(--ui);font-size:11px;line-height:1.45;letter-spacing:.01em;color:#9b9484;
+  text-align:right;font-weight:600}
+@media (max-width:700px){.drow{grid-template-columns:1fr;gap:2px}.dnote{text-align:left;padding-bottom:4px}}
+
+/* misc */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+.mini{font-size:14px;color:var(--ink-soft);font-family:var(--ui);line-height:1.55}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tag{font-family:var(--ui);font-size:11px;letter-spacing:.03em;color:var(--ink-soft);background:#f1eee6;border-radius:5px;padding:3px 8px}
+.numin{width:58px;text-align:center;font-variant-numeric:tabular-nums;padding:8px 2px;font-size:13.5px;-moz-appearance:textfield}
+.numin::-webkit-outer-spin-button,.numin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+@media (max-width:640px){
+  .hero-meta{font-size:10.5px;letter-spacing:.07em}
+  .hero-meta .dot{display:none}
+  .hero-stats{font-size:10.5px}
+  .demo-head{flex-direction:column;align-items:flex-start;gap:9px}
+  .demo-body{padding:14px}
+  .demo-title{font-size:12.5px;line-height:1.35}
+  table.jt{font-size:10.5px}
+  table.jt th,table.jt td{padding:6px 5px}
+  table.jt td{min-width:0}
+  .numin{width:44px}
+  .stat{flex:1 1 44%}
+  .stat .v{font-size:17px}
+  .stackbox{max-width:100%}
+  .eq{font-size:1em}
+  .drow{padding:8px 0}
+}
+footer{border-top:1px solid var(--line);padding:30px 0 0;margin-top:60px;font-family:var(--ui);font-size:12.5px;color:var(--ink-faint);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  .toc,#progress,.hero::after{display:none}
+  .page{display:block;max-width:none}
+  .demo{break-inside:avoid;box-shadow:none}
+  body{font-size:11pt;background:#fff}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+
+
+
+
+
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-meta">
+      <span class="chip">MATH2010</span>
+      <span>Probability &amp; Statistics</span><span class="dot"></span>
+      <span>Fall 2026</span><span class="dot"></span>
+      <span>Lecture 20</span>
+    </div>
+    <h1>Conditional Expectation</h1>
+    <p class="hero-sub">How to average inside one slice of the sample space &mdash; and why averaging those slice-averages gives the whole average back.</p>
+    <div class="hero-foot">
+      <div class="byline"><strong>Zengchang Qin</strong> (PhD) &middot; VinUniversity</div>
+      <div class="hero-stats">
+        <span>8 source slides</span><span>5 interactive demos</span><span>7 exercises</span><span>~35 min</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+<nav class="toc" id="toc">
+  <div class="toc-title">Contents</div>
+  <a href="#s1"><span>01</span>Recap &amp; the question</a>
+  <a href="#s2"><span>02</span>The card game</a>
+  <a href="#s3"><span>03</span>One slice at a time</a>
+  <a href="#s4"><span>04</span>The whole table</a>
+  <a href="#s5"><span>05</span>Averaging the averages</a>
+  <a href="#s6"><span>06</span>Two more games</a>
+  <a href="#s7"><span>07</span>Why it is always fair</a>
+  <a href="#s8"><span>08</span>Properties</a>
+  <a href="#s9"><span>09</span>Traps</a>
+  <a href="#s10"><span>10</span>One-page summary</a>
+  <a href="#s11"><span>11</span>Practice</a>
+  <div class="toc-foot">Play with every demo before reading the paragraph under it. The paragraph is only there to name what you just saw.</div>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <p class="kicker">&sect;1 &middot; Where we start</p>
+  <h2>We can already average. Now we average <em>inside a slice</em>.</h2>
+
+  <p class="lead">Four objects have been doing all the work so far. You have a pair of random variables <span class="m">(X, Y)</span>, and you know how to describe them jointly, how to describe each one alone, how to describe one given the other, and how to average.</p>
+
+  <div class="sheet" style="margin:20px 0">
+    <div class="cell">
+      <div class="t">Joint p.m.f.</div>
+      <div class="eq small"><span class="m">p(x<sub>i</sub>, y<sub>j</sub>) <span class="op">=</span> P{X <span class="op">=</span> x<sub>i</sub>, Y <span class="op">=</span> y<sub>j</sub>}</span></div>
+      <p class="mini" style="margin:0">The full story. Everything below can be computed from it.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Marginal p.m.f.</div>
+      <div class="eq small"><span class="m">p<sub>X</sub>(x<sub>i</sub>) <span class="op">=</span>
+        <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">j</span></span>
+        p(x<sub>i</sub>, y<sub>j</sub>)</span></div>
+      <p class="mini" style="margin:0">Collapse the table onto one axis: how often does <span class="m">X <span class="op">=</span> x<sub>i</sub></span> happen at all?</p>
+    </div>
+    <div class="cell">
+      <div class="t">Conditional p.m.f.</div>
+      <div class="eq small"><span class="m">p<sub>Y<span class="op">|</span>X</sub>(y<sub>j</sub> <span class="op">|</span> x<sub>i</sub>) <span class="op">=</span>
+        <span class="frac"><span>p(x<sub>i</sub>, y<sub>j</sub>)</span><span>p<sub>X</sub>(x<sub>i</sub>)</span></span></span></div>
+      <p class="mini" style="margin:0">Re-weight the slice <span class="m">X <span class="op">=</span> x<sub>i</sub></span> so that it becomes a p.m.f. in its own right.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Ordinary expectation</div>
+      <div class="eq small"><span class="m">E[Y] <span class="op">=</span>
+        <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">j</span></span>
+        y<sub>j</sub> p<sub>Y</sub>(y<sub>j</sub>)</span></div>
+      <p class="mini" style="margin:0">The centre of mass of <span class="m">Y</span> over the <em>whole</em> sample space.</p>
+    </div>
+  </div>
+
+  <p>Notice what is missing from that list: an average of <span class="m">Y</span> that is taken <em>inside one specific slice</em> <span class="m">X <span class="op">=</span> x</span>. That number is the subject of this lecture. It is written <span class="m">E[Y <span class="op">|</span> X <span class="op">=</span> x]</span> and read &ldquo;the expected value of <span class="m">Y</span>, given that <span class="m">X</span> equals <span class="m">x</span>&rdquo;.</p>
+
+  <p>Two questions follow immediately, and this lecture is only these two questions:</p>
+
+  <div class="box def">
+    <span class="bt">The two questions</span>
+    <p><strong>(1) How do I compute it?</strong> Once <span class="m">X</span> is pinned down, the slice has its own little p.m.f. &mdash; so computing <span class="m">E[Y<span class="op">|</span>X <span class="op">=</span> x]</span> is just an ordinary expectation, done on the conditional p.m.f. instead of the marginal one.</p>
+    <p><strong>(2) What is it good for?</strong> Averaging the slice-averages, each weighted by how likely its slice is, returns the overall average <span class="m">E[Y]</span>. That is the <em>Law of Total Expectation</em>, and it is the single most used identity in the rest of this course.</p>
+  </div>
+
+  <div class="box insight">
+    <span class="bt">The one-sentence preview</span>
+    <p>Condition first, average second, then average the averages. Almost every hard expectation problem in this course &mdash; random sums, random numbers of trials, mixtures, estimators &mdash; yields to exactly that move.</p>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <p class="kicker">&sect;2 &middot; The motivating example</p>
+  <h2>A game with four cards, and a question about advantage</h2>
+
+  <p>A desk holds four cards, numbered <span class="m">1, 2, 3, 4</span>. Two players take turns:</p>
+
+  <ol>
+    <li><strong>Player A</strong> draws one card at random. Its value is <span class="m">X</span>.</li>
+    <li><strong>Player B</strong> then draws two cards at random from the three that remain. Their average is <span class="m">Y</span>.</li>
+  </ol>
+
+  <p>The question is deliberately naive: <strong>who has the advantage?</strong> Before reading on, commit to a guess. Most people guess B, for one of two reasons, and both reasons are wrong:</p>
+
+  <div class="two">
+    <div class="box warn" style="margin:0">
+      <span class="bt">Wrong reason 1</span>
+      <p>&ldquo;B draws <em>two</em> cards, so B collects more.&rdquo; No &mdash; B does not collect the two cards, B collects their <em>average</em>. A's single card and B's average are both numbers on the same scale.</p>
+    </div>
+    <div class="box warn" style="margin:0">
+      <span class="bt">Wrong reason 2</span>
+      <p>&ldquo;B averages, so B is safer but not richer.&rdquo; Half right: B is indeed less variable (that comes later). &ldquo;Not richer&rdquo; needs a computation, not a feeling.</p>
+    </div>
+  </div>
+
+  <p>So let us play. The demo deals the cards honestly: A takes one of the four uniformly, then B takes two of the remaining three uniformly. Watch the two running averages.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <span class="badge">Demo 1</span>
+      <span class="demo-title">Deal the game &mdash; do the two averages agree?</span>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <button class="btn primary" id="d1deal">Deal once</button>
+        <button class="btn" data-d1="50">Deal &times;50</button>
+        <button class="btn" data-d1="500">Deal &times;500</button>
+        <button class="btn ghost" id="d1reset">Reset</button>
+        <span class="hint" id="d1msg">0 deals so far</span>
+      </div>
+
+      <div class="cardrow" id="d1cards" style="margin-bottom:6px"></div>
+      <div class="hint" style="margin-top:8px" id="d1cap">Press <em>Deal once</em>: A takes one card (blue), B takes two of the rest (teal).</div>
+
+      <div class="readout">
+        <div class="stat"><span class="k">A's card, X</span><span class="v" id="d1x">&mdash;</span></div>
+        <div class="stat"><span class="k">B's average, Y</span><span class="v" id="d1y">&mdash;</span></div>
+        <div class="stat"><span class="k">Mean of X so far</span><span class="v" id="d1mx">0</span></div>
+        <div class="stat"><span class="k">Mean of Y so far</span><span class="v" id="d1my">0</span></div>
+      </div>
+
+      <div class="chartbox"><canvas id="d1chart" width="900" height="300"></canvas></div>
+
+      <p class="demo-cap"><strong>What to notice.</strong> Deal by deal, the two means wander apart and leap around &mdash; but as the deals pile up, both settle onto the same dashed line, the average of the four cards, <span class="m">2.5</span>. Neither player pulls ahead. The rest of this lecture explains why that had to happen.</p>
+    </div>
+  </div>
+
+  <p>Watching a simulator converge is evidence, not proof. And the simulator only answers &ldquo;who wins on average&rdquo; &mdash; it says nothing about <em>why</em>, and nothing about what happens if the cards read <span class="m">1, 2, 3, 5</span> instead. To get that, we need to compute. The next three sections compute the same number three different ways, each one faster than the last.</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <p class="kicker">&sect;3 &middot; Definition and first computations</p>
+  <h2>One slice at a time: what <span class="m">E[Y<span class="op">|</span>X <span class="op">=</span> x]</span> means</h2>
+
+  <p>Conditioning on <span class="m">X <span class="op">=</span> x</span> does something physical to the sample space: it throws away every outcome that is not in the slice, and then rescales what is left so that the remaining probabilities add up to <span class="m">1</span> again. That is exactly what the conditional p.m.f. <span class="m">p<sub>Y<span class="op">|</span>X</sub>(y<span class="op">|</span>x) <span class="op">=</span> p(x,y)/p<sub>X</sub>(x)</span> does.</p>
+
+  <div class="box def">
+    <span class="bt">Definition &middot; conditional expectation of a discrete variable</span>
+    <p>For any <span class="m">x</span> with <span class="m">p<sub>X</sub>(x) <span class="op">&gt;</span> 0</span>,</p>
+    <div class="eq"><span class="m">E[Y <span class="op">|</span> X <span class="op">=</span> x] <span class="op">=</span>
+      <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">j</span></span>
+      y<sub>j</sub> &middot; P{Y <span class="op">=</span> y<sub>j</sub> <span class="op">|</span> X <span class="op">=</span> x}
+      <span class="op">=</span>
+      <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">j</span></span>
+      y<sub>j</sub>
+      <span class="frac"><span>p(x, y<sub>j</sub>)</span><span>p<sub>X</sub>(x)</span></span></span></div>
+    <p>Nothing new is happening here: it is the ordinary expectation formula, applied to the conditional p.m.f. instead of the marginal one.</p>
+  </div>
+
+  <p>For the card game we can do it by hand, because the slice is tiny. If A draws <span class="m">1</span>, exactly three cards remain &mdash; <span class="m">2, 3, 4</span> &mdash; and B picks two of the three, so there are exactly three equally likely outcomes:</p>
+
+  <div class="demo" style="box-shadow:none;border-color:var(--line-soft)">
+    <div class="demo-body" style="padding:16px 18px">
+      <div class="outcome"><span class="pair">B draws {2, 3}</span><span class="arrow">&rarr;</span><span class="p">Y = (2+3)/2 = 2.5, &nbsp; probability 1/3</span></div>
+      <div class="outcome"><span class="pair">B draws {2, 4}</span><span class="arrow">&rarr;</span><span class="p">Y = (2+4)/2 = 3, &nbsp; probability 1/3</span></div>
+      <div class="outcome"><span class="pair">B draws {3, 4}</span><span class="arrow">&rarr;</span><span class="p">Y = (3+4)/2 = 3.5, &nbsp; probability 1/3</span></div>
+      <div class="eq" style="margin:14px 0 4px"><span class="m">E[Y <span class="op">|</span> X <span class="op">=</span> 1] <span class="op">=</span>
+        <span class="frac"><span>2.5 <span class="op">+</span> 3 <span class="op">+</span> 3.5</span><span>3</span></span>
+        <span class="op">=</span> 3</span></div>
+    </div>
+  </div>
+
+  <p>Now A draws <span class="m">3</span>. The remaining cards are <span class="m">1, 2, 4</span>, and the same procedure gives a different picture:</p>
+
+  <div class="demo" style="box-shadow:none;border-color:var(--line-soft)">
+    <div class="demo-body" style="padding:16px 18px">
+      <div class="outcome"><span class="pair">B draws {1, 2}</span><span class="arrow">&rarr;</span><span class="p">Y = 1.5, &nbsp; probability 1/3</span></div>
+      <div class="outcome"><span class="pair">B draws {1, 4}</span><span class="arrow">&rarr;</span><span class="p">Y = 2.5, &nbsp; probability 1/3</span></div>
+      <div class="outcome"><span class="pair">B draws {2, 4}</span><span class="arrow">&rarr;</span><span class="p">Y = 3, &nbsp; probability 1/3</span></div>
+      <div class="eq" style="margin:14px 0 4px"><span class="m">E[Y <span class="op">|</span> X <span class="op">=</span> 3] <span class="op">=</span>
+        <span class="frac"><span>1.5 <span class="op">+</span> 2.5 <span class="op">+</span> 3</span><span>3</span></span>
+        <span class="op">=</span> <span class="frac"><span>7</span><span>3</span></span> <span class="op">&asymp;</span> 2.33</span></div>
+    </div>
+  </div>
+
+  <p>Compare the two answers with the value A actually received: <span class="m">3 <span class="op">&gt;</span> 1</span>, but <span class="m">E[Y<span class="op">|</span>X<span class="op">=</span>1] <span class="op">=</span> 3 <span class="op">&gt;</span> E[Y<span class="op">|</span>X<span class="op">=</span>3] <span class="op">=</span> 2.33</span>. When A takes a big card, the cards left over are small, so B's average drops. A's good luck is B's bad luck &mdash; the two quantities are not independent, they are negatively related.</p>
+
+  <div class="box insight">
+    <span class="bt">Read the number correctly</span>
+    <p><span class="m">E[Y <span class="op">|</span> X <span class="op">=</span> 1] <span class="op">=</span> 3</span> is a <strong>number</strong>. It is not &ldquo;the value of <span class="m">Y</span> when <span class="m">X <span class="op">=</span> 1</span>&rdquo; &mdash; <span class="m">Y</span> is still random there, and it will land on 2.5, 3 or 3.5. It is the <em>centre</em> of that still-random quantity. Conditioning on <span class="m">X</span> shrinks the randomness; it does not remove it.</p>
+  </div>
+
+  <p>The demo below is the same computation, but as a machine. Slide along the possible values of <span class="m">X</span> and watch the slice, its three outcomes, and its centre move.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <span class="badge">Demo 2</span>
+      <span class="demo-title">The slice explorer &mdash; conditioning on each value of X</span>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <span class="hint">A drew X =</span>
+        <div class="chips" id="d2chips"></div>
+      </div>
+
+      <div class="slice">
+        <div>
+          <div style="font-family:var(--ui);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px">The slice X = <span id="d2xv">1</span></div>
+          <div class="chips" id="d2rem" style="margin-bottom:14px"></div>
+          <div id="d2out"></div>
+        </div>
+        <div>
+          <div style="font-family:var(--ui);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px">Conditional mean</div>
+          <div style="font-family:var(--math);font-size:30px;line-height:1.2;color:var(--accent);font-weight:600" id="d2mean">3</div>
+          <div class="mini" id="d2frac" style="margin-top:4px">(2.5 + 3 + 3.5) / 3</div>
+
+          <div style="font-family:var(--ui);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin:22px 0 8px">All four conditional means</div>
+          <div id="d2bars"></div>
+          <div style="position:relative;margin-top:6px" class="hint">Dashed line = <span class="m">E[Y]</span> = 2.5, computed in &sect;4.</div>
+        </div>
+      </div>
+
+      <p class="demo-cap"><strong>What to notice.</strong> Every slice keeps probability <span class="m">1/3</span> on each of its three outcomes, so the conditional distribution is always uniform &mdash; but its <em>location</em> slides steadily downward as <span class="m">X</span> grows. The four blue bars are the four numbers we will average in &sect;5.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <p class="kicker">&sect;4 &middot; The joint distribution</p>
+  <h2>The whole table, and what it costs to collapse it</h2>
+
+  <p>Now let us write down the entire joint distribution. There are <span class="m">4</span> choices for A's card and <span class="m">3</span> choices for B's pair, so <span class="m">12</span> equally likely outcomes, each with probability <span class="m">1/12</span>. Rows are A's card, columns are B's average, and a cell is filled exactly when that combination can occur.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <span class="badge">Demo 3</span>
+      <span class="demo-title">The joint p.m.f. &mdash; hover any cell</span>
+    </div>
+    <div class="demo-body">
+      <div class="jt-wrap">
+        <table class="jt" id="d3table"></table>
+      </div>
+      <div class="controls" style="margin-top:14px">
+        <button class="btn" id="d3row">Show row sums</button>
+        <button class="btn" id="d3col">Show column sums</button>
+        <button class="btn primary" id="d3go">Compute E[Y] from the table</button>
+      </div>
+      <div class="hint" id="d3cap" style="min-height:38px">Every filled cell holds probability 1/12. Click a cell to see which two cards produced it.</div>
+      <div class="chartbox" id="d3box" style="display:none">
+        <div id="d3calc" style="font-family:var(--ui);font-size:14px;line-height:2;padding:10px 12px"></div>
+      </div>
+
+      <p class="demo-cap"><strong>What to notice.</strong> The five column sums are <span class="m">1/6, 1/6, 2/6, 1/6, 1/6</span>: B's average is <em>not</em> uniform, because <span class="m">2.5</span> can be produced in four ways while <span class="m">1.5</span> can be produced in only two. Collapsing to the marginals gives <span class="m">E[Y] <span class="op">=</span> 2.5</span> &mdash; and in doing so it throws away every cell's row, which is exactly the information we are about to need.</p>
+    </div>
+  </div>
+
+  <h3>The three marginals, computed by hand</h3>
+
+  <p>Player A's card is uniform, so there is nothing to compute:</p>
+
+  <div class="eq"><span class="m">E[X] <span class="op">=</span> <span class="frac"><span>1 <span class="op">+</span> 2 <span class="op">+</span> 3 <span class="op">+</span> 4</span><span>4</span></span> <span class="op">=</span> 2.5</span></div>
+
+  <p>Player B's average needs the column sums. Reading them off the table:</p>
+
+  <div class="eq"><span class="m">E[Y] <span class="op">=</span> 1.5 &middot; <span class="frac"><span>1</span><span>6</span></span>
+    <span class="op">+</span> 2 &middot; <span class="frac"><span>1</span><span>6</span></span>
+    <span class="op">+</span> 2.5 &middot; <span class="frac"><span>2</span><span>6</span></span>
+    <span class="op">+</span> 3 &middot; <span class="frac"><span>1</span><span>6</span></span>
+    <span class="op">+</span> 3.5 &middot; <span class="frac"><span>1</span><span>6</span></span>
+    <span class="op">=</span> <span class="frac"><span>1.5 <span class="op">+</span> 2 <span class="op">+</span> 5 <span class="op">+</span> 3 <span class="op">+</span> 3.5</span><span>6</span></span>
+    <span class="op">=</span> 2.5</span></div>
+
+  <p>So <span class="m">E[X] <span class="op">=</span> E[Y] <span class="op">=</span> 2.5</span>: on average, nobody has the advantage. That answers the question from &sect;2 &mdash; but it took writing out twelve cells and five column sums, and it produced nothing we can reuse. If the cards changed, or if the rules changed, we would start again from an empty table.</p>
+
+  <p>There is a better route. It starts by noticing that the table is organised in <em>rows</em>, and that each row is a slice we can average on its own.</p>
+</section>
+
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <p class="kicker">&sect;5 &middot; The main theorem</p>
+  <h2>Averaging the averages</h2>
+
+  <p>We have four numbers in hand: <span class="m">3</span>, <span class="m">8/3</span>, <span class="m">7/3</span> and <span class="m">2</span>. Each is the average of <span class="m">Y</span> inside one row of the table. Here is the entire idea of this lecture, stated in one line:</p>
+
+  <div class="box def">
+    <span class="bt">Law of Total Expectation (tower property)</span>
+    <div class="eq" style="margin:10px 0 6px"><span class="m">E[Y] <span class="op">=</span> E[ E[Y <span class="op">|</span> X] ] <span class="op">=</span>
+      <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">i</span></span>
+      E[Y <span class="op">|</span> X <span class="op">=</span> x<sub>i</sub>] &middot; p<sub>X</sub>(x<sub>i</sub>)</span></div>
+    <p>Average the slice-averages, weighting each slice by the probability of being in it. The result is the overall average &mdash; always, for any two random variables, independent or not.</p>
+  </div>
+
+  <h3>Why it is true, line by line</h3>
+
+  <p>The proof is five lines of algebra and one change in the order of summation. Nothing clever happens; the whole content is that <span class="m">p(x<sub>i</sub>, y<sub>j</sub>)</span> can be factored two ways &mdash; by rows or by columns.</p>
+
+  <div class="deriv">
+    <div class="drow">
+      <div class="deq"><span class="m">E[Y] <span class="op">=</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">j</span></span> y<sub>j</sub> p<sub>Y</sub>(y<sub>j</sub>)</span></div>
+      <div class="dnote">Definition</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">j</span></span> y<sub>j</sub> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">i</span></span> p(x<sub>i</sub>, y<sub>j</sub>)</span></div>
+      <div class="dnote">Marginalise: p<sub>Y</sub>(y<sub>j</sub>) = &Sigma;<sub>i</sub> p(x<sub>i</sub>, y<sub>j</sub>)</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">j</span></span> y<sub>j</sub> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">i</span></span> P{Y <span class="op">=</span> y<sub>j</sub> <span class="op">|</span> X <span class="op">=</span> x<sub>i</sub>} p<sub>X</sub>(x<sub>i</sub>)</span></div>
+      <div class="dnote">Factor each cell the other way</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">i</span></span> <span class="paren">(</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">j</span></span> y<sub>j</sub> P{Y <span class="op">=</span> y<sub>j</sub> <span class="op">|</span> X <span class="op">=</span> x<sub>i</sub>} <span class="paren">)</span> p<sub>X</sub>(x<sub>i</sub>)</span></div>
+      <div class="dnote">Collect the i-terms</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">i</span></span> E[Y <span class="op">|</span> X <span class="op">=</span> x<sub>i</sub>] &middot; p<sub>X</sub>(x<sub>i</sub>)</span></div>
+      <div class="dnote">The bracket is a conditional expectation</div>
+    </div>
+    <div class="drow">
+      <div class="deq"><span class="m"><span class="op">=</span> E[ E[Y <span class="op">|</span> X] ]</span></div>
+      <div class="dnote">The expectation of the random variable E[Y|X]</div>
+    </div>
+  </div>
+
+  <p>Line 4 is the only step that requires thought: we moved <span class="m">p<sub>X</sub>(x<sub>i</sub>)</span> outside the inner sum because, for fixed <span class="m">i</span>, it does not depend on <span class="m">j</span>. Everything else is bookkeeping.</p>
+
+  <h3>The intuition worth keeping: class averages</h3>
+
+  <p>Take a whole cohort of students, split into tutorial groups, and record a test score. The overall mean is the weighted average of the group means, and the weights are <em>group sizes</em>, not equal shares. If the groups are 10, 20, 20 and 10 students, the pair of 20-student groups must count double. In our card game the four "groups" happen to be equal-sized (<span class="m">p<sub>X</sub>(x<sub>i</sub>) <span class="op">=</span> 1/4</span> each), so their means get equal weight:</p>
+
+  <div style="overflow-x:auto">
+  <table class="jt" style="margin:18px auto">
+    <thead><tr><th>slice</th><th>size / weight p<sub>X</sub>(x)</th><th>slice mean E[Y<span class="op">|</span>X=x]</th><th>contribution</th></tr></thead>
+    <tbody>
+      <tr><th>x = 1</th><td>1/4</td><td>3</td><td>0.75</td></tr>
+      <tr><th>x = 2</th><td>1/4</td><td>8/3 &asymp; 2.667</td><td>2/3 &asymp; 0.667</td></tr>
+      <tr><th>x = 3</th><td>1/4</td><td>7/3 &asymp; 2.333</td><td>7/12 &asymp; 0.583</td></tr>
+      <tr><th>x = 4</th><td>1/4</td><td>2</td><td>0.5</td></tr>
+      <tr><th style="background:#eef2ff">total</th><td style="background:#eef2ff">1</td><td style="background:#eef2ff">&mdash;</td><td style="background:#eef2ff;font-weight:700;color:var(--accent)">2.5</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="eq"><span class="m">E[Y] <span class="op">=</span>
+    <span class="frac"><span>3 <span class="op">+</span> 2.667 <span class="op">+</span> 2.333 <span class="op">+</span> 2</span><span>4</span></span>
+    <span class="op">=</span> <span class="frac"><span>10</span><span>4</span></span> <span class="op">=</span> 2.5</span></div>
+
+  <p>Exactly the number the twelve-cell table gave. But this route never needed the joint table at all &mdash; only the four conditional means and the four row weights.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <span class="badge">Demo 4</span>
+      <span class="demo-title">Stack the contributions &mdash; the four slices rebuild E[Y]</span>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <button class="btn primary" id="d4go">Average them</button>
+        <button class="btn" id="d4one">Add one slice at a time</button>
+        <button class="btn ghost" id="d4reset">Reset</button>
+      </div>
+      <div class="stackbox" id="d4box">
+        <div class="targetline" id="d4target"><b>E[Y] = 2.5</b></div>
+        <div class="stack" id="d4stack"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr;gap:4px;margin-top:14px" id="d4legend"></div>
+      <div class="hint" id="d4sum" style="margin-top:10px">Total so far: 0</div>
+
+      <p class="demo-cap"><strong>What to notice.</strong> Each slice contributes its mean <em>times its weight</em>: <span class="m">3 &times; &frac14;</span>, <span class="m">8/3 &times; &frac14;</span>, and so on. Stack those four pieces and the top lands exactly on the dashed line at <span class="m">2.5</span>. This is the Law of Total Expectation, drawn as a column.</p>
+    </div>
+  </div>
+
+  <div class="box warn">
+    <span class="bt">The classic error</span>
+    <p>When the slice weights are <em>not</em> equal, a plain average of the conditional means is wrong. In &sect;6.2 below the slices are weighted <span class="m">1/6, 1/6, 2/6, 1/6, 1/6</span>. Give all five equal weight <span class="m">1/5</span> and you still land on <span class="m">2.5</span> &mdash; but only because those five conditional means happen to be symmetric about <span class="m">2.5</span>. That is luck, not method: change one card and the unweighted average breaks while the weighted one does not. Always multiply by <span class="m">p<sub>X</sub>(x<sub>i</sub>)</span>.</p>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <p class="kicker">&sect;6 &middot; The same machinery, three ways</p>
+  <h2>Two more games &mdash; and a lab where you set the rules</h2>
+
+  <h3>6.1 The cards become 1, 2, 3, 5</h3>
+
+  <p>Change one card and the same procedure still runs. With cards <span class="m">1, 2, 3, 5</span> the total is <span class="m">S <span class="op">=</span> 11</span>, so</p>
+
+  <div class="eq"><span class="m">E[X] <span class="op">=</span> <span class="frac"><span>1 <span class="op">+</span> 2 <span class="op">+</span> 3 <span class="op">+</span> 5</span><span>4</span></span> <span class="op">=</span> 2.75</span></div>
+
+  <p>and the four conditional means become</p>
+
+  <div style="overflow-x:auto">
+  <table class="jt" style="margin:16px auto">
+    <thead><tr><th>A drew x</th><th>cards left</th><th>possible Y</th><th>E[Y <span class="op">|</span> X = x]</th></tr></thead>
+    <tbody>
+      <tr><th>1</th><td>2, 3, 5</td><td>2.5, 3.5, 4</td><td>(2.5+3.5+4)/3 = 10/3 &asymp; 3.33</td></tr>
+      <tr><th>2</th><td>1, 3, 5</td><td>2, 3, 4</td><td>9/3 = 3</td></tr>
+      <tr><th>3</th><td>1, 2, 5</td><td>1.5, 3, 3.5</td><td>8/3 &asymp; 2.67</td></tr>
+      <tr><th>5</th><td>1, 2, 3</td><td>1.5, 2, 2.5</td><td>6/3 = 2</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="eq"><span class="m">E[Y] <span class="op">=</span>
+    <span class="frac"><span>3.33 <span class="op">+</span> 3 <span class="op">+</span> 2.67 <span class="op">+</span> 2</span><span>4</span></span>
+    <span class="op">=</span> <span class="frac"><span>11</span><span>4</span></span> <span class="op">=</span> 2.75 <span class="op">=</span> E[X]</span></div>
+
+  <p>Still dead level. Note what changed: the <em>distribution</em> of <span class="m">Y</span> is nothing like the distribution of <span class="m">X</span>, and the conditional means are spread further apart (from <span class="m">2</span> to <span class="m">3.33</span> instead of <span class="m">2</span> to <span class="m">3</span>). Equality of expectations survives all of that. &sect;7 says why.</p>
+
+  <h3>6.2 Reverse the roles: A draws two, B draws one</h3>
+
+  <p>Now player A draws <strong>two</strong> cards and <span class="m">X</span> is <em>their average</em>; B draws one of the two that remain and <span class="m">Y</span> is its value. The cards are back to <span class="m">1, 2, 3, 4</span>.</p>
+
+  <p>First, <span class="m">X</span> is no longer uniform, because <span class="m">2.5</span> can be made in two ways &mdash; <span class="m">{1,4}</span> and <span class="m">{2,3}</span> &mdash; while <span class="m">1.5</span> can only be made from <span class="m">{1,2}</span>:</p>
+
+  <div class="eq"><span class="m">p<sub>X</sub>(1.5) <span class="op">=</span> p<sub>X</sub>(2) <span class="op">=</span> p<sub>X</sub>(3) <span class="op">=</span> p<sub>X</sub>(3.5) <span class="op">=</span> <span class="frac"><span>1</span><span>6</span></span>,
+    <span class="op">&nbsp;</span> p<sub>X</sub>(2.5) <span class="op">=</span> <span class="frac"><span>2</span><span>6</span></span></span></div>
+
+  <div class="eq"><span class="m">E[X] <span class="op">=</span>
+    <span class="frac"><span>1.5 <span class="op">+</span> 2 <span class="op">+</span> 2.5&times;2 <span class="op">+</span> 3 <span class="op">+</span> 3.5</span><span>6</span></span>
+    <span class="op">=</span> 2.5</span></div>
+
+  <p>Now condition. If A's pair averages to <span class="m">1.5</span> the pair must be <span class="m">{1,2}</span>, so B faces <span class="m">{3,4}</span> and expects <span class="m">3.5</span>. If A's pair averages to <span class="m">2.5</span> the pair is <span class="m">{1,4}</span> or <span class="m">{2,3}</span> &mdash; and in <em>both</em> cases the leftovers are <span class="m">{2,3}</span> or <span class="m">{1,4}</span>, both averaging <span class="m">2.5</span>. Working through all five values:</p>
+
+  <div style="overflow-x:auto">
+  <table class="jt" style="margin:16px auto">
+    <thead><tr><th>x</th><th>1.5</th><th>2</th><th>2.5</th><th>3</th><th>3.5</th></tr></thead>
+    <tbody>
+      <tr><th>p<sub>X</sub>(x)</th><td>1/6</td><td>1/6</td><td>2/6</td><td>1/6</td><td>1/6</td></tr>
+      <tr><th>E[Y <span class="op">|</span> X = x]</th><td>3.5</td><td>3</td><td>2.5</td><td>2</td><td>1.5</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="eq"><span class="m">E[Y] <span class="op">=</span>
+    <span class="frac"><span>3.5 <span class="op">+</span> 3 <span class="op">+</span> 2.5&times;2 <span class="op">+</span> 2 <span class="op">+</span> 1.5</span><span>6</span></span>
+    <span class="op">=</span> 2.5 <span class="op">=</span> E[X]</span></div>
+
+  <p>Two things are worth pausing on. First, the middle value carries weight <span class="m">2/6</span>, and it must &mdash; drop it to <span class="m">1/6</span> and the sum becomes wrong. Second, look at the shape: <span class="m">E[Y<span class="op">|</span>X<span class="op">=</span>x] <span class="op">=</span> 5 <span class="op">-</span> x</span> exactly. A perfect straight line with slope <span class="m">-1</span>. The stronger A's hand, the weaker B's.</p>
+
+  <div class="demo">
+    <div class="demo-head">
+      <span class="badge">Demo 5</span>
+      <span class="demo-title">The generalization lab &mdash; change the cards, keep the identity</span>
+    </div>
+    <div class="demo-body">
+      <div class="controls">
+        <span class="hint">Cards:</span>
+        <input class="btn numin" id="d5c0" type="number" step="0.5" value="1" />
+        <input class="btn numin" id="d5c1" type="number" step="0.5" value="2" />
+        <input class="btn numin" id="d5c2" type="number" step="0.5" value="3" />
+        <input class="btn numin" id="d5c3" type="number" step="0.5" value="4" />
+        <button class="btn" id="d5p1">1,2,3,4</button>
+        <button class="btn" id="d5p2">1,2,3,5</button>
+        <button class="btn" id="d5p3">0,0,10,10</button>
+      </div>
+      <div class="controls">
+        <span class="hint">Rules:</span>
+        <button class="btn on" id="d5mA">A draws 1 &middot; B draws 2</button>
+        <button class="btn" id="d5mB">A draws 2 &middot; B draws 1</button>
+      </div>
+
+      <div style="overflow-x:auto;margin-top:6px"><table class="jt" id="d5table"></table></div>
+
+      <div class="readout">
+        <div class="stat"><span class="k">S = sum of cards</span><span class="v" id="d5S">10</span></div>
+        <div class="stat"><span class="k">E[X]</span><span class="v" id="d5ex">2.5</span></div>
+        <div class="stat"><span class="k">E[Y]</span><span class="v" id="d5ey">2.5</span></div>
+        <div class="stat" id="d5verdictbox"><span class="k">Verdict</span><span class="v" id="d5verdict" style="color:var(--green);font-size:16px">equal</span></div>
+      </div>
+
+      <p class="demo-cap"><strong>What to notice.</strong> Try any cards you like &mdash; negatives, repeats, large gaps. <span class="m">E[Y]</span> and <span class="m">E[X]</span> stay locked together at <span class="m">S/4</span>. What <em>does</em> change is the spread of the conditional means: push the cards apart and the slice means fan out, but their weighted average never budges. When you are done, set the cards to <span class="m">0,0,10,10</span> and try to predict the table before you read it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <p class="kicker">&sect;7 &middot; Structure</p>
+  <h2>Why the game is <em>always</em> fair</h2>
+
+  <p>Every example so far ended with <span class="m">E[Y] <span class="op">=</span> E[X]</span> &mdash; every card set we tried, under both sets of rules. That is too consistent to be a coincidence, and it is worth knowing why, because the reason is a tool you will use all term.</p>
+
+  <h3>Reason 1: read the conditional mean off the rules</h3>
+
+  <p>In the original game, once A takes <span class="m">x</span> the three remaining cards sum to <span class="m">S <span class="op">-</span> x</span>. B picks two of those three, so B's pair contains <span class="m">2/3</span> of the remaining total on average:</p>
+
+  <div class="eq"><span class="m">E[Y <span class="op">|</span> X <span class="op">=</span> x] <span class="op">=</span>
+    <span class="frac"><span>(2/3)(S <span class="op">-</span> x)</span><span>2</span></span>
+    <span class="op">=</span> <span class="frac"><span>S <span class="op">-</span> x</span><span>3</span></span></span></div>
+
+  <p>This one formula reproduces every row we computed: for <span class="m">S<span class="op">=</span>10</span> it gives <span class="m">3, 8/3, 7/3, 2</span>; for <span class="m">S<span class="op">=</span>11</span> it gives <span class="m">10/3, 3, 8/3, 2</span>. Feed it into the tower property:</p>
+
+  <div class="eq"><span class="m">E[Y] <span class="op">=</span>
+    <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">i</span></span>
+    <span class="frac"><span>S <span class="op">-</span> x<sub>i</sub></span><span>3</span></span> p<sub>X</sub>(x<sub>i</sub>)
+    <span class="op">=</span> <span class="frac"><span>S <span class="op">-</span> E[X]</span><span>3</span></span>
+    <span class="op">=</span> <span class="frac"><span>S <span class="op">-</span> S/4</span><span>3</span></span>
+    <span class="op">=</span> <span class="frac"><span>S</span><span>4</span></span>
+    <span class="op">=</span> E[X]</span></div>
+
+  <p>The last equality is the punchline: <span class="m">E[X] <span class="op">=</span> S/4</span> because A's card is uniform over the four cards. The advantage cancels itself exactly, for any card values whatsoever.</p>
+
+  <h3>Reason 2: symmetry, with no algebra</h3>
+
+  <p>Look at the deal as a whole. A gets one card, B gets two, and every card ends up in exactly one hand. Whatever the rules, <strong>B's two cards are a uniformly random two-element subset of the four</strong>: each of the six pairs is equally likely, each appearing from exactly two of the twelve deals. Consequently each of B's two cards is, on its own, equally likely to be any of the four cards, so</p>
+
+  <div class="eq"><span class="m">E[Y] <span class="op">=</span> <span class="frac"><span>E[c<sub>1</sub>] <span class="op">+</span> E[c<sub>2</sub>]</span><span>2</span></span>
+    <span class="op">=</span> <span class="frac"><span>S/4 <span class="op">+</span> S/4</span><span>2</span></span>
+    <span class="op">=</span> <span class="frac"><span>S</span><span>4</span></span></span></div>
+
+  <p>The same argument applies to A, so both expectations equal the average of the four cards. No conditioning needed &mdash; just the observation that a random subset is representative on average.</p>
+
+  <div class="box insight">
+    <span class="bt">The general principle (this is statistics, in advance)</span>
+    <p>The mean of a random sample equals the mean of the population, whatever the sample size. A sample of <span class="m">1</span>, of <span class="m">2</span>, of <span class="m">100</span> &mdash; all are <em>unbiased</em> for the population mean, even though bigger samples are far less variable. That is why &ldquo;take an average&rdquo; is the default estimator in statistics, and why the card game cannot be won.</p>
+  </div>
+
+  <div class="box beyond">
+    <span class="bt">Beyond the slides &middot; equal means, unequal risk</span>
+    <p>Equal expectation does not mean the two players face the same gamble. For the original game,</p>
+    <div class="eq small" style="margin:8px 0"><span class="m">E[X<sup>2</sup>] <span class="op">=</span> <span class="frac"><span>1<span class="op">+</span>4<span class="op">+</span>9<span class="op">+</span>16</span><span>4</span></span> <span class="op">=</span> 7.5,
+      <span class="op">&nbsp;</span> Var(X) <span class="op">=</span> 7.5 <span class="op">-</span> 6.25 <span class="op">=</span> 1.25</span></div>
+    <div class="eq small" style="margin:8px 0"><span class="m">E[Y<sup>2</sup>] <span class="op">=</span>
+      <span class="frac"><span>2.25<span class="op">+</span>4<span class="op">+</span>2(6.25)<span class="op">+</span>9<span class="op">+</span>12.25</span><span>6</span></span> <span class="op">=</span> <span class="frac"><span>40</span><span>6</span></span></span></div>
+    <div class="eq small" style="margin:2px 0 8px"><span class="m">Var(Y) <span class="op">=</span> <span class="frac"><span>40</span><span>6</span></span> <span class="op">-</span> 6.25 <span class="op">=</span> <span class="frac"><span>5</span><span>12</span></span> <span class="op">&asymp;</span> 0.417</span></div>
+    <p>So <span class="m">Var(Y) <span class="op">=</span> Var(X)/3</span>: B's average is exactly three times less variable. B is not richer, but B is calmer. The general statement &mdash; <span class="m">Var(Y) <span class="op">=</span> E[Var(Y<span class="op">|</span>X)] <span class="op">+</span> Var(E[Y<span class="op">|</span>X])</span> &mdash; is the Law of Total Variance, and it is the next lecture.</p>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <p class="kicker">&sect;8 &middot; Toolkit</p>
+  <h2>Six properties worth memorising</h2>
+
+  <p>Conditional expectation behaves like an ordinary expectation, with one extra power: inside the expectation, anything that is a function of the conditioning variable acts as a constant.</p>
+
+  <div style="display:grid;gap:12px;margin:20px 0">
+    <div class="box def" style="margin:0">
+      <span class="bt">P1 &middot; it is a random variable</span>
+      <p><span class="m">E[Y<span class="op">|</span>X]</span> is shorthand for the function <span class="m">g(X)</span> with <span class="m">g(x) <span class="op">=</span> E[Y<span class="op">|</span>X<span class="op">=</span>x]</span>. Before <span class="m">X</span> is observed it is random; once <span class="m">X</span> is observed it is a fixed number. That is why <span class="m">E[E[Y<span class="op">|</span>X]]</span> makes sense: the outer <span class="m">E</span> averages over <span class="m">X</span>.</p>
+    </div>
+    <div class="box def" style="margin:0">
+      <span class="bt">P2 &middot; linearity, conditional version</span>
+      <p><span class="m">E[aY <span class="op">+</span> bZ <span class="op">+</span> c <span class="op">|</span> X] <span class="op">=</span> a E[Y<span class="op">|</span>X] <span class="op">+</span> b E[Z<span class="op">|</span>X] <span class="op">+</span> c</span>, for constants <span class="m">a,b,c</span>. Conditioning on more information never breaks linearity.</p>
+    </div>
+    <div class="box def" style="margin:0">
+      <span class="bt">P3 &middot; take out what is known</span>
+      <p><span class="m">E[g(X)Y <span class="op">|</span> X] <span class="op">=</span> g(X) E[Y<span class="op">|</span>X]</span>, and in particular <span class="m">E[g(X)<span class="op">|</span>X] <span class="op">=</span> g(X)</span>. If <span class="m">X</span> is known, anything built from <span class="m">X</span> is known too &mdash; so it slides out of the inner expectation like a constant.</p>
+    </div>
+    <div class="box def" style="margin:0">
+      <span class="bt">P4 &middot; the tower property</span>
+      <p><span class="m">E[E[Y<span class="op">|</span>X]] <span class="op">=</span> E[Y]</span>; more generally <span class="m">E[ E[Y <span class="op">|</span> X, Z] <span class="op">|</span> X ] <span class="op">=</span> E[Y<span class="op">|</span>X]</span>. Conditioning in stages is the same as conditioning once on the coarser information. &ldquo;The inner expectation already used <span class="m">X</span>; the outer one cannot add it back.&rdquo;</p>
+    </div>
+    <div class="box def" style="margin:0">
+      <span class="bt">P5 &middot; independence kills the conditioning</span>
+      <p>If <span class="m">X</span> and <span class="m">Y</span> are independent then <span class="m">E[Y<span class="op">|</span>X] <span class="op">=</span> E[Y]</span>, a constant. The converse is <em>false</em>: <span class="m">E[Y<span class="op">|</span>X] <span class="op">=</span> E[Y]</span> only says <span class="m">X</span> carries no <em>linear-in-mean</em> information about <span class="m">Y</span>; it can still carry plenty of information about <span class="m">Y</span>'s spread.</p>
+    </div>
+    <div class="box def" style="margin:0">
+      <span class="bt">P6 &middot; it is the best predictor (why anyone cares)</span>
+      <p>Among all functions <span class="m">g</span>, the one minimising <span class="m">E[(Y <span class="op">-</span> g(X))<sup>2</sup>]</span> is <span class="m">g(x) <span class="op">=</span> E[Y<span class="op">|</span>X<span class="op">=</span>x]</span>. So <span class="m">E[Y<span class="op">|</span>X]</span> is not merely &ldquo;an average&rdquo; &mdash; it is the optimal forecast of <span class="m">Y</span> from <span class="m">X</span> under squared error. Every regression line in this course is an attempt to estimate it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <p class="kicker">&sect;9 &middot; Error control</p>
+  <h2>Five traps that cost marks</h2>
+
+  <ol>
+    <li><strong>Unweighted averaging of conditional means.</strong> <span class="m">E[Y] <span class="op">&ne;</span> (1/k)&Sigma;<sub>i</sub> E[Y<span class="op">|</span>X<span class="op">=</span>x<sub>i</sub>]</span> unless the <span class="m">x<sub>i</sub></span> are equally likely. The weight is <span class="m">p<sub>X</sub>(x<sub>i</sub>)</span>, the slice's probability &mdash; never <span class="m">1/k</span> by default.</li>
+    <li><strong>Confusing <span class="m">E[Y<span class="op">|</span>X]</span> with <span class="m">E[X<span class="op">|</span>Y]</span>.</strong> They are different functions of different variables. In &sect;6.2 the two are <span class="m">S/2 <span class="op">-</span> x</span> and <span class="m">(S <span class="op">-</span> y)/3</span> &mdash; different slopes, different numbers.</li>
+    <li><strong>Forgetting to renormalise.</strong> <span class="m">P{Y<span class="op">=</span>y <span class="op">|</span> X<span class="op">=</span>x}</span> is <span class="m">p(x,y)</span> divided by <span class="m">p<sub>X</sub>(x)</span>. The joint probabilities in a slice do not sum to one until you divide.</li>
+    <li><strong>Assuming <span class="m">E[Y<span class="op">|</span>X] <span class="op">=</span> E[Y]</span>.</strong> This holds under independence, not in general. In this lecture's game <span class="m">E[Y<span class="op">|</span>X<span class="op">=</span>1] <span class="op">=</span> 3</span> while <span class="m">E[Y] <span class="op">=</span> 2.5</span>; only the <em>average over slices</em> returns <span class="m">2.5</span>.</li>
+    <li><strong>Conditioning on probability zero.</strong> The formula divides by <span class="m">p<sub>X</sub>(x)</span>, so it needs <span class="m">p<sub>X</sub>(x) <span class="op">&gt;</span> 0</span>. For continuous variables this becomes a density and the slice has probability zero, yet the conditional expectation still exists &mdash; it is defined through the conditional density <span class="m">f<sub>Y<span class="op">|</span>X</sub>(y<span class="op">|</span>x) <span class="op">=</span> f(x,y)/f<sub>X</sub>(x)</span>. Same algebra, different notation.</li>
+  </ol>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <p class="kicker">&sect;10 &middot; Consolidation</p>
+  <h2>Everything on one page</h2>
+
+  <div class="sheet">
+    <div class="cell">
+      <div class="t">Definition</div>
+      <div class="eq small"><span class="m">E[Y<span class="op">|</span>X<span class="op">=</span>x] <span class="op">=</span>
+        <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">j</span></span>
+        y<sub>j</sub> p<sub>Y<span class="op">|</span>X</sub>(y<sub>j</sub><span class="op">|</span>x)</span></div>
+      <p class="mini" style="margin:0">An ordinary expectation, computed on a renormalised slice.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Tower property</div>
+      <div class="eq small"><span class="m">E[Y] <span class="op">=</span> E[E[Y<span class="op">|</span>X]] <span class="op">=</span>
+        <span class="sm"><span class="top">&nbsp;</span><span class="sig">&sum;</span><span class="bot">i</span></span>
+        E[Y<span class="op">|</span>X<span class="op">=</span>x<sub>i</sub>] p<sub>X</sub>(x<sub>i</sub>)</span></div>
+      <p class="mini" style="margin:0">Weighted average of slice means, weights = slice probabilities.</p>
+    </div>
+    <div class="cell">
+      <div class="t">This game, any cards</div>
+      <div class="eq small"><span class="m">E[Y<span class="op">|</span>X<span class="op">=</span>x] <span class="op">=</span>
+        <span class="frac"><span>S<span class="op">-</span>x</span><span>3</span></span>,
+        <span class="op">&nbsp;</span> E[Y] <span class="op">=</span> <span class="frac"><span>S</span><span>4</span></span> <span class="op">=</span> E[X]</span></div>
+      <p class="mini" style="margin:0">Fair for every card set; symmetry explains it without algebra.</p>
+    </div>
+    <div class="cell">
+      <div class="t">Reversed game</div>
+      <div class="eq small"><span class="m">E[Y<span class="op">|</span>X<span class="op">=</span>x] <span class="op">=</span>
+        <span class="frac"><span>S</span><span>2</span></span> <span class="op">-</span> x,
+        <span class="op">&nbsp;</span> E[Y] <span class="op">=</span> <span class="frac"><span>S</span><span>4</span></span></span></div>
+      <p class="mini" style="margin:0">Non-uniform slice weights <span class="m">1/6,1/6,2/6,1/6,1/6</span> &mdash; the weighting matters.</p>
+    </div>
+  </div>
+
+  <h3>Three routes to the same number</h3>
+  <div class="tag-row"><span class="tag">Brute force: joint table &rarr; marginals</span><span class="tag">Conditioning: slice means + tower</span><span class="tag">Symmetry: average of a random subset</span></div>
+  <p>Route 1 always works and is always the slowest. Route 2 is the workhorse &mdash; it scales to any number of slices and to variables with infinitely many values, and it is the only route that survives when the joint table is unavailable but the conditional description is. Route 3 is the five-second sanity check: if your computed <span class="m">E[Y]</span> disagrees with symmetry, you have made an arithmetic error.</p>
+
+  <div class="box check">
+    <span class="bt">The takeaway in one line</span>
+    <p>Conditioning splits a hard average into easy ones; the tower property glues them back together with the right weights. Every problem in the exercises below is that move, wearing a different costume.</p>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="s11">
+  <p class="kicker">&sect;11 &middot; Practice</p>
+  <h2>Seven exercises, then a five-question check</h2>
+
+  <p>Work them in order; the first two are the lecture's game with the rules bent, the middle three are drills, and the last two are the kind of thing that appears on an exam. Try each one for three minutes before opening the solution.</p>
+
+  <details class="ex">
+    <summary><span class="num">EX 1</span><span>B takes all three remaining cards. Does the answer change?</span></summary>
+    <div class="sol">
+      <p>Cards <span class="m">1,2,3,4</span>; A draws one, B averages the other three, so <span class="m">Y <span class="op">=</span> (10 <span class="op">-</span> X)/3</span> with no randomness left inside the slice.</p>
+      <div class="eq small" style="margin:8px 0"><span class="m">E[Y] <span class="op">=</span> <span class="frac"><span>10 <span class="op">-</span> E[X]</span><span>3</span></span> <span class="op">=</span> <span class="frac"><span>7.5</span><span>3</span></span> <span class="op">=</span> 2.5 <span class="op">=</span> E[X]</span></div>
+      <p>Note that <span class="m">Y</span> is now a deterministic function of <span class="m">X</span>, so <span class="m">E[Y<span class="op">|</span>X] <span class="op">=</span> Y</span> exactly &mdash; the conditional expectation equals the random variable itself. The tower property still returns <span class="m">E[Y] <span class="op">=</span> E[Y]</span>, which is trivially consistent.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 2</span><span>Three cards 1, 2, 3: A draws one, B draws one of the remaining two.</span></summary>
+    <div class="sol">
+      <p>With <span class="m">S <span class="op">=</span> 6</span> and one card left for B, <span class="m">E[Y<span class="op">|</span>X<span class="op">=</span>x] <span class="op">=</span> (S<span class="op">-</span>x)/2</span>:</p>
+      <div class="eq small" style="margin:8px 0"><span class="m">E[Y<span class="op">|</span>X<span class="op">=</span>1] <span class="op">=</span> 2.5, <span class="op">&nbsp;</span> E[Y<span class="op">|</span>X<span class="op">=</span>2] <span class="op">=</span> 2, <span class="op">&nbsp;</span> E[Y<span class="op">|</span>X<span class="op">=</span>3] <span class="op">=</span> 1.5</span></div>
+      <div class="eq small" style="margin:8px 0"><span class="m">E[Y] <span class="op">=</span> <span class="frac"><span>2.5 <span class="op">+</span> 2 <span class="op">+</span> 1.5</span><span>3</span></span> <span class="op">=</span> 2 <span class="op">=</span> <span class="frac"><span>S</span><span>3</span></span> <span class="op">=</span> E[X]</span></div>
+      <p>The pattern generalises: with <span class="m">n</span> cards, <span class="m">E[X] <span class="op">=</span> E[Y] <span class="op">=</span> S/n</span>, for any split of the deck between the two players.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 3</span><span>A small joint table: compute both conditional means and E[Y].</span></summary>
+    <div class="sol">
+      <p>Given <span class="m">p(0,0)<span class="op">=</span>0.2</span>, <span class="m">p(0,1)<span class="op">=</span>0.2</span>, <span class="m">p(0,2)<span class="op">=</span>0.1</span>, <span class="m">p(1,0)<span class="op">=</span>0.1</span>, <span class="m">p(1,1)<span class="op">=</span>0.15</span>, <span class="m">p(1,2)<span class="op">=</span>0.25</span>.</p>
+      <p>Row sums: <span class="m">p<sub>X</sub>(0) <span class="op">=</span> 0.5</span>, <span class="m">p<sub>X</sub>(1) <span class="op">=</span> 0.5</span>.</p>
+      <div class="eq small" style="margin:8px 0"><span class="m">E[Y<span class="op">|</span>X<span class="op">=</span>0] <span class="op">=</span> <span class="frac"><span>0(0.2) <span class="op">+</span> 1(0.2) <span class="op">+</span> 2(0.1)</span><span>0.5</span></span> <span class="op">=</span> 0.8</span></div>
+      <div class="eq small" style="margin:8px 0"><span class="m">E[Y<span class="op">|</span>X<span class="op">=</span>1] <span class="op">=</span> <span class="frac"><span>0(0.1) <span class="op">+</span> 1(0.15) <span class="op">+</span> 2(0.25)</span><span>0.5</span></span> <span class="op">=</span> 1.3</span></div>
+      <div class="eq small" style="margin:8px 0"><span class="m">E[Y] <span class="op">=</span> 0.5(0.8) <span class="op">+</span> 0.5(1.3) <span class="op">=</span> 1.05</span></div>
+      <p>Check against the column sums <span class="m">p<sub>Y</sub> <span class="op">=</span> (0.3, 0.35, 0.35)</span>: <span class="m">0(0.3) <span class="op">+</span> 1(0.35) <span class="op">+</span> 2(0.35) <span class="op">=</span> 1.05</span>. &#10003;</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 4</span><span>If <span class="m">Y <span class="op">=</span> 2X <span class="op">+</span> 1</span>, what is <span class="m">E[Y<span class="op">|</span>X]</span> and what is <span class="m">E[Y]</span>?</span></summary>
+    <div class="sol">
+      <p>Inside the slice <span class="m">X <span class="op">=</span> x</span>, <span class="m">Y</span> is not random at all: it is the constant <span class="m">2x <span class="op">+</span> 1</span>. So <span class="m">E[Y<span class="op">|</span>X<span class="op">=</span>x] <span class="op">=</span> 2x <span class="op">+</span> 1</span>, i.e. the random variable <span class="m">E[Y<span class="op">|</span>X] <span class="op">=</span> 2X <span class="op">+</span> 1</span>.</p>
+      <p>Then by the tower property <span class="m">E[Y] <span class="op">=</span> E[2X<span class="op">+</span>1] <span class="op">=</span> 2E[X] <span class="op">+</span> 1</span>, which is of course just linearity. The point of the exercise: when <span class="m">Y</span> is a function of <span class="m">X</span>, conditioning removes <em>all</em> randomness, and <span class="m">E[Y<span class="op">|</span>X] <span class="op">=</span> Y</span>.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 5</span><span>A die is rolled; then a fair coin is flipped that many times. Expected number of heads?</span></summary>
+    <div class="sol">
+      <p>Let <span class="m">N</span> be the die roll and <span class="m">Y</span> the number of heads. Given <span class="m">N <span class="op">=</span> n</span>, <span class="m">Y</span> is binomial with <span class="m">n</span> trials and <span class="m">p <span class="op">=</span> 1/2</span>, so</p>
+      <div class="eq small" style="margin:8px 0"><span class="m">E[Y<span class="op">|</span>N<span class="op">=</span>n] <span class="op">=</span> n/2 <span class="op">=</span> <span class="frac"><span>1</span><span>2</span></span> n
+        <span class="op">&nbsp;&rArr;&nbsp;</span> E[Y<span class="op">|</span>N] <span class="op">=</span> <span class="frac"><span>N</span><span>2</span></span></span></div>
+      <div class="eq small" style="margin:8px 0"><span class="m">E[Y] <span class="op">=</span> E[N/2] <span class="op">=</span> <span class="frac"><span>3.5</span><span>2</span></span> <span class="op">=</span> 1.75</span></div>
+      <p>This is the archetype of a <em>random sum</em>: the number of trials is itself random, and conditioning on it is the only clean way in. Note that <span class="m">E[Y] <span class="op">=</span> E[N] <span class="op">&times;</span> E[heads per flip]</span> holds even though <span class="m">N</span> and <span class="m">Y</span> are dependent.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 6</span><span>10 students average 165 cm, 20 students average 172 cm. Cohort mean?</span></summary>
+    <div class="sol">
+      <div class="eq small" style="margin:8px 0"><span class="m"><span class="frac"><span>10(165) <span class="op">+</span> 20(172)</span><span>30</span></span> <span class="op">=</span>
+        <span class="frac"><span>1650 <span class="op">+</span> 3440</span><span>30</span></span> <span class="op">=</span> <span class="frac"><span>5090</span><span>30</span></span> <span class="op">&asymp;</span> 169.7</span></div>
+      <p>Not <span class="m">(165<span class="op">+</span>172)/2 <span class="op">=</span> 168.5</span>. This is trap 1 from &sect;9 in its purest form: the groups are different sizes, so they cannot count equally. In expectation language, <span class="m">E[H] <span class="op">=</span> E[H<span class="op">|</span>Y1]P(Y1) <span class="op">+</span> E[H<span class="op">|</span>Y2]P(Y2)</span> with <span class="m">P(Y1) <span class="op">=</span> 1/3</span>, <span class="m">P(Y2) <span class="op">=</span> 2/3</span>.</p>
+    </div>
+  </details>
+
+  <details class="ex">
+    <summary><span class="num">EX 7</span><span><span class="m">X</span> uniform on <span class="m">{1,&hellip;,n}</span>; given <span class="m">X<span class="op">=</span>x</span>, <span class="m">Y</span> is uniform on <span class="m">{1,&hellip;,x}</span>. Find <span class="m">E[Y]</span>.</span></summary>
+    <div class="sol">
+      <p>Inside the slice, <span class="m">Y</span> is uniform on the first <span class="m">x</span> integers, whose mean is the midpoint:</p>
+      <div class="eq small" style="margin:8px 0"><span class="m">E[Y<span class="op">|</span>X<span class="op">=</span>x] <span class="op">=</span> <span class="frac"><span>x <span class="op">+</span> 1</span><span>2</span></span></span></div>
+      <p>Then, using <span class="m">E[X] <span class="op">=</span> (n<span class="op">+</span>1)/2</span>,</p>
+      <div class="eq small" style="margin:8px 0"><span class="m">E[Y] <span class="op">=</span> <span class="frac"><span>E[X] <span class="op">+</span> 1</span><span>2</span></span> <span class="op">=</span>
+        <span class="frac"><span>(n<span class="op">+</span>1)/2 <span class="op">+</span> 1</span><span>2</span></span> <span class="op">=</span> <span class="frac"><span>n <span class="op">+</span> 3</span><span>4</span></span></span></div>
+      <p>Sanity check with <span class="m">n <span class="op">=</span> 2</span>: <span class="m">X<span class="op">=</span>1 <span class="op">&rArr;</span> Y<span class="op">=</span>1</span>; <span class="m">X<span class="op">=</span>2 <span class="op">&rArr;</span> Y <span class="op">&isin;</span> {1, 2}</span>; so <span class="m">E[Y] <span class="op">=</span> 0.5(1) <span class="op">+</span> 0.5(1.5) <span class="op">=</span> 1.25 <span class="op">=</span> 5/4</span>. &#10003;</p>
+    </div>
+  </details>
+
+  <h3 style="margin-top:44px">Five-question self-check</h3>
+  <p class="mini" style="margin-bottom:16px">Pick one answer per question, then check. Each explanation names the section it comes from.</p>
+
+  <div class="demo" style="box-shadow:none">
+    <div class="demo-body" id="quiz"></div>
+  </div>
+  <div class="controls" style="margin-top:-8px">
+    <button class="btn primary" id="qcheck">Check answers</button>
+    <button class="btn ghost" id="qreset">Clear</button>
+    <span class="score" id="qscore"></span>
+  </div>
+</section>
+
+<footer>
+  <div>MATH2010 &middot; Probability &amp; Statistics &middot; Lecture 20 &middot; Conditional Expectation</div>
+  <div>Notes and interactive demos by Zengchang Qin (PhD), VinUniversity</div>
+</footer>
+
+</main>
+</div>
+
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------------- progress + toc ---------------- */
+  var prog = $('progress');
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    prog.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var secs = tocLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          tocLinks.forEach(function(a){ a.classList.remove('active'); });
+          var i = secs.indexOf(e.target);
+          if (i >= 0) tocLinks[i].classList.add('active');
+        }
+      });
+    }, {rootMargin:'-15% 0px -70% 0px', threshold:0});
+    secs.forEach(function(s){ if (s) io.observe(s); });
+  }
+
+  /* ---------------- helpers ---------------- */
+  var CARDS4 = [1,2,3,4];
+  function shuffled(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function fmt(n, d){
+    d = (d === undefined) ? 2 : d;
+    if (!isFinite(n)) return '—';
+    if (Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+    return String(parseFloat(n.toFixed(d)));
+  }
+  function fitCanvas(cv, hpx){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = cv.clientWidth || 900;
+    var h = hpx || 300;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    cv.style.height = h + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  /* ================= DEMO 1 : deal the game ================= */
+  (function(){
+    var wrap = $('d1cards');
+    var cv = $('d1chart');
+    var n = 0, sx = 0, sy = 0, series = [];
+    var last = null, busy = false;
+
+    function buildCards(){
+      wrap.innerHTML = '';
+      CARDS4.forEach(function(v, i){
+        var d = document.createElement('div');
+        d.className = 'pcard';
+        d.id = 'd1c' + i;
+        d.textContent = v;
+        wrap.appendChild(d);
+      });
+    }
+    buildCards();
+
+    function paint(pick){
+      for (var i = 0; i < 4; i++) {
+        var el = $('d1c' + i);
+        el.className = 'pcard';
+      }
+      if (!pick) return;
+      $('d1c' + pick.a).classList.add('a');
+      pick.b.forEach(function(k){ $('d1c' + k).classList.add('b'); });
+      for (var j = 0; j < 4; j++) {
+        if (j !== pick.a && pick.b.indexOf(j) < 0) $('d1c' + j).classList.add('gone');
+      }
+    }
+
+    function one(){
+      var idx = [0,1,2,3];
+      var a = idx[Math.floor(Math.random() * 4)];
+      var rest = idx.filter(function(i){ return i !== a; });
+      var b = shuffled(rest).slice(0, 2);
+      var x = CARDS4[a];
+      var y = (CARDS4[b[0]] + CARDS4[b[1]]) / 2;
+      paint({a:a, b:b});
+      $('d1x').textContent = x;
+      $('d1y').textContent = fmt(y, 2);
+      $('d1cap').innerHTML = 'A took <strong>' + x + '</strong>; the remaining cards are ' +
+        rest.map(function(i){ return CARDS4[i]; }).join(', ') +
+        ', and B drew <strong>' + CARDS4[b[0]] + '</strong> and <strong>' + CARDS4[b[1]] +
+        '</strong> &rarr; Y = (' + CARDS4[b[0]] + ' + ' + CARDS4[b[1]] + ')/2 = ' + fmt(y,2) + '.';
+      return {x:x, y:y};
+    }
+
+    function record(d){
+      n++; sx += d.x; sy += d.y;
+      series.push({n:n, mx:sx/n, my:sy/n});
+      $('d1mx').textContent = fmt(sx/n, 3);
+      $('d1my').textContent = fmt(sy/n, 3);
+      $('d1msg').textContent = n + (n === 1 ? ' deal so far' : ' deals so far');
+    }
+
+    function reset(){
+      n = 0; sx = 0; sy = 0; series = []; last = null;
+      paint(null);
+      $('d1x').textContent = '—';
+      $('d1y').textContent = '—';
+      $('d1mx').textContent = '0';
+      $('d1my').textContent = '0';
+      $('d1msg').textContent = '0 deals so far';
+      $('d1cap').innerHTML = 'Press <em>Deal once</em>: A takes one card (blue), B takes two of the rest (teal).';
+      draw();
+    }
+
+    function draw(){
+      var f = fitCanvas(cv, 300);
+      var ctx = f.ctx, w = f.w, h = f.h;
+      ctx.clearRect(0, 0, w, h);
+      var L = 54, R = 16, T = 16, B = 32;
+      var ymin = 1.2, ymax = 3.8;
+      var pw = w - L - R, ph = h - T - B;
+      function Y(v){ return T + (ymax - v) / (ymax - ymin) * ph; }
+
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      [1.5, 2, 2.5, 3, 3.5].forEach(function(v){
+        var yy = Y(v);
+        ctx.strokeStyle = '#efece3';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(w - R, yy); ctx.stroke();
+        ctx.fillStyle = v === 2.5 ? '#a4761a' : '#9b9484';
+        ctx.fillText(v.toFixed(1), L - 10, yy);
+      });
+      ctx.textAlign = 'left';
+
+      // target line at 2.5
+      ctx.strokeStyle = '#c8a24a';
+      ctx.setLineDash([6, 5]);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(L, Y(2.5)); ctx.lineTo(w - R, Y(2.5)); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#a4761a';
+      ctx.font = '11px sans-serif';
+      ctx.fillText('E[X] = E[Y] = 2.5', L + 8, Y(2.5) - 12);
+
+      if (series.length === 0) {
+        ctx.fillStyle = '#b8b0a0';
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No deals yet — press “Deal once”', L + pw / 2, T + ph / 2 + 20);
+        ctx.textAlign = 'left';
+        return;
+      }
+
+      var maxN = Math.max(series.length, 2);
+      function X(i){ return L + (maxN <= 1 ? pw : (i / (maxN - 1)) * pw); }
+
+      // sample at most 400 points
+      var pts = [];
+      var stride = Math.max(1, Math.ceil(series.length / 400));
+      for (var i = 0; i < series.length; i += stride) pts.push(i);
+      if (pts[pts.length - 1] !== series.length - 1) pts.push(series.length - 1);
+
+      function line(key, color){
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        pts.forEach(function(i, k){
+          var px = X(i), py = Y(series[i][key]);
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+      line('mx', '#2450c8');
+      line('my', '#0d6f78');
+
+      // x axis labels
+      ctx.fillStyle = '#9b9484';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('0', L, h - 10);
+      if (series.length >= 6) {
+        ctx.fillText(String(Math.round(series.length / 2)), L + pw / 2, h - 10);
+      }
+      ctx.textAlign = 'right';
+      ctx.fillText(series.length + (series.length === 1 ? ' deal' : ' deals'), w - R, h - 10);
+
+      // legend
+      ctx.textAlign = 'left';
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = '#2450c8';
+      ctx.fillRect(w - R - 148, T + 2, 9, 3);
+      ctx.fillStyle = '#5a6472';
+      ctx.fillText('mean of X', w - R - 133, T + 6);
+      ctx.fillStyle = '#0d6f78';
+      ctx.fillRect(w - R - 148, T + 18, 9, 3);
+      ctx.fillStyle = '#5a6472';
+      ctx.fillText('mean of Y', w - R - 133, T + 22);
+    }
+
+    $('d1deal').addEventListener('click', function(){
+      if (busy) return;
+      busy = true;
+      record(one());
+      draw();
+      setTimeout(function(){ busy = false; }, 380);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-d1]'), function(btn){
+      btn.addEventListener('click', function(){
+        var k = parseInt(btn.getAttribute('data-d1'), 10);
+        for (var i = 0; i < k; i++) record(one());
+        if (k <= 50) paint(null);
+        draw();
+      });
+    });
+    $('d1reset').addEventListener('click', reset);
+    window.addEventListener('resize', draw);
+    draw();
+  })();
+
+  /* ================= DEMO 2 : slice explorer ================= */
+  (function(){
+    var chips = $('d2chips'), remEl = $('d2rem'), out = $('d2out');
+    var meanEl = $('d2mean'), fracEl = $('d2frac'), bars = $('d2bars');
+    var xv = 1;
+
+    function sliceOf(x){
+      var rem = CARDS4.filter(function(c){ return c !== x; });
+      var pairs = [[rem[0],rem[1]],[rem[0],rem[2]],[rem[1],rem[2]]];
+      var ys = pairs.map(function(p){ return (p[0] + p[1]) / 2; });
+      var mean = (ys[0] + ys[1] + ys[2]) / 3;
+      return {rem:rem, pairs:pairs, ys:ys, mean:mean};
+    }
+
+    function buildChips(){
+      chips.innerHTML = '';
+      CARDS4.forEach(function(x){
+        var b = document.createElement('button');
+        b.className = 'chip2' + (x === xv ? ' a' : '');
+        b.textContent = x;
+        b.setAttribute('aria-label', 'condition on X = ' + x);
+        b.addEventListener('click', function(){ xv = x; render(); });
+        chips.appendChild(b);
+      });
+    }
+
+    function render(){
+      var d = sliceOf(xv);
+      buildChips();
+      $('d2xv').textContent = xv;
+
+      remEl.innerHTML = '';
+      CARDS4.forEach(function(c){
+        var s = document.createElement('span');
+        s.className = 'chip2' + (c === xv ? ' rem' : '');
+        s.textContent = c;
+        remEl.appendChild(s);
+      });
+
+      out.innerHTML = '';
+      d.pairs.forEach(function(p, i){
+        var row = document.createElement('div');
+        row.className = 'outcome';
+        row.innerHTML = '<span class="pair">{' + p[0] + ', ' + p[1] + '}</span>' +
+          '<span class="arrow">&rarr;</span>' +
+          '<span class="p">Y = ' + fmt(d.ys[i], 2) + ' &nbsp;·&nbsp; 1/3</span>';
+        out.appendChild(row);
+      });
+
+      meanEl.textContent = fmt(d.mean, 3);
+      var names = d.ys.map(function(v){ return fmt(v, 2); }).join(' + ');
+      fracEl.textContent = '(' + names + ') / 3 = ' + fmt(d.mean, 3) +
+        (Math.abs(d.mean - 7/3) < 1e-9 ? '  (= 7/3)' : (Math.abs(d.mean - 8/3) < 1e-9 ? '  (= 8/3)' : ''));
+
+      bars.innerHTML = '';
+      CARDS4.forEach(function(x){
+        var s = sliceOf(x);
+        var row = document.createElement('div');
+        row.className = 'barwrap';
+        var pct = Math.max(2, s.mean / 4 * 100);
+        row.innerHTML = '<span class="lab">X = ' + x + '</span>' +
+          '<span class="bartrack"><span class="barfill" style="width:' + pct + '%;display:block;' +
+          (x === xv ? '' : 'background:linear-gradient(90deg,#c9d4f6,#8fa7e8);') + '"></span>' +
+          '<span style="position:absolute;left:62.5%;top:0;bottom:0;border-left:1px dashed #c8a24a"></span></span>' +
+          '<span class="val">' + fmt(s.mean, 3) + '</span>';
+        bars.appendChild(row);
+      });
+    }
+    render();
+  })();
+
+  /* ================= DEMO 3 : joint table ================= */
+  (function(){
+    var XS = [1,2,3,4], YS = [1.5,2,2.5,3,3.5];
+    var map = {};      // "x|y" -> array of pairs
+    var rowWeights = {}, colWeights = {};
+    var showRow = false, showCol = false;
+    var table = $('d3table');
+
+    XS.forEach(function(x){
+      var rem = XS.filter(function(c){ return c !== x; });
+      var prs = [[rem[0],rem[1]],[rem[0],rem[2]],[rem[1],rem[2]]];
+      prs.forEach(function(p){
+        var y = (p[0] + p[1]) / 2;
+        var k = x + '|' + y;
+        if (!map[k]) map[k] = [];
+        map[k].push(p);
+      });
+    });
+    XS.forEach(function(x){ rowWeights[x] = 1/4; });
+    YS.forEach(function(y){
+      var s = 0;
+      XS.forEach(function(x){ if (map[x + '|' + y]) s += map[x + '|' + y].length; });
+      colWeights[y] = s / 12;
+    });
+
+    function build(){
+      var html = '<thead><tr><th class="axis-lbl">X \\ Y</th>';
+      YS.forEach(function(y){ html += '<th>' + y.toFixed(1) + '</th>'; });
+      html += '<th class="axis-lbl rowsum">p<sub>X</sub></th></tr></thead><tbody>';
+
+      XS.forEach(function(x){
+        html += '<tr data-row="' + x + '"><th>' + x + '</th>';
+        YS.forEach(function(y){
+          var k = x + '|' + y;
+          if (map[k]) {
+            html += '<td data-x="' + x + '" data-y="' + y + '">1/12</td>';
+          } else {
+            html += '<td class="empty">&middot;</td>';
+          }
+        });
+        html += '<td class="marg rowsum">1/4</td></tr>';
+      });
+
+      html += '</tbody><tfoot><tr><th class="axis-lbl">p<sub>Y</sub></th>';
+      YS.forEach(function(y){
+        var n6 = Math.round(colWeights[y] * 6);
+        html += '<td class="marg colsum" data-cy="' + y + '">' + n6 + '/6</td>';
+      });
+      html += '<td class="marg" style="background:#fff"></td></tr></tfoot>';
+      table.innerHTML = html;
+      table.classList.add('hide-row', 'hide-col');
+
+      Array.prototype.forEach.call(table.querySelectorAll('td[data-x]'), function(td){
+        td.addEventListener('click', function(){
+          var x = parseFloat(td.getAttribute('data-x'));
+          var y = parseFloat(td.getAttribute('data-y'));
+          var prs = map[x + '|' + y] || [];
+          var txt = prs.map(function(p){ return '{' + p[0] + ', ' + p[1] + '}'; }).join(' or ');
+          $('d3cap').innerHTML = 'Cell (X = <strong>' + x + '</strong>, Y = <strong>' + y.toFixed(1) +
+            '</strong>) &nbsp;&middot;&nbsp; A drew ' + x + ', B drew ' + txt +
+            ' &rarr; Y = ' + y.toFixed(1) + ' &nbsp;&middot;&nbsp; probability 1/12 = 0.0833';
+          Array.prototype.forEach.call(table.querySelectorAll('td'), function(c){ c.classList.remove('sel'); });
+          td.classList.add('sel');
+          Array.prototype.forEach.call(table.querySelectorAll('tr'), function(tr){ tr.classList.remove('rowhl'); });
+          td.parentNode.classList.add('rowhl');
+        });
+      });
+    }
+    build();
+
+    $('d3row').addEventListener('click', function(){
+      showRow = !showRow;
+      this.classList.toggle('on', showRow);
+      table.classList.toggle('hide-row', !showRow);
+    });
+    $('d3col').addEventListener('click', function(){
+      showCol = !showCol;
+      this.classList.toggle('on', showCol);
+      table.classList.toggle('hide-col', !showCol);
+    });
+
+    $('d3go').addEventListener('click', function(){
+      var box = $('d3box'), calc = $('d3calc');
+      showCol = true;
+      $('d3col').classList.add('on');
+      table.classList.remove('hide-col');
+      box.style.display = 'block';
+      calc.innerHTML = '';
+      var lines = [];
+      YS.forEach(function(y){
+        var n6 = Math.round(colWeights[y] * 6);
+        lines.push({ y:y, n:n6, term: y * n6 / 6 });
+      });
+      var total = 0, i = 0;
+      function step(){
+        if (i >= lines.length) {
+          var div = document.createElement('div');
+          div.style.cssText = 'margin-top:10px;padding-top:10px;border-top:1px solid #e4e0d6;color:#2450c8;font-weight:650';
+          div.innerHTML = 'E[Y] = ' + total.toFixed(4) + ' &nbsp;→&nbsp; 2.5 &nbsp; ✓';
+          calc.appendChild(div);
+          return;
+        }
+        var L = lines[i];
+        total += L.term;
+        var div = document.createElement('div');
+        div.innerHTML = '<span style="color:#9b9484">' + (i+1) + '.</span>  ' +
+          L.y.toFixed(1) + ' × ' + L.n + '/6 = ' + L.term.toFixed(4) +
+          ' <span style="color:#9b9484">&nbsp;(running total ' + total.toFixed(4) + ')</span>';
+        calc.appendChild(div);
+        // blink the column sum cell
+        var cell = table.querySelector('[data-cy="' + L.y + '"]');
+        Array.prototype.forEach.call(table.querySelectorAll('.colsum'), function(c){ c.style.background = ''; });
+        if (cell) cell.style.background = '#ffe9a8';
+        i++;
+        setTimeout(step, 420);
+      }
+      Array.prototype.forEach.call(table.querySelectorAll('td'), function(c){ c.classList.remove('sel'); });
+      step();
+    });
+  })();
+
+  /* ================= DEMO 4 : stack the contributions ================= */
+  (function(){
+    var data = [
+      {x:1, v:3,     w:0.25},
+      {x:2, v:8/3,   w:0.25},
+      {x:3, v:7/3,   w:0.25},
+      {x:4, v:2,     w:0.25}
+    ];
+    var SCALE = 74;   // px per unit
+    var colors = ['#2450c8', '#4a71d8', '#7e9bed', '#b3c4f6'];
+    var stack = $('d4stack'), legend = $('d4legend'), sumEl = $('d4sum');
+    var target = $('d4target');
+    var timers = [];
+
+    target.style.bottom = (2.5 * SCALE) + 'px';
+
+    function build(){
+      stack.innerHTML = '';
+      legend.innerHTML = '';
+      data.forEach(function(d, i){
+        var seg = document.createElement('div');
+        seg.className = 'seg';
+        seg.style.background = colors[i];
+        seg.innerHTML = '<span>' + d.x + '</span>';
+        seg.title = 'contribution from slice X = ' + d.x;
+        stack.appendChild(seg);
+
+        var row = document.createElement('div');
+        row.className = 'barwrap';
+        row.style.gridTemplateColumns = '82px 1fr 84px';
+        row.innerHTML = '<span class="lab" style="color:#26303c;font-weight:650">' +
+          '<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + colors[i] + ';margin-right:7px"></span>' +
+          'X = ' + d.x + '</span>' +
+          '<span style="color:#5a6472">E[Y|X=' + d.x + '] × p<sub>X</sub> = ' + fmt(d.v,3) + ' × ¼</span>' +
+          '<span class="val">' + fmt(d.v * d.w, 3) + '</span>';
+        legend.appendChild(row);
+      });
+      sumEl.textContent = 'Total so far: 0';
+    }
+
+    function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+
+    function reset(){
+      clearTimers();
+      Array.prototype.forEach.call(stack.children, function(s){
+        s.style.height = '0px';
+        s.classList.remove('show');
+      });
+      sumEl.textContent = 'Total so far: 0';
+      sumEl.style.color = '';
+    }
+
+    function setHeights(upTo){
+      var total = 0;
+      Array.prototype.forEach.call(stack.children, function(s, i){
+        var d = data[i];
+        if (i <= upTo) {
+          s.style.height = (d.v * d.w * SCALE) + 'px';
+          s.classList.add('show');
+          total += d.v * d.w;
+        } else {
+          s.style.height = '0px';
+          s.classList.remove('show');
+        }
+      });
+      sumEl.textContent = 'Total so far: ' + (Math.abs(total - Math.round(total*100)/100) < 1e-9 ? total : total.toFixed(3));
+      if (upTo >= data.length - 1) {
+        sumEl.innerHTML = 'Total = 0.75 + 0.667 + 0.583 + 0.5 = <strong style="color:#2450c8">2.5</strong> — exactly on the dashed line. This is E[Y].';
+      }
+    }
+
+    $('d4go').addEventListener('click', function(){
+      clearTimers();
+      reset();
+      timers.push(setTimeout(function(){ setHeights(0); }, 60));
+      timers.push(setTimeout(function(){ setHeights(1); }, 520));
+      timers.push(setTimeout(function(){ setHeights(2); }, 980));
+      timers.push(setTimeout(function(){ setHeights(3); }, 1440));
+    });
+    $('d4one').addEventListener('click', function(){
+      clearTimers();
+      reset();
+      var i = 0;
+      function next(){
+        setHeights(i);
+        i++;
+        if (i < data.length) timers.push(setTimeout(next, 700));
+      }
+      timers.push(setTimeout(next, 80));
+    });
+    $('d4reset').addEventListener('click', reset);
+    build();
+    reset();
+  })();
+
+  /* ================= DEMO 5 : generalization lab ================= */
+  (function(){
+    var ids = ['d5c0','d5c1','d5c2','d5c3'];
+    var mode = 'A';
+    var tbl = $('d5table');
+
+    function vals(){
+      return ids.map(function(id){
+        var v = parseFloat($(id).value);
+        return isFinite(v) ? v : 0;
+      });
+    }
+
+    function outcomes(v, m){
+      var res = [];
+      var idx = [0,1,2,3];
+      if (m === 'A') {
+        idx.forEach(function(i){
+          var rest = idx.filter(function(k){ return k !== i; });
+          for (var a = 0; a < rest.length; a++) {
+            for (var b = a + 1; b < rest.length; b++) {
+              res.push({ x: v[i], y: (v[rest[a]] + v[rest[b]]) / 2, w: 1/12 });
+            }
+          }
+        });
+      } else {
+        for (var a = 0; a < idx.length; a++) {
+          for (var b = a + 1; b < idx.length; b++) {
+            var x = (v[a] + v[b]) / 2;
+            var rest = idx.filter(function(k){ return k !== a && k !== b; });
+            rest.forEach(function(k){ res.push({ x: x, y: v[k], w: 1/12 }); });
+          }
+        }
+      }
+      return res;
+    }
+
+    function group(res){
+      var g = {};
+      res.forEach(function(o){
+        var key = Math.round(o.x * 10000) / 10000;
+        if (!g[key]) g[key] = { x:key, p:0, sum:0 };
+        g[key].p += o.w;
+        g[key].sum += o.y * o.w;
+      });
+      var arr = Object.keys(g).map(function(k){
+        var o = g[k];
+        return { x:o.x, p:o.p, mean: o.sum / o.p, contrib: o.sum };
+      });
+      arr.sort(function(a,b){ return a.x - b.x; });
+      return arr;
+    }
+
+    function render(){
+      var v = vals();
+      var res = outcomes(v, mode);
+      var grp = group(res);
+
+      var html = '<thead><tr><th>x</th><th>E[Y | X = x]</th><th>p<sub>X</sub>(x)</th><th>contribution</th></tr></thead><tbody>';
+      var ex = 0, ey = 0;
+      grp.forEach(function(g){
+        ex += g.x * g.p;
+        ey += g.contrib;
+        html += '<tr><th>' + fmt(g.x, 3) + '</th><td>' + fmt(g.mean, 4) + '</td><td>' +
+          fmt(g.p, 4) + '</td><td>' + fmt(g.contrib, 4) + '</td></tr>';
+      });
+      html += '</tbody><tfoot><tr><th>total</th><td style="color:#9b9484">—</td><td>1</td>' +
+        '<td style="font-weight:700;color:#2450c8">' + fmt(ey, 4) + '</td></tr></tfoot>';
+      tbl.innerHTML = html;
+
+      var S = v.reduce(function(a,b){ return a + b; }, 0);
+      $('d5S').textContent = fmt(S, 3);
+      $('d5ex').textContent = fmt(ex, 4);
+      $('d5ey').textContent = fmt(ey, 4);
+
+      var verdict = $('d5verdict');
+      if (Math.abs(ey - ex) < 1e-6) {
+        verdict.textContent = 'E[Y] = E[X] ✓';
+        verdict.style.color = '#2c6e4f';
+      } else {
+        verdict.textContent = 'differ!';
+        verdict.style.color = '#b23c2e';
+      }
+    }
+
+    ids.forEach(function(id){ $(id).addEventListener('input', render); });
+    $('d5p1').addEventListener('click', function(){ var v=[1,2,3,4]; ids.forEach(function(id,i){ $(id).value = v[i]; }); render(); });
+    $('d5p2').addEventListener('click', function(){ var v=[1,2,3,5]; ids.forEach(function(id,i){ $(id).value = v[i]; }); render(); });
+    $('d5p3').addEventListener('click', function(){ var v=[0,0,10,10]; ids.forEach(function(id,i){ $(id).value = v[i]; }); render(); });
+
+    $('d5mA').addEventListener('click', function(){
+      mode = 'A';
+      this.classList.add('on'); $('d5mB').classList.remove('on');
+      render();
+    });
+    $('d5mB').addEventListener('click', function(){
+      mode = 'B';
+      this.classList.add('on'); $('d5mA').classList.remove('on');
+      render();
+    });
+
+    render();
+  })();
+
+  /* ================= QUIZ ================= */
+  (function(){
+    var QS = [
+      {
+        q: 'In the card game with cards 1, 2, 3, 4, what is E[Y | X = 2]?',
+        opts: ['2.5', '8/3 ≈ 2.67', '3', '7/3 ≈ 2.33'],
+        a: 1,
+        why: 'The remaining cards are 1, 3, 4, so B gets {1,3} → 2, {1,4} → 2.5, {3,4} → 3.5. The mean is 8/3 ≈ 2.67. (§3)'
+      },
+      {
+        q: 'To recover E[Y] from the conditional means E[Y | X = x], each one must be weighted by…',
+        opts: ['1/k, an equal share per slice', 'p<sub>X</sub>(x), the probability of that slice', 'p<sub>Y</sub>(y)', 'nothing — the conditional means average to E[Y] directly'],
+        a: 1,
+        why: 'The Law of Total Expectation weights each slice mean by the slice probability p_X(x_i). Equal weights are correct only when the slices are equally likely. (§5)'
+      },
+      {
+        q: 'Which of the following is a random variable rather than a number?',
+        opts: ['E[Y | X = 2]', 'E[Y]', 'E[Y | X]', 'P{Y = 3 | X = 2}'],
+        a: 2,
+        why: 'E[Y | X] is the function g(X); it becomes a number only after X is observed. (§8, P1)'
+      },
+      {
+        q: 'If X and Y are independent, then E[Y | X] equals…',
+        opts: ['E[Y]', 'E[X]', 'X', '0'],
+        a: 0,
+        why: 'Independence makes the conditional distribution of Y identical to its marginal, so the conditional mean is the constant E[Y]. (§8, P5)'
+      },
+      {
+        q: 'Cards 2, 4, 6, 8: A draws one, B averages two of the rest. Compare E[X] and E[Y].',
+        opts: ['E[X] > E[Y]', 'E[X] < E[Y]', 'They are equal, both 5', 'Not enough information'],
+        a: 2,
+        why: 'Both equal S/4 = 20/4 = 5. The identity holds for any card values — that is the whole point of §7.'
+      }
+    ];
+
+    var box = $('quiz');
+    box.innerHTML = QS.map(function(q, i){
+      var opts = q.opts.map(function(o, j){
+        return '<label class="opt" data-q="' + i + '" data-o="' + j + '">' +
+          '<input type="radio" name="q' + i + '" value="' + j + '">' + o + '</label>';
+      }).join('');
+      return '<div class="q" data-qi="' + i + '"><div class="qt">' + (i+1) + '. ' + q.q + '</div>' +
+        opts + '<div class="fb"></div></div>';
+    }).join('');
+
+    $('qcheck').addEventListener('click', function(){
+      var score = 0;
+      QS.forEach(function(q, i){
+        var chosen = box.querySelector('input[name="q' + i + '"]:checked');
+        var wrap = box.querySelector('.q[data-qi="' + i + '"]');
+        var fb = wrap.querySelector('.fb');
+        Array.prototype.forEach.call(wrap.querySelectorAll('.opt'), function(l){
+          l.classList.remove('correct', 'wrong');
+        });
+        var correctLabel = wrap.querySelector('.opt[data-o="' + q.a + '"]');
+        if (correctLabel) correctLabel.classList.add('correct');
+        if (chosen) {
+          var j = parseInt(chosen.value, 10);
+          if (j === q.a) {
+            score++;
+          } else {
+            var wrongLabel = wrap.querySelector('.opt[data-o="' + j + '"]');
+            if (wrongLabel) wrongLabel.classList.add('wrong');
+          }
+        }
+        fb.innerHTML = '<strong>' + (chosen && parseInt(chosen.value,10) === q.a ? 'Correct. ' : 'Answer: ' + q.opts[q.a] + '. ') + '</strong>' + q.why;
+        fb.classList.add('show');
+      });
+      var sc = $('qscore');
+      sc.textContent = score + ' / ' + QS.length;
+      sc.style.color = score === QS.length ? '#2c6e4f' : (score >= 3 ? '#a4761a' : '#b23c2e');
+    });
+
+    $('qreset').addEventListener('click', function(){
+      Array.prototype.forEach.call(box.querySelectorAll('input'), function(i){ i.checked = false; });
+      Array.prototype.forEach.call(box.querySelectorAll('.opt'), function(l){ l.classList.remove('correct', 'wrong'); });
+      Array.prototype.forEach.call(box.querySelectorAll('.fb'), function(f){ f.classList.remove('show'); f.innerHTML = ''; });
+      $('qscore').textContent = '';
+    });
+  })();
+
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
