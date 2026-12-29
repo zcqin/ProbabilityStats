@@ -323,6 +323,190 @@ footer{border-top:1px solid var(--line);padding:30px 0 0;margin-top:60px;font-fa
   body{font-size:11pt;background:#fff}
 }
 </style>
+<style id="series-theme">
+/* =====================================================================
+   SERIES THEME — applied last on every page, after its own stylesheet.
+   Reference design: Lecture 10 and Lecture 11 of MATH2010.
+   Tokens: cream paper, Charter body, Helvetica headings,
+   blue #2f5d8c / rust #b4502e / teal #2a7f7f / gold #c08a2e.
+   Type is scaled up one step for reading comfort.
+   ===================================================================== */
+:root{
+  --ink:#22262e; --ink-soft:#4c5464; --ink-faint:#8b93a3;
+  --paper:#fbfaf7; --card:#ffffff;
+  --line:#e4e7ed; --line-soft:#eef0f4;
+  --accent:#2f5d8c; --accent-soft:#eef3f8;
+  --gold:#c08a2e; --gold-soft:#fdf6f2;
+  --teal:#2a7f7f; --teal-soft:#eef3f8;
+  --green:#2a7f7f; --green-soft:#eef3f8;
+  --red:#b4502e; --red-soft:#fdf6f2;
+  --violet:#2f5d8c; --violet-soft:#eef3f8;
+  --ui:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:Charter,"Bitstream Charter","Iowan Old Style",Georgia,"Times New Roman",serif;
+  --math:"STIX Two Math","Cambria Math",Cambria,Georgia,serif;
+  --radius:3px;
+  --shadow:0 1px 3px rgba(20,25,40,.05);
+}
+
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:Charter,"Bitstream Charter","Iowan Old Style",Georgia,serif;
+  font-size:19.5px; line-height:1.66;
+}
+h1,h2,h3,h4,.hero h1{ font-family:var(--ui); font-weight:700; }
+
+/* ---------- back-link chip (every page carries one) ---------- */
+a.home{ color:inherit; text-decoration:none; border-bottom:1px solid transparent; }
+a.home:hover{ color:var(--red); }
+a.home:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+.chip{ text-decoration:none; display:inline-block; }
+a.chip:hover{ background:var(--red); color:#fff; }
+
+/* ---------- masthead ---------- */
+.hero{
+  background:var(--paper); border-bottom:2px solid var(--ink); overflow:visible;
+}
+.hero::after{ display:none; }
+.hero-inner{ max-width:1220px; padding:40px 26px 20px; }
+.hero-meta{ font-family:var(--ui); font-size:11px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--ink-faint); font-weight:700; gap:11px; margin-bottom:0; }
+.hero-meta .dot{ display:none; }
+.chip{ background:var(--red); color:#fff; font-size:11px; letter-spacing:.14em;
+  padding:4px 9px; border-radius:3px; font-weight:700; }
+.hero h1{ font-size:clamp(34px,4vw,45px); line-height:1.08; letter-spacing:-.02em;
+  color:var(--ink); margin:14px 0 12px; max-width:26em; }
+.hero-sub{ font-size:19.5px; line-height:1.55; color:var(--ink-soft); max-width:64ch; }
+.hero-foot{ border-top:1px solid var(--line); margin-top:24px; padding-top:14px; }
+.byline{ font-family:var(--ui); font-size:13.4px; color:var(--ink-soft); }
+.byline strong{ color:var(--ink); font-weight:700; }
+.hero-stats{ font-family:var(--ui); font-size:11.5px; color:var(--ink-soft); }
+.hero-stats span{ border:1px solid var(--line); background:#fff; border-radius:3px; padding:4px 9px; }
+
+/* ---------- contents rail ---------- */
+.page{ max-width:1220px; grid-template-columns:216px minmax(0,1fr); gap:44px; padding:0 26px 90px; }
+.toc{ padding-top:42px; font-family:var(--ui); font-size:13px; }
+.toc-title{ font-size:10px; letter-spacing:.2em; font-weight:700; color:var(--ink-faint); }
+.toc a{ font-family:var(--ui); font-size:13px; padding:4px 0 4px 10px; border-left:2px solid transparent; color:var(--ink-soft); }
+.toc a:hover{ color:var(--accent); border-left-color:#c3d0de; }
+.toc a.active{ color:var(--red); border-left-color:var(--red); font-weight:600; }
+.toc a span{ color:var(--ink-faint); font-size:11.5px; }
+.toc-foot{ font-family:var(--ui); font-size:11.8px; line-height:1.5; color:var(--ink-faint); }
+main{ max-width:862px; padding-top:38px; }
+
+/* ---------- headings and text ---------- */
+.kicker{ font-family:var(--ui); font-size:11px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--ink-faint); font-weight:700; margin:0 0 12px; }
+.kicker::after{ display:none; }
+h2{ font-size:27px; line-height:1.18; letter-spacing:-.012em; font-weight:700;
+  margin:0 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line); color:var(--ink); }
+h2 em{ font-style:italic; font-weight:700; }
+h3{ font-size:17px; letter-spacing:-.005em; color:var(--accent); margin:32px 0 10px; }
+h4{ font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); margin:26px 0 8px; }
+p{ margin:0 0 15px; }
+.lead{ font-size:20px; line-height:1.6; color:var(--ink-soft); }
+a{ color:var(--accent); }
+strong{ font-weight:700; color:#161a21; }
+em{ font-style:italic; color:inherit; }
+ul,ol{ padding-left:24px; }
+li::marker{ color:var(--red); }
+hr{ border-top:1px solid var(--line); }
+
+/* ---------- callout boxes ---------- */
+.box{ border-radius:3px; padding:15px 19px; font-size:18.6px; line-height:1.62; margin:22px 0; }
+.bt{ font-family:var(--ui); font-size:9.8px; letter-spacing:.15em; text-transform:uppercase;
+  font-weight:700; margin-bottom:7px; }
+.box.def{ background:var(--accent-soft); border:0; border-left:3px solid var(--accent); }
+.box.def .bt{ color:var(--accent); }
+.box.warn{ background:#fdf4f0; border:0; border-left:3px solid #c0503a; }
+.box.warn .bt{ color:#b3442c; }
+.box.insight{ background:#f1f6f4; border:0; border-left:3px solid var(--teal); }
+.box.insight .bt{ color:#226a6a; }
+.box.check{ background:#f8f7f3; border:1px solid #e6e2d8; }
+.box.check .bt{ color:#7a6a45; }
+.box.beyond{ background:var(--gold-soft); border:0; border-left:3px solid var(--gold); }
+.box.beyond .bt{ color:#8a5f18; }
+
+/* ---------- display mathematics ---------- */
+.eq{ font-family:var(--math); font-size:1.06em; margin:22px 0; line-height:2.05; }
+.m{ font-family:var(--math); font-style:italic; }
+.eq .m{ font-size:1em; }
+.deq{ font-family:var(--math); }
+.m .op{ color:inherit; }
+
+/* ---------- summary sheet ---------- */
+.sheet{ gap:14px; }
+.sheet .cell{ border:1px solid var(--line); border-radius:3px; background:#fff; padding:14px 16px; }
+.sheet .cell .t{ font-family:var(--ui); font-size:9.8px; letter-spacing:.15em; text-transform:uppercase;
+  color:var(--ink-faint); font-weight:700; }
+.mini{ font-size:16px; line-height:1.55; color:var(--ink-soft); }
+
+/* ---------- interactive panels ---------- */
+.demo{ border:1px solid var(--line); border-radius:3px; box-shadow:var(--shadow); margin:30px 0; }
+.demo-head{ background:#f8f7f3; border-bottom:1px solid var(--line); padding:12px 20px; }
+.badge{ background:var(--red); color:#fff; font-family:var(--ui); font-size:9.8px; letter-spacing:.16em;
+  text-transform:uppercase; padding:3px 8px; border-radius:3px; font-weight:700; }
+.demo-title{ font-family:var(--ui); font-size:15.5px; font-weight:700; letter-spacing:-.005em; color:var(--ink); }
+.demo-body{ padding:18px 20px 16px; }
+.demo-cap{ font-size:16.6px; line-height:1.6; color:var(--ink-soft); border-top:1px solid var(--line-soft);
+  padding-top:12px; margin-top:16px; }
+.demo-cap strong{ color:var(--red); font-family:var(--ui); font-size:10.4px; letter-spacing:.14em;
+  text-transform:uppercase; display:block; margin-bottom:4px; font-weight:700; }
+.controls{ gap:8px; margin-bottom:12px; }
+.btn{ font-family:var(--ui); font-size:12.4px; padding:6px 11px; border-radius:3px;
+  border:1px solid #d7dbe4; background:#fff; color:var(--ink-soft); }
+.btn:hover{ border-color:var(--accent); color:var(--accent); }
+.btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.hint{ font-family:var(--ui); font-size:12.2px; color:var(--ink-faint); }
+.readout{ gap:10px; }
+.stat{ background:#f8f7f3; border:1px solid var(--line); border-radius:3px; padding:9px 12px; }
+.stat .k{ font-family:var(--ui); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); }
+.stat .v{ font-family:var(--ui); font-size:19px; font-weight:700; color:#1d2734; }
+.chartbox{ background:#fdfdfb; border:1px solid var(--line); border-radius:3px; }
+canvas{ border-radius:3px; }
+
+/* ---------- joint tables ---------- */
+.tablewrap,.jt-wrap{ overflow-x:auto; }
+table.jt{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:14.4px; }
+table.jt thead th{ font-size:10.5px; text-transform:uppercase; letter-spacing:.09em; color:#4c5464;
+  border-bottom:1.5px solid #cfd5de; }
+table.jt th,table.jt td{ border-bottom:1px solid var(--line); padding:9px 12px; }
+table.jt tbody th{ background:#fbfaf7; }
+table.jt .marg{ background:#f8f7f3; }
+
+/* ---------- exercises ---------- */
+details.ex{ border:1px solid var(--line); border-radius:3px; box-shadow:none; margin:20px 0; }
+details.ex>summary{ font-family:var(--ui); font-size:14.4px; padding:13px 16px; }
+details.ex>summary .num{ font-family:var(--ui); font-size:10.4px; letter-spacing:.14em; color:var(--red); }
+.ex .sol{ font-size:18px; line-height:1.62; padding:6px 18px 14px; }
+
+/* ---------- quiz ---------- */
+.q{ border-top:1px solid var(--line-soft); padding-top:14px; }
+.q .qt{ font-size:18.4px; }
+.q .opt{ font-family:var(--ui); font-size:15px; }
+.q .fb{ font-size:16.4px; }
+
+/* ---------- footer ---------- */
+footer{ border-top:1px solid var(--line); margin-top:60px; padding-top:18px;
+  font-family:var(--ui); font-size:12.2px; color:var(--ink-faint); display:block; }
+footer div+div{ margin-top:4px; }
+
+/* ---------- page furniture used by the newer plates ---------- */
+.deriv .deq{ font-family:var(--math); }
+.drow{ border-bottom:1px solid var(--line-soft); }
+.dnote{ font-family:var(--ui); font-size:13.6px; color:var(--ink-faint); }
+.outcome{ font-family:var(--ui); font-size:14.6px; }
+
+@media (max-width:1080px){
+  body{ font-size:18px; }
+  .page{ grid-template-columns:1fr; gap:0; padding:0 22px 70px; }
+  .toc{ display:none; }
+  .hero-inner{ padding:32px 22px 18px; }
+  h2{ font-size:24px; }
+}
+
+
+</style>
 </head>
 <body>
 <div id="progress"></div>
@@ -336,7 +520,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 0;margin-top:60px;font-fa
 <header class="hero">
   <div class="hero-inner">
     <div class="hero-meta">
-      <span class="chip">MATH2010</span>
+      <a class="chip" href="index.html">MATH2010</a>
       <span>Probability &amp; Statistics</span><span class="dot"></span>
       <span>Fall 2026</span><span class="dot"></span>
       <span>Lecture 20</span>
@@ -344,7 +528,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 0;margin-top:60px;font-fa
     <h1>Conditional Expectation</h1>
     <p class="hero-sub">How to average inside one slice of the sample space &mdash; and why averaging those slice-averages gives the whole average back.</p>
     <div class="hero-foot">
-      <div class="byline"><strong>Zengchang Qin</strong> (PhD) &middot; VinUniversity</div>
+      <div class="byline"><strong>Chu Thi Mai Hong</strong> &amp; <strong>Zengchang Qin</strong> (PhD) &middot; VinUniversity</div>
       <div class="hero-stats">
         <span>8 source slides</span><span>5 interactive demos</span><span>7 exercises</span><span>~35 min</span>
       </div>
@@ -1061,7 +1245,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 0;margin-top:60px;font-fa
 
 <footer>
   <div>MATH2010 &middot; Probability &amp; Statistics &middot; Lecture 20 &middot; Conditional Expectation</div>
-  <div>Notes and interactive demos by Zengchang Qin (PhD), VinUniversity</div>
+  <div>Notes and interactive demos by Chu Thi Mai Hong and Zengchang Qin (PhD), VinUniversity</div>
 </footer>
 
 </main>

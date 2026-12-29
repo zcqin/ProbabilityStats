@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="author" content="Zengchang Qin (PhD)">
+<meta name="author" content="Chu Thi Mai Hong, Zengchang Qin (PhD)">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lecture 17 — Joint Distributions of Functions of Random Variables · MATH2010</title>
 <script>
@@ -255,6 +255,43 @@ figure + .demo{margin-top:22px}
 figure.sm img{max-width:58%}
 figure.mid img{max-width:78%}
 </style>
+<style id="series-theme">
+/* =====================================================================
+   SERIES THEME — the reference pages (Lecture 10 / 11 style) kept as
+   they are, with the type scaled up one step and the shared back-link
+   styled so that every page in the set reads identically.
+   ===================================================================== */
+body{ font-size:19px; line-height:1.65; }
+h1{ font-size:44px; line-height:1.08; }
+.lede{ font-size:19.5px; line-height:1.52; max-width:64ch; }
+h2{ font-size:26.5px; margin:52px 0 15px; padding-bottom:8px; }
+h3{ font-size:17px; }
+p{ margin:0 0 15px; }
+nav.toc{ font-size:13.2px; }
+nav.toc a{ padding:4px 0 4px 10px; }
+.demo .dtitle{ font-size:20.5px; }
+.demo .dsub{ font-size:14px; }
+.demo .try{ font-size:14px; }
+table{ font-size:14.4px; }
+.ex .hd{ font-size:14.6px; }
+.box{ padding:15px 19px; }
+footer.end{ font-size:12.4px; }
+.small{ font-size:15.4px; }
+.bl-n{ font-size:20px; }
+
+/* shared back-link: the same rust chip on every page */
+a.home{ background:var(--rust); color:#fff; text-decoration:none; padding:3px 8px; border-radius:3px;
+  letter-spacing:.14em; font-size:10.6px; display:inline-block; }
+a.home:hover{ background:#963f22; color:#fff; }
+a.home:focus-visible{ outline:2px solid var(--blue); outline-offset:3px; }
+
+@media (max-width:1080px){
+  body{ font-size:17.5px; }
+  h1{ font-size:33px; }
+}
+
+
+</style>
 </head>
 <body>
 <div class="shell">
@@ -287,13 +324,13 @@ figure.mid img{max-width:78%}
 </nav>
 <main>
 <header class="mast">
-  <div class="kick">MATH2010 · Probability &amp; Statistics · Fall 2026 · Lecture 17</div>
+  <div class="kick"><a class="home" href="index.html">MATH2010</a> · Probability &amp; Statistics · Fall 2026 · Lecture 17</div>
   <h1>Joint Distributions of <em>Functions</em> of Random Variables</h1>
   <p class="lede">The bivariate change-of-variables formula — where the Jacobian comes from, why it enters as a reciprocal, and what the answer actually looks like when you plot it. The argument is carried here, with six live demonstrations placed where the algebra stops convincing.</p>
   <div class="byline">
     <div class="bl">
       <span class="bl-k">Notes &amp; interactive demonstrations</span>
-      <span class="bl-n">Zengchang Qin (PhD)</span>
+      <span class="bl-n">Chu Thi Mai Hong &amp; Zengchang Qin (PhD)</span>
       <span class="bl-a">VinUniversity · Fall 2026</span>
     </div>
     <div class="bl bl-r">
@@ -1842,6 +1879,6 @@ window.addEventListener("resize", function(){
   update();
 })();
 </script>
-<footer class="end"><b>Zengchang Qin (PhD)</b> · VinUniversity<br>MATH2010 · Probability &amp; Statistics · Lecture 17 — notes and interactive demonstrations. Figures are computed from the formulas they illustrate; every numerical claim was checked by simulation.</footer>
+<footer class="end"><b>Chu Thi Mai Hong &amp; Zengchang Qin (PhD)</b> · VinUniversity<br>MATH2010 · Probability &amp; Statistics · Lecture 17 — notes and interactive demonstrations. Figures are computed from the formulas they illustrate; every numerical claim was checked by simulation.</footer>
 </body>
 </html>

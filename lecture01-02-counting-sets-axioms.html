@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="author" content="Zengchang Qin (PhD)">
+<meta name="author" content="Chu Thi Mai Hong, Zengchang Qin (PhD)">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lecture 1-2 — Counting, Sets, and the Axioms of Chance · MATH2010</title>
 <script>
@@ -246,6 +246,43 @@ figure + .demo{margin-top:22px}
      color:#8b93a3;border:1px solid #e2e6ee;border-radius:2px;padding:1px 5px;
      margin-left:6px;vertical-align:2px;white-space:nowrap}
 </style>
+<style id="series-theme">
+/* =====================================================================
+   SERIES THEME — the reference pages (Lecture 10 / 11 style) kept as
+   they are, with the type scaled up one step and the shared back-link
+   styled so that every page in the set reads identically.
+   ===================================================================== */
+body{ font-size:19px; line-height:1.65; }
+h1{ font-size:44px; line-height:1.08; }
+.lede{ font-size:19.5px; line-height:1.52; max-width:64ch; }
+h2{ font-size:26.5px; margin:52px 0 15px; padding-bottom:8px; }
+h3{ font-size:17px; }
+p{ margin:0 0 15px; }
+nav.toc{ font-size:13.2px; }
+nav.toc a{ padding:4px 0 4px 10px; }
+.demo .dtitle{ font-size:20.5px; }
+.demo .dsub{ font-size:14px; }
+.demo .try{ font-size:14px; }
+table{ font-size:14.4px; }
+.ex .hd{ font-size:14.6px; }
+.box{ padding:15px 19px; }
+footer.end{ font-size:12.4px; }
+.small{ font-size:15.4px; }
+.bl-n{ font-size:20px; }
+
+/* shared back-link: the same rust chip on every page */
+a.home{ background:var(--rust); color:#fff; text-decoration:none; padding:3px 8px; border-radius:3px;
+  letter-spacing:.14em; font-size:10.6px; display:inline-block; }
+a.home:hover{ background:#963f22; color:#fff; }
+a.home:focus-visible{ outline:2px solid var(--blue); outline-offset:3px; }
+
+@media (max-width:1080px){
+  body{ font-size:17.5px; }
+  h1{ font-size:33px; }
+}
+
+
+</style>
 </head>
 <body>
 <div class="shell">
@@ -273,13 +310,13 @@ figure + .demo{margin-top:22px}
 </nav>
 <main>
 <header class="mast">
-  <div class="kick">MATH2010 · Probability &amp; Statistics · Fall 2026 · Lectures 1–2</div>
+  <div class="kick"><a class="home" href="index.html">MATH2010</a> · Probability &amp; Statistics · Fall 2026 · Lectures 1–2</div>
   <h1>Counting, Sets, and the <em>Axioms of Chance</em></h1>
   <p class="lede" style="max-width:76ch">Probability begins with a denominator. This lecture builds the machinery for finding one: the multiplication principle, permutations and combinations, which answer the question "how many" in its three distinct forms. It then fixes the language in which every later statement is made — the sample space, events as subsets of it, and the algebra those subsets obey, including De Morgan's law in its three disguises. The final part states the three axioms that turn counting into probability, derives the consequences that are used so routinely they are rarely proved, and closes with conditional probability and independence, the two ideas on which all of statistical inference rests.</p>
   <div class="byline">
     <div class="bl">
       <span class="bl-k">Notes &amp; interactive demonstrations</span>
-      <span class="bl-n">Zengchang Qin (PhD)</span>
+      <span class="bl-n">Chu Thi Mai Hong &amp; Zengchang Qin (PhD)</span>
       <span class="bl-a">VinUniversity · Fall 2026</span>
     </div>
     <div class="bl bl-r" style="max-width:40ch">
@@ -903,7 +940,7 @@ $$P(E\cup F\cup G)=P(E)+P(F)+P(G)-P(E\cap F)-P(E\cap G)-P(F\cap G)+P(E\cap F\cap
 </div>
 
 <footer class="end">
-  <b>Zengchang Qin (PhD)</b> · VinUniversity<br>
+  <b>Chu Thi Mai Hong &amp; Zengchang Qin (PhD)</b> · VinUniversity<br>
   MATH2010 · Probability &amp; Statistics · Lectures 1–2 — notes and interactive demonstrations. Follows Ross, <em>A First Course in Probability</em>, chapters 1–3, and Illowsky and Dean, <em>Introductory Statistics</em>. Every numerical claim has been recomputed independently from first principles, including all four card counts by exhaustive enumeration of the 22 100 hands.
 </footer>
 

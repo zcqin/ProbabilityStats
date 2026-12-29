@@ -190,14 +190,128 @@ h2 .num{margin-right:2px}
 .pill{white-space:nowrap}
 @media (max-width:760px){.author{font-size:14px}}
 </style>
+<style id="series-theme">
+/* =====================================================================
+   SERIES THEME — second family (Lecture 13, 14).
+   Their own stylesheet uses a dark header and a blue-grey paper.
+   This block re-skins them to the reference design: cream paper,
+   Charter body, Helvetica headings, the blue / rust / teal accents.
+   ===================================================================== */
+:root{
+  --ink:#22262e; --ink2:#4c5464; --muted:#8b93a3;
+  --line:#e4e7ed; --paper:#fbfaf7; --card:#ffffff;
+  --blue:#2f5d8c; --amber:#b4502e; --purple:#2f5d8c; --teal:#2a7f7f; --rose:#b4502e;
+}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:Charter,"Bitstream Charter","Iowan Old Style",Georgia,serif;
+  font-size:19px; line-height:1.66;
+}
+h1,h2,h3,.byline,.kicker,.chips span{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; }
+
+/* shared back-link: the same rust chip on every page */
+a.home{ background:var(--amber); color:#fff; text-decoration:none; padding:3px 8px; border-radius:3px;
+  letter-spacing:.14em; font-size:10.6px; display:inline-block; }
+a.home:hover{ background:#963f22; color:#fff; }
+a.home:focus-visible{ outline:2px solid var(--blue); outline-offset:3px; }
+
+/* ---------- masthead, formerly a dark gradient ---------- */
+header.top{
+  background:var(--paper); color:var(--ink); padding:38px 0 18px;
+  border-bottom:2px solid var(--ink);
+}
+.kicker{ font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-faint);
+  font-weight:700; margin-bottom:12px; }
+header.top h1{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:44px; line-height:1.08;
+  letter-spacing:-.02em; color:var(--ink); margin:0 0 12px; font-weight:700; }
+header.top p{ color:var(--ink-soft); font-size:19.5px; line-height:1.52; max-width:64ch; }
+.byline{ font-size:13.4px!important; color:var(--ink-soft)!important; letter-spacing:0!important;
+  margin:6px 0 14px!important; padding-bottom:12px!important;
+  border-bottom:1px solid var(--line)!important; max-width:64ch; }
+.byline b{ color:var(--ink)!important; font-weight:700; }
+.chips span{ font-size:11.5px; letter-spacing:.06em; background:#fff; border:1px solid var(--line);
+  color:var(--ink-soft); border-radius:3px; padding:4px 9px; }
+
+/* ---------- contents ---------- */
+nav.toc{ background:rgba(251,250,247,.97); border-bottom:1px solid var(--line); }
+nav.toc a{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:12.6px; color:var(--ink-soft);
+  border-bottom:2px solid transparent; }
+nav.toc .wrap{ flex-wrap:wrap; overflow-x:visible; row-gap:0; }
+nav.toc a:hover{ color:var(--blue); border-bottom-color:#c3d0de; }
+nav.toc a b{ color:var(--blue); }
+
+/* ---------- headings ---------- */
+h2{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:27px; font-weight:700;
+  letter-spacing:-.012em; line-height:1.18; margin:40px 0 12px;
+  padding-bottom:8px; border-bottom:1px solid var(--line); }
+h2 .num{ background:none; color:var(--blue); width:auto; height:auto; padding:0; margin-right:10px;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:22px; font-weight:700;
+  vertical-align:baseline; border-radius:0; }
+h3{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:17px; font-weight:700;
+  color:var(--blue); margin:26px 0 8px; letter-spacing:-.005em; }
+p{ max-width:none; margin:0 0 15px; }
+.lead{ font-size:20px; color:var(--ink-soft); max-width:64ch; line-height:1.6; }
+.warnflag{ background:#fdf4f0; border-left:3px solid #c0503a; border-radius:0; font-size:18px; }
+.warnflag b{ color:#b3442c; }
+
+/* ---------- cards and callouts ---------- */
+.card{ border:1px solid var(--line); border-radius:3px; box-shadow:none; padding:18px 20px 16px; }
+.card h3{ font-size:18px; margin:0; color:var(--ink); }
+.tag{ background:var(--blue); border-radius:3px; font-size:9.8px; letter-spacing:.15em; padding:3px 8px; }
+.tag.amber{ background:var(--amber); } .tag.purple{ background:var(--purple); }
+.tag.teal{ background:var(--teal); } .tag.rose{ background:var(--rose); }
+.lead2{ font-size:16.4px; color:var(--ink-soft); }
+.key,.idea,.plain{ border:0; border-left:3px solid var(--blue); background:var(--blue-l,#eef3f8);
+  border-radius:0; padding:15px 19px; }
+.idea{ border-left-color:var(--amber); background:#fdf6f2; }
+.plain{ border-left-color:#b9c3d0; background:#f8f7f3; }
+.key .lbl,.idea .lbl,.plain .lbl{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:9.8px; letter-spacing:.15em; }
+
+/* ---------- formula blocks ---------- */
+.formula,.eq{ font-family:"STIX Two Math","Cambria Math",Cambria,Georgia,serif;
+  background:var(--paper); border:1px solid var(--line); border-radius:3px; font-size:19px; }
+.formula{ border:1px solid var(--line); }
+
+/* ---------- controls, readouts, notes ---------- */
+.controls{ background:var(--paper); border:1px solid var(--line); border-radius:3px; }
+.ctl label{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:12.2px; }
+.hint{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:12px; color:var(--ink-faint); }
+.seg button{ border-radius:3px; font-size:12.6px; }
+.seg button[aria-pressed=true]{ background:var(--blue); border-color:var(--blue); }
+.readout{ background:#f8f7f3; border:1px solid var(--line); border-radius:3px;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:13.4px; }
+.readout .big{ font-family:Charter,Georgia,serif; }
+.note{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:13.4px;
+  border-left:3px solid var(--blue); }
+
+/* ---------- tables and exercises ---------- */
+table{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:14.2px; }
+th{ font-size:10.5px; letter-spacing:.09em; color:#4c5464; border-bottom:1.5px solid #cfd5de; }
+td{ border-bottom:1px solid var(--line); }
+.ex{ border-radius:3px; }
+.ex .q{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:14px; color:var(--ink); }
+summary{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:12.4px;
+  color:var(--teal); letter-spacing:.06em; text-transform:uppercase; }
+details p{ font-size:17.6px; }
+
+/* ---------- recap panel, formerly a dark slab ---------- */
+.recap{ background:#f8f7f3; color:var(--ink); border:1px solid var(--line); border-radius:3px; padding:20px 22px; }
+.recap h2{ color:var(--ink); font-size:20px; border-bottom:1px solid var(--line); margin:0 0 12px; }
+.recap th{ color:#4c5464; border-bottom-color:#cfd5de; }
+.recap td{ color:var(--ink); border-bottom-color:var(--line); }
+.recap td:first-child{ color:var(--ink); }
+
+
+</style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="kicker">MATH2010 · Probability &amp; Statistics · Lecture 14 · VinUniversity</div>
+    <div class="kicker"><a class="home" href="index.html">MATH2010</a> · Probability &amp; Statistics · Lecture 14 · VinUniversity</div>
     <h1>Jointly Distributed Random Variables</h1>
     <p>One variable is a story with a single axis. Two variables need a plane, and the plane carries information the two axes cannot — which components fail together, whether a signal implies a reading, how a region is shaped. This note builds that object and nine demos you can drag to see it.</p>
-    <div class="author">Zengchang Qin (PhD)</div>
+    <div class="author">Chu Thi Mai Hong &amp; Zengchang Qin (PhD)</div>
     <div class="chips"><span>9 live demos</span><span>Every claim checkable by dragging</span><span>Offline · single file</span></div>
   </div>
 </header>
@@ -794,7 +908,7 @@ h2 .num{margin-right:2px}
 </section>
 
 <footer>
-  <div>MATH2010 · Probability &amp; Statistics · Lecture 14 — Jointly Distributed Random Variables · Zengchang Qin (PhD), VinUniversity.</div>
+  <div>MATH2010 · Probability &amp; Statistics · Lecture 14 — Jointly Distributed Random Variables · Chu Thi Mai Hong &amp; Zengchang Qin (PhD), VinUniversity.</div>
   <div style="margin-top:6px">Interactive note: the notes and all nine demos in a single self-contained file. Companion to the Lecture 13 note on functions of a random variable.</div>
 </footer>
 
